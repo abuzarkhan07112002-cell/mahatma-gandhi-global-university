@@ -1,70 +1,39 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diploma & Certificate Management</title>
-<link rel="stylesheet" href="style.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Degree / Diploma / Certificate Generator | MGGU</title><link rel="stylesheet" href="style.css">
 <style>
-body { font-family: Arial, sans-serif; background:#f2f5fa; margin:0; }
-header { background:#07336b; color:white; padding:25px; text-align:center; }
-main { max-width:1000px; margin:30px auto; padding:20px; }
-.panel { background:white; padding:22px; margin:18px 0; border-radius:10px; box-shadow:0 2px 8px #0002; }
-input, select { width:100%; padding:12px; margin:8px 0 15px; box-sizing:border-box; }
-button { background:#07336b; color:white; padding:12px 20px; border:0; border-radius:5px; cursor:pointer; }
+.mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
+.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+.mggu-brand h1{font-size:clamp(20px,3vw,32px);margin:0 0 6px;line-height:1.2}
+.mggu-brand p{margin:3px;font-size:13px}.mggu-brand strong{display:block;margin-top:5px;color:#ffe08a}
+@media(max-width:650px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}}
+.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mggu-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:16px;box-shadow:0 3px 12px #17334b10}
+.mggu-card h3{margin:0 0 10px;color:#0a426c}.mggu-card a{display:inline-block;margin:4px 5px 4px 0;color:#075b95}
+.mggu-btn{background:#0a568c;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:5px 4px 5px 0}
+.mggu-btn.gold{background:#c48a16}.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mggu-form label{font-weight:700;font-size:14px}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #c9d6e2;border-radius:7px}
+.mggu-note{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px;margin:14px 0;font-size:13px}
+.mggu-table{width:100%;border-collapse:collapse}.mggu-table th,.mggu-table td{padding:9px;border:1px solid #d8e2eb;text-align:left}.mggu-table th{background:#eaf2f9}
+@media print{nav,.no-print,button{display:none!important}}
 </style>
-</head>
-<body>
+</head><body><div class="mggu-brand">
+<img src="assets/mggu-emblem.png" alt="MGGU emblem">
+<div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
 
-<header>
-<h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
-<p>Diploma & Certificate Management</p>
-</header>
 
-<main>
-<section class="panel">
-<h2>Student Search</h2>
-<label>Registration Number / Student Name</label>
-<input type="text" id="studentSearch" placeholder="Enter registration number or name">
-<button type="button" onclick="searchStudent()">Search Student</button>
-<p id="searchMessage"></p>
+<strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><h2>Degree / Diploma / Certificate Generator</h2><p>Fill student details to create a print-ready draft layout.</p>
+
+<section class="mggu-card"><h3>Certificate / Degree / Diploma Details</h3><form id="certForm" class="mggu-form">
+<label>Document Type<select name="type"><option>DEGREE CERTIFICATE</option><option>DIPLOMA CERTIFICATE</option><option>COURSE COMPLETION CERTIFICATE</option><option>PROVISIONAL CERTIFICATE</option></select></label>
+<label>Student Name<input required name="name"></label><label>Father Name<input name="father"></label><label>Mother Name<input name="mother"></label><label>Course / Programme<input required name="course"></label><label>Registration Number<input required name="reg"></label><label>Roll Number<input name="roll"></label><label>Admission From<input type="date" name="from"></label><label>Passing Date<input type="date" name="to"></label><label>Passing Year<input name="year"></label><label>Division / Result<input name="division"></label><label>Document Serial Number<input name="serial"></label>
+<button class="mggu-btn">Generate Document Preview</button><button type="button" class="mggu-btn gold" onclick="window.print()">Print / Save PDF</button></form></section>
+<section id="docPreview" class="mggu-card" style="background:#fffdf5;border:8px double #b38a35;padding:28px;text-align:center">
+<img src="assets/mggu-emblem.png" alt="MGGU logo" style="width:60px;height:60px;object-fit:contain">
+<h1 style="font-family:Georgia;color:#092d50">MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+
+
+<p><b>For Promotion Development Research &amp; Medical Education</b></p>
+<hr><h2>DEGREE / DIPLOMA CERTIFICATE – DRAFT</h2><p>This is to certify that</p><h2 id="pName">[STUDENT NAME]</h2><p>Father: <span id="pFather">[FATHER NAME]</span> | Mother: <span id="pMother">[MOTHER NAME]</span></p><p>has completed the programme</p><h2 id="pCourse">[COURSE / PROGRAMME]</h2><p>Registration No.: <span id="pReg">[REGISTRATION NUMBER]</span> | Roll No.: <span id="pRoll">[ROLL NUMBER]</span></p><p>Academic Period: <span id="pFrom">[FROM]</span> to <span id="pTo">[TO]</span> | Passing Year: <span id="pYear">[YEAR]</span></p><h3 id="pType">DEGREE CERTIFICATE</h3><p>Result / Division: <span id="pDivision">[DIVISION]</span> | Serial: <span id="pSerial">[SERIAL]</span></p><div style="display:flex;justify-content:space-between;margin-top:55px"><div>_________________<br>Registrar</div><div style="border:2px dashed #999;border-radius:50%;width:90px;height:90px;display:grid;place-items:center">University<br>Stamp</div><div>_________________<br>Controller</div></div><p style="font-size:11px">Document draft layout – pending verified records, authorized approval and institutional stamp.</p>
 </section>
-
-<section class="panel">
-<h2>Document Generation</h2>
-<p>Verified academic records के आधार पर लागू दस्तावेज़ तैयार करें।</p>
-<button type="button" onclick="alert('Certificate module will be connected next.')">Diploma / Certificate</button>
-<button type="button" onclick="alert('Registration certificate module will be connected next.')">Registration Certificate</button>
-<button type="button" onclick="alert('ID card module will be connected next.')">Student ID Card</button>
-<button type="button" onclick="alert('Marksheet module will be connected next.')">Marksheet / Result</button>
-</section>
-
-<section class="panel">
-<h2>Course Subject Setup</h2>
-<label>Select Course</label>
-<input type="text" id="courseName" placeholder="Enter course name">
-<label>Subject Name</label>
-<input type="text" id="subjectName" placeholder="Enter subject name">
-<label>Maximum Marks</label>
-<input type="number" id="maxMarks" placeholder="Maximum marks">
-<label>Passing Marks</label>
-<input type="number" id="passingMarks" placeholder="Passing marks">
-<button type="button" onclick="addSubject()">Add Subject</button>
-<p id="subjectMessage"></p>
-</section>
-</main>
-
 <script>
-function searchStudent() {
- document.getElementById("searchMessage").textContent =
- "Student search database connection will be added next.";
-}
-function addSubject() {
- document.getElementById("subjectMessage").textContent =
- "Subject setup database connection will be added next.";
-}
-</script>
-
-</body>
-</html>
+document.getElementById('certForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let map={name:'pName',father:'pFather',mother:'pMother',course:'pCourse',reg:'pReg',roll:'pRoll',from:'pFrom',to:'pTo',year:'pYear',division:'pDivision',serial:'pSerial',type:'pType'};for(let k in map)document.getElementById(map[k]).textContent=d[k]||'—';document.getElementById('docPreview').scrollIntoView({behavior:'smooth'})};
+</script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>

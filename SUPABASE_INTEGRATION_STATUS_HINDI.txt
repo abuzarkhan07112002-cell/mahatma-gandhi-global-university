@@ -1,0 +1,17 @@
+MGGU SUPABASE CONNECTED STARTER - V15
+
+Is package mein V14 design/pages ko preserve karke kuch real Supabase paths connect kiye gaye hain:
+1. Public admission enquiry -> public.admission_applications (existing RLS INSERT policy).
+2. Contact form -> public.contact_messages (existing RLS INSERT policy).
+3. Admin login -> Supabase Auth + profiles.role='admin' check.
+4. Admin admission list -> public.admission_applications (existing admin-only RLS).
+5. Student/College login -> Supabase Auth + profiles.role check.
+
+IMPORTANT LIMITS:
+- Student/College accounts ko create/provision karne ka approved workflow abhi nahi hai.
+- Student profile, college multi-tenant data, file uploads, fee payments, exam marks/results, hall tickets, certificate issue/verification abhi fully connected nahi hain.
+- Admission form currently stores only fields present in existing DB schema; its extra-details textarea is not saved because the current table has no matching column.
+- Existing browser publishable key is retained; never add service_role/secret key.
+- Before production, run the separate SQL patch only after reviewing its comments, then test anon/student/college/admin roles.
+- Do not enter real student data or collect fees until full security and end-to-end testing is complete.
+- Website title/branding is not proof of legal recognition or degree-awarding authority.

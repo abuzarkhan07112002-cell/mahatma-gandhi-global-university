@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Admission - AICVPS</title>
+    <title>Admission Enquiry - MAHATMA GANDHI GLOBAL UNIVERSITY</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
+<header><img src="assets/mggu-emblem.png" alt="MGGU Logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle">
     <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
     <p>Online Admission Portal</p>
 </header>
@@ -18,7 +18,7 @@
     <a href="about.html">About Us</a>
     <a href="courses.html">Courses</a>
     <a href="admission.html">Admission</a>
-    <a href="fees.html">Course Fees</a>
+    
     <a href="student.html">Student Zone</a>
     <a href="college.html">College / Franchise</a>
     <a href="examination.html">Examination</a>
@@ -26,7 +26,7 @@
     <a href="registration.html">Registration</a>
     <a href="marketing.html">Marketing</a>
     <a href="contact.html">Contact Us</a>
-</nav>
+    <a href="admin-login.html" class="admin-nav-link">Admin Login</a><a href="gallery.html">Gallery</a></nav>
 
 <main>
     <h2>Online Admission Form</h2>
@@ -55,7 +55,7 @@
     <option value="Diploma in X-Ray Technology">
     <option value="Diploma in ECG Technology">
     <option value="Diploma in Dialysis Technology">
-</datalist>`
+</datalist>
     <label>Qualification</label>
     <input type="text" id="qualification">
 
@@ -73,41 +73,32 @@
 
 <script>
 document.getElementById("admissionForm").addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const formMessage = document.getElementById("formMessage");
-    formMessage.textContent = "Submitting...";
-
-    const enquiry = {
-        full_name: document.getElementById("full_name").value.trim(),
-        mobile: document.getElementById("mobile").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        course: document.getElementById("course").value.trim(),
-        qualification: document.getElementById("qualification").value.trim(),
-        city_district: document.getElementById("city_district").value.trim(),
-        message: document.getElementById("message").value.trim()
-    };
-
-    const { data, error } = await supabaseClient
-        .from("admission_enquiries")
-        .insert([enquiry]);
-
-    if (error) {
-        formMessage.textContent = "Error: " + error.message;
-        return;
-    }
-
-    formMessage.textContent = "Your enquiry has been submitted successfully!";
-    document.getElementById("admissionForm").reset();
+  event.preventDefault();
+  const form=this, msg=document.getElementById('formMessage'), btn=form.querySelector('button[type="submit"]');
+  btn.disabled=true; msg.textContent='Submitting application enquiry…';
+  try {
+    if(!window.supabaseClient) throw new Error('Database connection is unavailable.');
+    const {data:{user}}=await supabaseClient.auth.getUser();
+    const cityDistrict=document.getElementById('city_district').value.trim();
+    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_name:document.getElementById('course').value.trim(),qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null};
+    const {error}=await supabaseClient.from('admission_applications').insert(row);
+    if(error) throw error;
+    msg.textContent='Your admission enquiry has been received. This is not an admission approval or confirmation. The office will contact you.';
+    form.reset();
+  } catch(e) { console.error(e); msg.textContent='Submission failed: '+(e.message||'Please try again.'); }
+  finally { btn.disabled=false; }
 });
 </script>
 
 </main>
 
 <footer>
-    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
+    
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+
+
+
 </body>
 </html>

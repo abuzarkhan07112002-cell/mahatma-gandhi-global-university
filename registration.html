@@ -1,80 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registration Management - AICVPS</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registration Management | MGGU</title><link rel="stylesheet" href="style.css">
+<style>
+.mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
+.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+.mggu-brand h1{font-size:clamp(20px,3vw,32px);margin:0 0 6px;line-height:1.2}
+.mggu-brand p{margin:3px;font-size:13px}.mggu-brand strong{display:block;margin-top:5px;color:#ffe08a}
+@media(max-width:650px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}}
+.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mggu-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:16px;box-shadow:0 3px 12px #17334b10}
+.mggu-card h3{margin:0 0 10px;color:#0a426c}.mggu-card a{display:inline-block;margin:4px 5px 4px 0;color:#075b95}
+.mggu-btn{background:#0a568c;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:5px 4px 5px 0}
+.mggu-btn.gold{background:#c48a16}.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mggu-form label{font-weight:700;font-size:14px}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #c9d6e2;border-radius:7px}
+.mggu-note{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px;margin:14px 0;font-size:13px}
+.mggu-table{width:100%;border-collapse:collapse}.mggu-table th,.mggu-table td{padding:9px;border:1px solid #d8e2eb;text-align:left}.mggu-table th{background:#eaf2f9}
+@media print{nav,.no-print,button{display:none!important}}
+</style>
+</head><body><div class="mggu-brand">
+<img src="assets/mggu-emblem.png" alt="MGGU emblem">
+<div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
 
-<header>
-    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
-    <p>Registration Management Portal</p>
-</header>
-<nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About Us</a>
-    <a href="courses.html">Courses</a>
-    <a href="admission.html">Admission</a>
-    <a href="fees.html">Course Fees</a>
-    <a href="student.html">Student Zone</a>
-    <a href="college.html">College / Franchise</a>
-    <a href="examination.html">Examination</a>
-    <a href="verification.html">Certificate Verification</a>
-    <a href="registration.html">Registration</a>
-    <a href="marketing.html">Marketing</a>
-    <a href="contact.html">Contact Us</a>
-</nav>
-<main>
-    <h2>Registration Records</h2>
-    <p>Manage authorized registrations and renewal records.</p>
 
-    <form>
-        <label>Registration Number</label>
-        <input type="text" name="registration_number" required>
-
-        <label>Registration Holder / Institution Name</label>
-        <input type="text" name="holder_name" required>
-
-        <label>Registration Date</label>
-        <input type="date" name="registration_date" required>
-
-        <label>Valid From</label>
-        <input type="date" name="valid_from" required>
-
-        <label>Valid Until</label>
-        <input type="date" name="valid_until" required>
-
-        <label>Registration Status</label>
-        <select name="status">
-            <option>Active</option>
-            <option>Expired</option>
-            <option>Renewed</option>
-            <option>Pending</option>
-        </select>
-
-        <label>Renewal Date</label>
-        <input type="date" name="renewal_date">
-
-        <button type="submit">Save Registration</button>
-    </form>
-
-    <h2>Registration Services</h2>
-
-    <div class="service-grid">
-        <div class="service-card">New Registration</div>
-        <div class="service-card">Renewal Management</div>
-        <div class="service-card">Registration Verification</div>
-        <div class="service-card">Expiry Records</div>
-        <div class="service-card">Registration Certificate PDF</div>
-        <div class="service-card">Registration Reports</div>
-    </div>
-</main>
-
-<footer>
-    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
-</footer>
-
-</body>
-</html>
+<strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><h2>Registration Management</h2><p>University-admin registration, renewal, expiry history and approval-based certificate requests.</p>
+<div class="mggu-note">New registrations and renewals are managed by University Admin only. Students may check their own registration validity/history and submit a request for a registration certificate PDF. Certificate PDF is dispatched only after Admin approval; students cannot directly download it.</div>
+<div class="mggu-grid">
+<section class="mggu-card"><h3>Admin – New Registration / Renewal</h3><p class="mggu-note">University registration certificate design uses the MGGU header and supplied reference wording when generated by Admin.</p><form id="regAdmin" class="mggu-form"><label>Registration Number<input required name="regNo"></label><label>Registration Holder / Student Name<input required name="name"></label><label>Father Name<input name="father"></label><label>Mother Name<input name="mother"></label><label>Institute Name<input required name="institute"></label><label>Course / Programme<input required name="course"></label><label>Registration Date<input type="date" required name="date"></label><label>Valid From<input type="date" required name="from"></label><label>Valid Until<input type="date" required name="until"></label><label>Contact Number<input required name="mobile"></label><label>Status<select name="status"><option>Active</option><option>Inactive</option><option>Expired</option></select></label><button class="mggu-btn">Save Registration</button></form><p id="regSaveMsg"></p></section>
+<section class="mggu-card"><h3>Student – Registration Verification</h3><form id="regLookup"><label>Enter Your Registration Number<input required id="regLookupNo"></label><button class="mggu-btn">View My Status</button></form><div id="regDetails"></div></section>
+<section class="mggu-card"><h3>Student – Request Registration Certificate PDF</h3><form id="regRequest" class="mggu-form"><label>Registration Number<input required name="regNo"></label><label>Student Name<input required name="name"></label><label>Roll Number<input required name="roll"></label><label>Institute Name<input required name="institute"></label><label>Contact Number<input required name="mobile"></label><label>Reason / Request<textarea name="reason"></textarea></label><button class="mggu-btn">Submit PDF Request</button></form><p id="regReqMsg"></p></section>
+<section class="mggu-card"><h3>Admin – Renewal / Expiry Report</h3><div id="regReport"></div></section>
+<section class="mggu-card"><h3>Admin – Certificate PDF Requests</h3><div id="regRequests"></div><button class="mggu-btn" id="approveReq">Approve Selected Request</button><p id="approveMsg"></p></section>
+</div>
+<script>
+const get=k=>JSON.parse(localStorage.getItem('mggu_'+k)||'[]'),save=(k,v)=>localStorage.setItem('mggu_'+k,JSON.stringify(v));
+function render(){let a=get('registrations');document.getElementById('regReport').innerHTML='<table class="mggu-table"><tr><th>Reg No.</th><th>Name</th><th>Institute</th><th>Valid Until</th><th>Status</th></tr>'+a.map(x=>`<tr><td>${x.regNo}</td><td>${x.name}</td><td>${x.institute}</td><td>${x.until}</td><td>${x.status}</td></tr>`).join('')+'</table>';let r=get('regRequests');document.getElementById('regRequests').innerHTML=r.map((x,i)=>`<label><input type="radio" name="req" value="${i}"> ${x.name} – ${x.regNo} – ${x.mobile} – ${x.status}</label>`).join('')||'No requests yet.'}
+document.getElementById('regAdmin').onsubmit=e=>{e.preventDefault();let a=get('registrations'),d=Object.fromEntries(new FormData(e.target));let i=a.findIndex(x=>x.regNo===d.regNo);if(i>=0){d.history=[...(a[i].history||[]),{from:a[i].from,until:a[i].until,status:a[i].status}]}else d.history=[];a[i>=0?i:a.length]=d;save('registrations',a);document.getElementById('regSaveMsg').textContent='Saved in this browser preview. Production needs secure Admin authorization.';render();e.target.reset()};
+document.getElementById('regLookup').onsubmit=e=>{e.preventDefault();let x=get('registrations').find(x=>x.regNo===document.getElementById('regLookupNo').value.trim());document.getElementById('regDetails').innerHTML=x?`<p><b>${x.name}</b><br>Institute: ${x.institute}<br>Course: ${x.course}<br>Registration: ${x.regNo}<br>Valid: ${x.from} to ${x.until}<br>Status: ${x.status}<br>Previous expiry/renewal records: ${(x.history||[]).length}</p>`:'Registration record not found.'};
+document.getElementById('regRequest').onsubmit=e=>{e.preventDefault();let a=get('regRequests');a.push({...Object.fromEntries(new FormData(e.target)),status:'Pending'});save('regRequests',a);document.getElementById('regReqMsg').textContent='Request recorded in this browser preview; Admin approval is pending.';render();e.target.reset()};
+document.getElementById('approveReq').onclick=()=>{let i=document.querySelector('input[name=req]:checked');if(!i)return;let a=get('regRequests');a[Number(i.value)].status='Approved – ready for University dispatch';save('regRequests',a);document.getElementById('approveMsg').textContent='Marked approved in local preview. University staff must create and send the PDF; student download remains disabled.';render()};
+render();
+</script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>

@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login - AICVPS</title>
+    <title>Admin Login - MAHATMA GANDHI GLOBAL UNIVERSITY</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
+    <header><div style="display:flex;align-items:center;justify-content:center;gap:10px"><img src="assets/mggu-emblem.png" alt="MGGU emblem" style="width:52px;height:52px;object-fit:contain"><div>
         <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
-        <p>Admin Login Portal</p>
+        <p>Admin Login Portal</p></div></div>
     </header>
 
-    <main>
+    <main style="max-width:600px;margin:35px auto;padding:20px"><p><a href="index.html">← Back to Website</a> · <a href="admin.html">Admin Dashboard (requires login)</a></p>
         <h2>Administrator Login</h2>
 
         <form id="adminLoginForm">
@@ -26,7 +26,7 @@
             <button type="submit">Login</button>
             <p id="loginMessage"></p>
         </form>
-    </main>
+    <p style="margin-top:18px;font-size:13px;color:#667">Use the administrator email and password created in the connected Supabase project. No default username or password is supplied. Do not share your password or secret keys.</p></main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js"></script>
@@ -41,6 +41,7 @@
 
             message.textContent = "Please wait...";
 
+            if (!window.supabaseClient) { message.textContent = "Login service is unavailable. Check internet connection and Supabase setup."; return; }
             const { data, error } = await supabaseClient.auth.signInWithPassword({
                 email: email,
                 password: password
@@ -51,6 +52,13 @@
                 return;
             }
 
+            const { data: profile, error: profileError } = await supabaseClient
+                .from("profiles").select("role").eq("user_id", data.user.id).maybeSingle();
+            if (profileError || !profile || profile.role !== "admin") {
+                await supabaseClient.auth.signOut();
+                message.textContent = "Access denied. This account is not assigned the admin role.";
+                return;
+            }
             window.location.href = "admin.html";
         });
     </script>

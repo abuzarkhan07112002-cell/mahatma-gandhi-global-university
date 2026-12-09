@@ -1,76 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marketing - MAHATMA GANDHI GLOBAL UNIVERSITY</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<header>
-    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
-<p>Marketing & Promotion</p></header>
-
-<nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About Us</a>
-    <a href="courses.html">Courses</a>
-    <a href="admission.html">Admission</a>
-    <a href="fees.html">Course Fees</a>
-    <a href="student.html">Student Zone</a>
-    <a href="college.html">College / Franchise</a>
-    <a href="examination.html">Examination</a>
-    <a href="verification.html">Certificate Verification</a>
-    <a href="registration.html">Registration</a>
-    <a href="marketing.html">Marketing</a>
-    <a href="contact.html">Contact Us</a>
-</nav>
-
-<main>
-<h2>Marketing & Promotion</h2>
-    <p>Manage official admission and course promotional materials.</p>
-
-    <h2>Marketing Materials</h2>
-
-    <div class="service-grid">
-        <div class="service-card">Admission Open Banner</div>
-        <div class="service-card">Course-wise Marketing Banner</div>
-        <div class="service-card">Student Welcome Banner</div>
-        <div class="service-card">Admission Poster</div>
-        <div class="service-card">WhatsApp Marketing Poster</div>
-        <div class="service-card">Social Media Poster</div>
-        <div class="service-card">Course Information PDF</div>
-        <div class="service-card">Course Fees PDF</div>
-        <div class="service-card">Admission Brochure PDF</div>
-    </div>
-
-    <h2>Upload Marketing Material</h2>
-
-    <form>
-        <label>Material Title</label>
-        <input type="text" name="material_title" required>
-
-        <label>Material Category</label>
-        <select name="category">
-            <option>Admission Banner</option>
-            <option>Welcome Banner</option>
-            <option>Course Poster</option>
-            <option>Course PDF</option>
-            <option>Fees PDF</option>
-            <option>Admission Brochure</option>
-        </select>
-
-        <label>Upload Image or PDF</label>
-        <input type="file" name="marketing_file" accept="image/*,.pdf" required>
-
-        <button type="submit">Upload Material</button>
-    </form>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marketing Studio | MGGU</title><link rel="stylesheet" href="style.css">
+<style>
+.admin-nav-link{background:#f2c14e!important;color:#17324d!important;border-radius:5px;font-weight:800}
+.page-wrap{max-width:1180px;margin:28px auto;padding:0 18px}
+.panel{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #18334d0c}
+.panel h2,.panel h3{color:#123b63;margin:0 0 12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font:inherit;background:#fff}
+button,.btn{display:inline-block;border:0;border-radius:7px;padding:11px 16px;background:#0b568e;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;margin:5px 5px 5px 0}
+.btn-gold{background:#c48a16}.btn-light{background:#e9f1f8;color:#123b63}
+.notice{background:#fff6e8;border-left:4px solid #d39b28;padding:13px 15px;margin:16px 0;font-size:13px;line-height:1.6}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px;border:1px solid #dce4ed;text-align:left;font-size:14px}
+th{background:#edf4fa;color:#123b63}
+.resource-links{background:#082e50;color:#fff;padding:25px 18px;margin-top:30px}
+.resource-links h3{margin:0 0 12px}.resource-links a{color:#d9efff;margin:5px 12px 5px 0;display:inline-block}
+.poster{background:linear-gradient(135deg,#06345f,#0c80a3);color:white;border-radius:16px;padding:32px;text-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.poster h1{font-size:clamp(28px,5vw,48px);margin:8px}.poster h2{font-size:clamp(20px,3vw,30px);color:#ffe08a}.poster p{font-size:18px;max-width:760px}
+.certificate{background:#fffdf6;border:9px double #b18a3b;padding:36px;text-align:center;min-height:520px;color:#23364a}
+.certificate h1{color:#123b63;font-family:Georgia,serif;font-size:30px}.certificate .student{font-size:28px;font-weight:bold;border-bottom:1px solid #b18a3b;display:inline-block;padding:8px 24px}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}.poster{padding:20px}.certificate{padding:18px}}
+@media print{nav,.no-print,button,.resource-links{display:none!important}body{background:#fff}.page-wrap{margin:0;max-width:none}.panel{box-shadow:none}.poster,.certificate{break-inside:avoid}}
+</style>
+</head><body>
+<header><img src="assets/mggu-emblem.png" alt="MGGU Logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle"><div class="logo">MGGU</div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Marketing & Promotion Studio</p></header>
+<nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="admission.html">Admission</a><a href="registration.html">Registration</a><a href="marketing.html">Marketing</a><a href="admin-login.html" class="admin-nav-link">Admin Login</a><a href="gallery.html">Gallery</a></nav>
+<main class="page-wrap">
+<div class="notice"><b>Ready-to-fill marketing templates:</b> Enter only the campaign/course details. Use “Print / Save PDF” to save the designed poster as PDF.</div>
+<section class="panel"><h2>Poster / Banner Details</h2>
+<div class="form-grid">
+<div><label>Poster Type</label><select id="posterType"><option>ADMISSIONS OPEN</option><option>COURSE ADMISSION</option><option>NEW BATCH STARTING</option><option>ADMISSION LAST DATE</option><option>STUDENT ENROLMENT</option></select></div>
+<div><label>Academic Session</label><input id="session" placeholder="2026–2027"></div>
+<div><label>Course Name</label><input id="course" placeholder="Enter course name"></div>
+<div><label>Course Duration</label><input id="duration" placeholder="e.g. 2 Years"></div>
+<div><label>Eligibility</label><input id="eligibility" placeholder="e.g. 12th Pass"></div>
+<div><label>Admission Start Date</label><input id="startDate" type="date"></div>
+<div><label>Last Date</label><input id="lastDate" type="date"></div>
+<div><label>Contact Number</label><input id="phone" placeholder="Enter official contact number"></div>
+<div><label>Website</label><input id="website" placeholder="Enter website URL"></div>
+<div><label>Additional Message</label><input id="extra" placeholder="Limited seats / Apply now etc."></div>
+</div>
+<p class="no-print"><button onclick="makePoster()">Generate Poster</button><button class="btn-gold" onclick="window.print()">Print / Save PDF</button><button class="btn-light" onclick="downloadPosterText()">Download Campaign Text</button></p>
+</section>
+<section class="panel"><h2>Live Poster Preview</h2><div class="poster" id="poster"><div style="font-weight:800;letter-spacing:2px">MGGU</div><h2>ADMISSIONS OPEN</h2><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><p>Enter campaign details and click Generate Poster.</p></div></section>
+<section class="panel"><h2>Ready Marketing Formats</h2><ul><li>Admission Open Banner</li><li>Course-wise Admission Poster</li><li>New Batch Starting Poster</li><li>Admission Last Date Reminder</li><li>WhatsApp / Social Media Poster (print or save as PDF)</li><li>Course Information and Fee Catalogue: use Courses page and browser Print → Save as PDF.</li></ul></section>
 </main>
 
-<footer>
-    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
-</footer>
 
-</body>
-</html>
+<script>
+function val(id){return document.getElementById(id).value.trim()}
+function makePoster(){
+const type=val('posterType'),course=val('course'),session=val('session'),dur=val('duration'),elig=val('eligibility'),start=val('startDate'),last=val('lastDate'),phone=val('phone'),web=val('website'),extra=val('extra');
+document.getElementById('poster').innerHTML=`<div style="font-weight:900;letter-spacing:3px;font-size:24px">MGGU</div><h2>${type}</h2><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><h2>${course||'COURSE NAME'}</h2><p>${session?'Academic Session: '+session:''}</p><p>${dur?'Duration: '+dur:''} ${elig?' | Eligibility: '+elig:''}</p><p>${start?'Admissions From: '+start:''} ${last?' | Last Date: '+last:''}</p><p style="font-size:22px;font-weight:bold">${extra||'APPLY NOW'}</p><p>${phone?'Contact: '+phone:''}</p><p>${web}</p><small>For programme information and eligibility details, contact the admissions office.</small>`;
+}
+function downloadPosterText(){const text=document.getElementById('poster').innerText;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='MGGU-campaign.txt';a.click();URL.revokeObjectURL(a.href)}
+</script></body></html>

@@ -3,17 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admission Management - AICVPS</title>
+    <title>Admission Management - MAHATMA GANDHI GLOBAL UNIVERSITY</title>
     <link rel="stylesheet" href="style.css">
+
+<style>
+.admin-nav-link{background:#f2c14e!important;color:#17324d!important;border-radius:5px;font-weight:800}
+.page-wrap{max-width:1180px;margin:28px auto;padding:0 18px}
+.panel{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #18334d0c}
+.panel h2,.panel h3{color:#123b63;margin:0 0 12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font:inherit;background:#fff}
+button,.btn{display:inline-block;border:0;border-radius:7px;padding:11px 16px;background:#0b568e;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;margin:5px 5px 5px 0}
+.btn-gold{background:#c48a16}.btn-light{background:#e9f1f8;color:#123b63}
+.notice{background:#fff6e8;border-left:4px solid #d39b28;padding:13px 15px;margin:16px 0;font-size:13px;line-height:1.6}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px;border:1px solid #dce4ed;text-align:left;font-size:14px}
+th{background:#edf4fa;color:#123b63}
+.resource-links{background:#082e50;color:#fff;padding:25px 18px;margin-top:30px}
+.resource-links h3{margin:0 0 12px}.resource-links a{color:#d9efff;margin:5px 12px 5px 0;display:inline-block}
+.poster{background:linear-gradient(135deg,#06345f,#0c80a3);color:white;border-radius:16px;padding:32px;text-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.poster h1{font-size:clamp(28px,5vw,48px);margin:8px}.poster h2{font-size:clamp(20px,3vw,30px);color:#ffe08a}.poster p{font-size:18px;max-width:760px}
+.certificate{background:#fffdf6;border:9px double #b18a3b;padding:36px;text-align:center;min-height:520px;color:#23364a}
+.certificate h1{color:#123b63;font-family:Georgia,serif;font-size:30px}.certificate .student{font-size:28px;font-weight:bold;border-bottom:1px solid #b18a3b;display:inline-block;padding:8px 24px}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}.poster{padding:20px}.certificate{padding:18px}}
+@media print{nav,.no-print,button,.resource-links{display:none!important}body{background:#fff}.page-wrap{margin:0;max-width:none}.panel{box-shadow:none}.poster,.certificate{break-inside:avoid}}
+</style>
+
 </head>
 <body>
 
 <header>
+<div class="mggu-title-lockup"><img class="mggu-emblem" src="assets/mggu-emblem.png" alt="MGGU emblem"><div class="mggu-title"><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div>
     <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
     <p>Admission Enquiry Management</p>
 </header>
 
 <main>
+    <div class="notice" role="note"><strong>Development notice:</strong> This page currently displays enquiry records only. It does not provide secure approval/rejection workflows, student registration, document review or audit logs.</div>
+
     <h2>Student Admission Enquiries</h2>
     <button onclick="loadEnquiries()">Refresh Enquiries</button>
 
@@ -45,55 +72,25 @@
 
 <script>
 async function loadEnquiries() {
-    const statusMessage = document.getElementById("statusMessage");
-    const enquiryRows = document.getElementById("enquiryRows");
-
-    statusMessage.textContent = "Loading enquiries...";
-    enquiryRows.innerHTML = "";
-
-    const { data, error } = await supabaseClient
-        .from("admission_enquiries")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        statusMessage.textContent = "Error: " + error.message;
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        statusMessage.textContent = "No admission enquiries found.";
-        return;
-    }
-enquiryRows.innerHTML = "";
-    data.forEach(function(item) {
-        const row = document.createElement("tr");
-
-        [
-            item.id,
-            item.full_name,
-            item.mobile,
-            item.email,
-            item.course,
-            item.qualification,
-            item.city_district,
-            item.message,
-            item.status,
-            item.created_at
-        ].forEach(function(value) {
-            const cell = document.createElement("td");
-            cell.textContent = value || "-";
-            row.appendChild(cell);
-        });
-
-        enquiryRows.appendChild(row);
-    });
-
-    statusMessage.textContent = "Total enquiries: " + data.length;
+ const statusMessage=document.getElementById('statusMessage'), rows=document.getElementById('enquiryRows');
+ statusMessage.textContent='Checking administrator access…'; rows.replaceChildren();
+ try {
+   const profile=await MGGU.requireRole('admin'); if(!profile) return;
+   statusMessage.textContent='Loading admission applications…';
+   const {data,error}=await supabaseClient.from('admission_applications').select('id,application_no,full_name,mobile,email,course_name,qualification,city,status,submitted_at').order('submitted_at',{ascending:false}).limit(200);
+   if(error) throw error;
+   if(!data?.length){statusMessage.textContent='No applications found.';return;}
+   for(const item of data){const tr=document.createElement('tr');
+     [item.application_no,item.full_name,item.mobile,item.email,item.course_name,item.qualification,item.city,item.status,item.submitted_at].forEach(v=>{const td=document.createElement('td');td.textContent=v??'—';tr.appendChild(td);}); rows.appendChild(tr);
+   }
+   statusMessage.textContent='Applications loaded: '+data.length+' (latest 200).';
+ } catch(e){console.error(e);statusMessage.textContent='Could not load applications: '+(e.message||'Access denied or connection error.');}
 }
-
 loadEnquiries();
 </script>
+
+
+
 
 </body>
 </html>

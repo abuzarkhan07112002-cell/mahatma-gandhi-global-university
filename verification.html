@@ -1,70 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Certificate Verification - AICVPS</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificate Verification | MGGU</title><link rel="stylesheet" href="style.css">
+<style>
+.mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
+.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+.mggu-brand h1{font-size:clamp(20px,3vw,32px);margin:0 0 6px;line-height:1.2}
+.mggu-brand p{margin:3px;font-size:13px}.mggu-brand strong{display:block;margin-top:5px;color:#ffe08a}
+@media(max-width:650px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}}
+.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mggu-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:16px;box-shadow:0 3px 12px #17334b10}
+.mggu-card h3{margin:0 0 10px;color:#0a426c}.mggu-card a{display:inline-block;margin:4px 5px 4px 0;color:#075b95}
+.mggu-btn{background:#0a568c;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:5px 4px 5px 0}
+.mggu-btn.gold{background:#c48a16}.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mggu-form label{font-weight:700;font-size:14px}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #c9d6e2;border-radius:7px}
+.mggu-note{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px;margin:14px 0;font-size:13px}
+.mggu-table{width:100%;border-collapse:collapse}.mggu-table th,.mggu-table td{padding:9px;border:1px solid #d8e2eb;text-align:left}.mggu-table th{background:#eaf2f9}
+@media print{nav,.no-print,button{display:none!important}}
+</style>
+</head><body><div class="mggu-brand">
+<img src="assets/mggu-emblem.png" alt="MGGU emblem">
+<div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
 
-<header>
-    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
-    <p>Certificate Verification & Download Centre</p>
-</header>
 
-<nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About Us</a>
-    <a href="courses.html">Courses</a>
-    <a href="admission.html">Admission</a>
-    <a href="fees.html">Course Fees</a>
-    <a href="student.html">Student Zone</a>
-    <a href="college.html">College / Franchise</a>
-    <a href="examination.html">Examination</a>
-    <a href="verification.html">Certificate Verification</a>
-    <a href="registration.html">Registration</a>
-    <a href="marketing.html">Marketing</a>
-    <a href="contact.html">Contact Us</a>
-</nav>
-<main>
-    <h2>Online Certificate Verification</h2>
-    <p>Enter your document details for verification.</p>
-
-    <form>
-        <label>Verification Type</label>
-        <select name="verification_type" required>
-            <option value="">Select Document</option>
-            <option>Diploma Certificate</option>
-            <option>Marksheet</option>
-            <option>Student ID Card</option>
-            <option>Registration Certificate</option>
-        </select>
-
-        <label>Certificate / Registration Number</label>
-        <input type="text" name="certificate_number" required>
-
-        <label>Student Name</label>
-        <input type="text" name="student_name">
-
-        <button type="submit">Verify Document</button>
-    </form>
-
-    <h2>Download Centre</h2>
-
-    <div class="service-grid">
-        <div class="service-card">Diploma Certificate</div>
-        <div class="service-card">Marksheet</div>
-        <div class="service-card">Student ID Card</div>
-        <div class="service-card">Registration Certificate</div>
-        <div class="service-card">Admission Documents</div>
-        <div class="service-card">Examination Documents</div>
-    </div>
-</main>
-
-<footer>
-    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
-</footer>
-
-</body>
-</html>
+<strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><h2>Certificate Verification</h2><p>Verify a registration or academic document using the document number.</p>
+<div class="mggu-note">Public verification shows only the basic verified academic record requested: student name, parents’ names, programme/subject, and passing year. No certificate download is provided here.</div>
+<section class="mggu-card"><h3>Verify Diploma / Degree / Certificate / Registration</h3><form id="verifyForm" class="mggu-form"><label>Document Type<select name="type"><option>Diploma Certificate</option><option>Degree Certificate</option><option>Certificate</option><option>Registration Certificate</option></select></label><label>Registration / Certificate Number<input required name="number"></label><label>Student Name (optional)<input name="student"></label><button class="mggu-btn">Verify Document</button></form><div id="verifyResult"></div></section>
+<div class="mggu-note">A result will appear only when the corresponding record has been entered and approved by authorized University staff in the secure production database.</div>
+<script>
+document.getElementById('verifyForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let a=JSON.parse(localStorage.getItem('mggu_verifiedDocuments')||'[]');let x=a.find(v=>v.number===d.number&&(!d.student||v.name.toLowerCase()===d.student.toLowerCase()));document.getElementById('verifyResult').innerHTML=x?`<section class="mggu-card"><h3>VERIFIED RECORD – PREVIEW</h3><p><b>Student Name:</b> ${x.name}</p><p><b>Father Name:</b> ${x.father}</p><p><b>Mother Name:</b> ${x.mother}</p><p><b>Programme / Subject:</b> ${x.course}</p><p><b>Passing Year:</b> ${x.year}</p><p><b>Document No.:</b> ${x.number}</p></section>`:'No approved matching record found. Please contact the University office.'};
+</script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>

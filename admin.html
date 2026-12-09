@@ -1,68 +1,49 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - AICVPS</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MGGU Admin Dashboard | MGGU</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<style>
+.mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
+.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+.mggu-brand h1{font-size:clamp(20px,3vw,32px);margin:0 0 6px;line-height:1.2}
+.mggu-brand p{margin:3px;font-size:13px}.mggu-brand strong{display:block;margin-top:5px;color:#ffe08a}
+@media(max-width:650px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}}
+.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mggu-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:16px;box-shadow:0 3px 12px #17334b10}
+.mggu-card h3{margin:0 0 10px;color:#0a426c}.mggu-card a{display:inline-block;margin:4px 5px 4px 0;color:#075b95}
+.mggu-btn{background:#0a568c;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:5px 4px 5px 0}
+.mggu-btn.gold{background:#c48a16}.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mggu-form label{font-weight:700;font-size:14px}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #c9d6e2;border-radius:7px}
+.mggu-note{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px;margin:14px 0;font-size:13px}
+.mggu-table{width:100%;border-collapse:collapse}.mggu-table th,.mggu-table td{padding:9px;border:1px solid #d8e2eb;text-align:left}.mggu-table th{background:#eaf2f9}
+@media print{nav,.no-print,button{display:none!important}}
+</style>
+</head><body><div class="mggu-brand">
+<img src="assets/mggu-emblem.png" alt="MGGU emblem">
+<div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
 
-<header>
-    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
-    <p>Master Administration Panel</p>
-</header>
-<nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About Us</a>
-    <a href="courses.html">Courses</a>
-    <a href="admission.html">Admission</a>
-    <a href="fees.html">Course Fees</a>
-    <a href="student.html">Student Zone</a>
-    <a href="college.html">College / Franchise</a>
-    <a href="examination.html">Examination</a>
-    <a href="verification.html">Certificate Verification</a>
-    <a href="registration.html">Registration</a>
-    <a href="marketing.html">Marketing</a>
-    <a href="contact.html">Contact Us</a>
-</nav>
-<main>
-    <h2>Master Admin Dashboard</h2>
-    <p>Welcome to the Council Administration System.</p>
 
-    <div class="service-grid">
-        <div class="service-card">Student Management</div>
-<a href="admission-management.html" class="service-card">Admission Approval</a>        <div class="service-card">College Management</div>
-        <div class="service-card">Franchise Management</div>
-        <div class="service-card">Course Management</div>
-        <div class="service-card">Fees Management</div>
-        <div class="service-card">Examination Management</div>
-        <div class="service-card">Question Paper Upload</div>
-        <div class="service-card">Marksheet Generation</div>
-<a href="diploma-certificate.html" class="service-card">Diploma & Certificate</a>        <div class="service-card">ID Card Generation</div>
-        <div class="service-card">Registration & Renewal</div>
-        <div class="service-card">Marketing Banner & PDF</div>
-        <div class="service-card">Reports & Records</div>
-    </div>
-
-</main>
-
-<footer>
-    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
-</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
-
+<strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><div id="adminGate" class="mggu-note">Checking administrator session…</div><div id="adminContent" hidden><h2>MGGU Admin Dashboard</h2><p>One control centre for admissions, colleges, students, examinations, registration, documents, reports and enquiries.</p>
+<div class="mggu-note">Admin dashboard master menu. This offline build provides working page layouts and browser-preview forms. Secure login, shared database, permissions, centre isolation and document dispatch must be connected and tested before production use.</div>
+<div class="mggu-grid">
+<div class="mggu-card"><h3>Admissions & Student Management</h3><a href="admission-management.html">Admission Enquiries / Approval</a><br><a href="student.html">Student Portal Preview</a><br><a href="college.html">College Admissions</a></div>
+<div class="mggu-card"><h3>College / Institute Management</h3><a href="college.html">New College Registration</a><br><a href="college.html">College Login / Verification</a><br><a href="college.html">Student Admission / Fees Report</a></div>
+<div class="mggu-card"><h3>Courses & Fees</h3><a href="courses.html">Course Catalogue</a><br><a href="fees.html">Course-wise Fees</a><br><a href="marketing.html">Course/Fee PDF Poster Studio</a></div>
+<div class="mggu-card"><h3>Examination Management</h3><a href="examination.html">Question Paper / MCQ Builder</a><br><a href="examination.html">Answer Sheet Evaluation</a><br><a href="examination.html">Centre-wise Paper Distribution</a><br><a href="examination.html">Timetable / Hall Ticket</a></div>
+<div class="mggu-card"><h3>Results & Academic Documents</h3><a href="result-generator.html">Subject Marks / Result / Marksheet</a><br><a href="diploma-certificate.html">Degree / Diploma / Certificate Generator</a><br><a href="verification.html">Certificate Verification</a></div>
+<div class="mggu-card"><h3>Registration Management</h3><a href="registration.html">New Registration / Renewal</a><br><a href="registration.html">Expiry / Validity Report</a><br><a href="registration.html">Certificate PDF Requests</a></div>
+<div class="mggu-card"><h3>Marketing & Enquiries</h3><a href="marketing.html">Poster / Banner Maker</a><br><a href="contact.html">Contact Enquiries</a><br></div>
+<div class="mggu-card"><h3>Gallery & University Profile</h3><a href="gallery.html">University & Course Gallery</a><br><a href="about.html">About University</a><br><a href="index.html">Public Website</a></div>
+</div>
+<section class="mggu-card"><h3>Admission Management</h3><p>Open the <a href="admission-management.html">live admission records</a> page. RLS restricts records to administrators.</p></section>
+<section class="mggu-card"><h3>Pending Registration Certificate Requests</h3><div id="adminRegRequests"></div></section>
+<section class="mggu-card"><h3>College Registration Requests</h3><div id="adminColleges"></div></section>
 <script>
-async function checkAdminLogin() {
-    const { data, error } = await supabaseClient.auth.getSession();
-
-    if (error || !data.session) {
-        window.location.href = "admin-login.html";
-    }
-}
-
-checkAdminLogin();
-</script>
-</body>
-</html>
+(async()=>{
+ try {
+  const profile=await MGGU.requireRole('admin'); if(!profile) return;
+  document.getElementById('adminGate').textContent='Administrator verified: '+(profile.full_name||'Admin');
+  document.getElementById('adminContent').hidden=false;
+  const logout=document.createElement('button'); logout.textContent='Sign out'; logout.className='mggu-btn';
+  logout.onclick=async()=>{await supabaseClient.auth.signOut();location.href='admin-login.html';};
+  document.getElementById('adminContent').prepend(logout);
+ } catch(e) { console.error(e); document.getElementById('adminGate').textContent='Admin verification failed. Please sign in again.'; }
+})();
+</script></div></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>

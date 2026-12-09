@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Result & Marksheet Generator | MGGU</title><link rel="stylesheet" href="style.css">
+<style>
+.admin-nav-link{background:#f2c14e!important;color:#17324d!important;border-radius:5px;font-weight:800}
+.page-wrap{max-width:1180px;margin:28px auto;padding:0 18px}
+.panel{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #18334d0c}
+.panel h2,.panel h3{color:#123b63;margin:0 0 12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font:inherit;background:#fff}
+button,.btn{display:inline-block;border:0;border-radius:7px;padding:11px 16px;background:#0b568e;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;margin:5px 5px 5px 0}
+.btn-gold{background:#c48a16}.btn-light{background:#e9f1f8;color:#123b63}
+.notice{background:#fff6e8;border-left:4px solid #d39b28;padding:13px 15px;margin:16px 0;font-size:13px;line-height:1.6}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px;border:1px solid #dce4ed;text-align:left;font-size:14px}
+th{background:#edf4fa;color:#123b63}
+.resource-links{background:#082e50;color:#fff;padding:25px 18px;margin-top:30px}
+.resource-links h3{margin:0 0 12px}.resource-links a{color:#d9efff;margin:5px 12px 5px 0;display:inline-block}
+.poster{background:linear-gradient(135deg,#06345f,#0c80a3);color:white;border-radius:16px;padding:32px;text-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.poster h1{font-size:clamp(28px,5vw,48px);margin:8px}.poster h2{font-size:clamp(20px,3vw,30px);color:#ffe08a}.poster p{font-size:18px;max-width:760px}
+.certificate{background:#fffdf6;border:9px double #b18a3b;padding:36px;text-align:center;min-height:520px;color:#23364a}
+.certificate h1{color:#123b63;font-family:Georgia,serif;font-size:30px}.certificate .student{font-size:28px;font-weight:bold;border-bottom:1px solid #b18a3b;display:inline-block;padding:8px 24px}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}.poster{padding:20px}.certificate{padding:18px}}
+@media print{nav,.no-print,button,.resource-links{display:none!important}body{background:#fff}.page-wrap{margin:0;max-width:none}.panel{box-shadow:none}.poster,.certificate{break-inside:avoid}}
+</style>
+</head><body><div class="mggu-brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>For Promotion Development Research &amp; Medical Education</p></div></div>
+<header><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Result & Marksheet Template</p></header>
+<nav><a href="admin.html">Admin Dashboard</a><a href="examination.html">Examination</a><a href="courses.html">Courses</a><a href="admin-login.html">Admin Login</a></nav>
+<main class="page-wrap"><div class="notice"><b>Template only:</b> This calculator creates a printable draft. It does not verify student identity, enrolment, marks, examination approval or authority to award a qualification. Do not issue it as an official result until records and authorization are verified.</div>
+<section class="panel"><h2>Student & Examination Details</h2><div class="form-grid">
+<div><label>Student Name</label><input id="student" placeholder="Full name"></div><div><label>Enrollment / Roll Number</label><input id="roll" placeholder="Number"></div>
+<div><label>Course / Programme</label><input id="course" placeholder="Course name"></div><div><label>Academic Session</label><input id="session" placeholder="2026–2027"></div>
+<div><label>Year / Semester</label><input id="semester" placeholder="Year / Semester"></div><div><label>Examination</label><input id="exam" placeholder="Annual / Semester Examination"></div>
+</div></section>
+<section class="panel"><h2>Subject-wise Marks</h2><div class="table-scroll"><table id="marksTable"><thead><tr><th>Subject</th><th>Max Marks</th><th>Pass Marks</th><th>Marks Obtained</th></tr></thead><tbody id="marksBody"></tbody></table></div><button onclick="addRow()">Add Subject</button><button class="btn-gold" onclick="calculate()">Calculate Result</button></section>
+<section class="panel"><h2>Result Preview</h2><div id="resultPreview" style="padding:18px;background:#fff;border:1px solid #dce4ed"><p>Enter student details and marks, then calculate.</p></div><button class="btn-gold" onclick="window.print()">Print / Save PDF</button></section></main>
+<script>
+function addRow(name='',max=100,pass=35,obt=''){const tr=document.createElement('tr');tr.innerHTML=`<td><input class="sub" placeholder="Subject name"></td><td><input class="max" type="number" min="1" value="${Number(max)}"></td><td><input class="pass" type="number" min="0" value="${Number(pass)}"></td><td><input class="obt" type="number" min="0" value="${obt===''?'':Number(obt)}" placeholder="Marks"></td>`;tr.querySelector('.sub').value=name;document.getElementById('marksBody').appendChild(tr)}
+function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+function calculate(){const rows=[...document.querySelectorAll('#marksBody tr')];if(!rows.length){alert('Add at least one subject');return}
+let total=0,maxTotal=0,failed=false,body='';for(const r of rows){const name=r.querySelector('.sub').value||'Subject';const max=Number(r.querySelector('.max').value),pass=Number(r.querySelector('.pass').value),obt=Number(r.querySelector('.obt').value);if(!max||obt<0||obt>max||pass>max){alert('Please check marks and maximum/pass marks.');return}total+=obt;maxTotal+=max;if(obt<pass)failed=true;body+=`<tr><td>${esc(name)}</td><td>${max}</td><td>${pass}</td><td>${obt}</td></tr>`}
+const pct=maxTotal?total/maxTotal*100:0;let div='';if(failed)div='FAIL';else if(pct>=60)div='FIRST DIVISION';else if(pct>=45)div='SECOND DIVISION';else if(pct>=35)div='THIRD DIVISION';else div='FAIL';
+const get=id=>document.getElementById(id).value;document.getElementById('resultPreview').innerHTML=`<div style="text-align:center"><h2>MAHATMA GANDHI GLOBAL UNIVERSITY</h2><p>For Promotion Development Research &amp; Medical Education</p><p>RESULT / MARKS STATEMENT – DRAFT</p><h3>${esc(get('course'))}</h3></div><p><b>Student:</b> ${esc(get('student'))} &nbsp; <b>Roll No.:</b> ${esc(get('roll'))}</p><p><b>Session:</b> ${esc(get('session'))} &nbsp; <b>Year/Semester:</b> ${esc(get('semester'))} &nbsp; <b>Exam:</b> ${esc(get('exam'))}</p><table><thead><tr><th>Subject</th><th>Maximum</th><th>Pass</th><th>Obtained</th></tr></thead><tbody>${body}</tbody></table><h3>Total: ${total} / ${maxTotal}</h3><h3>Percentage: ${pct.toFixed(2)}%</h3><h3>Result: ${div}</h3><p><small>Draft only – pending academic verification and authorized approval.</small></p>`}
+addRow();addRow();addRow();
+</script>
+
+</body></html>
