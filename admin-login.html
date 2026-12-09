@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - AICVPS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+        <p>Admin Login Portal</p>
+    </header>
+
+    <main>
+        <h2>Administrator Login</h2>
+
+        <form id="adminLoginForm">
+            <label>Email Address</label>
+            <input type="email" id="adminEmail" required>
+
+            <label>Password</label>
+            <input type="password" id="adminPassword" required>
+
+            <button type="submit">Login</button>
+            <p id="loginMessage"></p>
+        </form>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+
+    <script>
+        document.getElementById("adminLoginForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById("adminEmail").value.trim();
+            const password = document.getElementById("adminPassword").value;
+            const message = document.getElementById("loginMessage");
+
+            message.textContent = "Please wait...";
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+            if (error) {
+                message.textContent = "Login failed: " + error.message;
+                return;
+            }
+
+            window.location.href = "admin.html";
+        });
+    </script>
+
+</body>
+</html>

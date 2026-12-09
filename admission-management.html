@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Management - AICVPS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+    <p>Admission Enquiry Management</p>
+</header>
+
+<main>
+    <h2>Student Admission Enquiries</h2>
+    <button onclick="loadEnquiries()">Refresh Enquiries</button>
+
+    <p id="statusMessage">Loading enquiries...</p>
+
+    <div style="overflow-x:auto;">
+        <table border="1" cellpadding="10" cellspacing="0" width="100%">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Qualification</th>
+                    <th>City / District</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody id="enquiryRows"></tbody>
+        </table>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+
+<script>
+async function loadEnquiries() {
+    const statusMessage = document.getElementById("statusMessage");
+    const enquiryRows = document.getElementById("enquiryRows");
+
+    statusMessage.textContent = "Loading enquiries...";
+    enquiryRows.innerHTML = "";
+
+    const { data, error } = await supabaseClient
+        .from("admission_enquiries")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        statusMessage.textContent = "Error: " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        statusMessage.textContent = "No admission enquiries found.";
+        return;
+    }
+enquiryRows.innerHTML = "";
+    data.forEach(function(item) {
+        const row = document.createElement("tr");
+
+        [
+            item.id,
+            item.full_name,
+            item.mobile,
+            item.email,
+            item.course,
+            item.qualification,
+            item.city_district,
+            item.message,
+            item.status,
+            item.created_at
+        ].forEach(function(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value || "-";
+            row.appendChild(cell);
+        });
+
+        enquiryRows.appendChild(row);
+    });
+
+    statusMessage.textContent = "Total enquiries: " + data.length;
+}
+
+loadEnquiries();
+</script>
+
+</body>
+</html>

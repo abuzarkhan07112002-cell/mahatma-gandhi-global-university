@@ -1,0 +1,618 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #263445;
+}
+
+header {
+    background: #12345a;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    line-height: 65px;
+    border: 2px solid white;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+header h1 {
+    font-size: 25px;
+    line-height: 1.5;
+}
+
+header p {
+    margin-top: 10px;
+}
+
+nav {
+    background: #087e8b;
+    padding: 16px 8px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    margin: 7px 10px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #ffe082;
+}
+
+.hero {
+    background: linear-gradient(120deg, #12345a, #087e8b);
+    color: white;
+    text-align: center;
+    padding: 75px 20px;
+}
+
+.hero h2 {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    margin-bottom: 25px;
+    font-size: 17px;
+}
+
+.btn {
+    display: inline-block;
+    background: #f5b942;
+    color: #172b45;
+    padding: 13px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.notice, .courses, .services, .about {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 10px;
+}
+
+section h2 {
+    color: #12345a;
+    margin-bottom: 20px;
+}
+
+.course-grid, .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.course-card, .service-card {
+    background: #edf5fa;
+    border: 1px solid #d7e5ee;
+    padding: 25px 12px;
+    text-align: center;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #12345a;
+}
+
+.course-card:hover, .service-card:hover {
+    background: #d9eff2;
+}
+
+.about p {
+    line-height: 1.8;
+}
+
+footer {
+    background: #12345a;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+    line-height: 2;
+}
+
+@media (max-width: 700px) {
+    header h1 {
+        font-size: 18px;
+    }
+
+    .course-grid, .service-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h2 {
+        font-size: 25px;
+    }
+
+    .notice, .courses, .services, .about {
+        margin: 15px;
+        padding: 20px;
+    }
+}
+/* Admission Form Design */
+
+form {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.12);
+}
+
+form label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #123b63;
+}
+
+form input,
+form select,
+form textarea {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+form button {
+    margin-top: 22px;
+    padding: 12px 25px;
+    background: #087db5;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+form button:hover {
+    background: #075b88;
+}
+/* ===== PROFESSIONAL HEADER AND NAVIGATION ===== */
+
+header {
+    background: #12345a;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    color: white;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #e0eaf5;
+}
+
+nav {
+    background: #0b2545;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 5px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 13px;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    background: #d4a017;
+    color: #10243a;
+}
+
+/* ===== MOBILE RESPONSIVE MENU ===== */
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 21px;
+    }
+
+    nav {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav a {
+        display: block;
+    }
+}
+/* ===== HOMEPAGE WELCOME BANNER ===== */
+
+.hero-subtitle {
+    color: #ffffff;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 800px;
+    margin: 15px auto 25px;
+    text-align: center;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.hero-buttons .btn {
+    display: inline-block;
+    background: #d4a017;
+    color: #10243a;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.hero-buttons .btn:hover {
+    background: #ffffff;
+    color: #12345a;
+}
+/* ===== SERVICES SECTION ===== */
+
+.services-section {
+    padding: 45px 20px;
+    background: #f3f6fa;
+    text-align: center;
+}
+
+.services-section h2 {
+    color: #12345a;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.services-section > p {
+    color: #555555;
+    margin-bottom: 30px;
+}
+
+.services-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.service-card {
+    background: #ffffff;
+    padding: 25px 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+    border-bottom: 4px solid #d4a017;
+    transition: 0.3s;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.15);
+}
+
+.service-card h3 {
+    color: #12345a;
+    margin-bottom: 12px;
+}
+
+.service-card p {
+    color: #555555;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.service-card a {
+    display: inline-block;
+    background: #12345a;
+    color: white;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+}
+
+.service-card a:hover {
+    background: #d4a017;
+    color: #10243a;
+}
+
+/* Mobile layout */
+
+@media (max-width: 700px) {
+    .services-container {
+        grid-template-columns: 1fr;
+    }
+}
+/* ===== ABOUT OUR COUNCIL SECTION ===== */
+
+.about-home {
+    background: #ffffff;
+    padding: 50px 25px;
+    text-align: center;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.about-home h2 {
+    color: #12345a;
+    font-size: 30px;
+    margin-bottom: 22px;
+}
+
+.about-home p {
+    color: #444444;
+    font-size: 16px;
+    line-height: 1.9;
+    max-width: 850px;
+    margin: 12px auto;
+}
+
+.about-btn {
+    display: inline-block;
+    margin-top: 20px;
+    background: #12345a;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.about-btn:hover {
+    background: #d4a017;
+    color: #10243a;
+}
+/* ===== CONTACT INFORMATION SECTION ===== */
+
+.contact-home {
+    background: #f3f6fa;
+    padding: 45px 20px;
+    text-align: center;
+    margin-top: 30px;
+}
+
+.contact-home h2 {
+    color: #12345a;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.contact-home > p {
+    color: #555555;
+    margin-bottom: 30px;
+}
+
+.contact-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto 25px;
+}
+
+.contact-item {
+    background: #ffffff;
+    padding: 25px 15px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.contact-item h3 {
+    color: #12345a;
+    margin-bottom: 12px;
+}
+
+.contact-item p {
+    color: #555555;
+    line-height: 1.6;
+}
+
+.contact-btn {
+    display: inline-block;
+    background: #12345a;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.contact-btn:hover {
+    background: #d4a017;
+    color: #10243a;
+}
+
+@media (max-width: 700px) {
+    .contact-details {
+        grid-template-columns: 1fr;
+    }
+}
+/* ===== PROFESSIONAL COURSES PAGE ===== */
+
+.course-card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: #12345a;
+    border: 1px solid #e0e6ee;
+    border-left: 5px solid #d4a017;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 10px;
+    min-height: 75px;
+    width: 260px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    font-weight: bold;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 7px 16px rgba(0, 0, 0, 0.15);
+}
+
+h3 {
+    color: #12345a;
+    margin-top: 30px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+    .course-card {
+        display: flex;
+        width: auto;
+        margin: 10px 0;
+    }
+}
+/* ===== COURSES GRID LAYOUT ===== */
+
+.courses-container {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 25px 20px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    text-align: center;
+}
+
+.courses-container h2,
+.courses-container > p,
+.courses-container h3 {
+    grid-column: 1 / -1;
+}
+
+.courses-container h2 {
+    color: #12345a;
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+.courses-container > p {
+    color: #555555;
+    margin-bottom: 15px;
+}
+
+.courses-container h3 {
+    background: #12345a;
+    color: #ffffff;
+    padding: 13px;
+    border-radius: 7px;
+    margin: 15px 0 0;
+}
+
+.courses-container .course-card {
+    width: auto;
+    min-height: 75px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 800px) {
+    .courses-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .courses-container {
+        grid-template-columns: 1fr;
+    }
+}
+/* Professional Vocational Course Cards */
+
+body:has(.courses-container .course-card) .courses-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.courses-container .course-card {
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    box-sizing: border-box;
+    margin: 18px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #dce3eb;
+    border-left: 5px solid #07549a;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    text-align: left;
+    color: #333333;
+}
+
+.courses-container .course-card h3 {
+    color: #07549a;
+    margin-bottom: 18px;
+}
+
+.courses-container .course-card p {
+    margin: 12px 0;
+    line-height: 1.6;
+}
+/* MAHATMA GANDHI GLOBAL UNIVERSITY HEADER */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 22px 16px;
+    text-align: center;
+}
+
+header .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(20px, 3vw, 32px);
+}
+
+header p {
+    flex-basis: 100%;
+    margin: 8px 0 0;
+}

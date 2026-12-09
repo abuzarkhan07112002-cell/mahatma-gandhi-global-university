@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Management - AICVPS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+    <p>Registration Management Portal</p>
+</header>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="courses.html">Courses</a>
+    <a href="admission.html">Admission</a>
+    <a href="fees.html">Course Fees</a>
+    <a href="student.html">Student Zone</a>
+    <a href="college.html">College / Franchise</a>
+    <a href="examination.html">Examination</a>
+    <a href="verification.html">Certificate Verification</a>
+    <a href="registration.html">Registration</a>
+    <a href="marketing.html">Marketing</a>
+    <a href="contact.html">Contact Us</a>
+</nav>
+<main>
+    <h2>Registration Records</h2>
+    <p>Manage authorized registrations and renewal records.</p>
+
+    <form>
+        <label>Registration Number</label>
+        <input type="text" name="registration_number" required>
+
+        <label>Registration Holder / Institution Name</label>
+        <input type="text" name="holder_name" required>
+
+        <label>Registration Date</label>
+        <input type="date" name="registration_date" required>
+
+        <label>Valid From</label>
+        <input type="date" name="valid_from" required>
+
+        <label>Valid Until</label>
+        <input type="date" name="valid_until" required>
+
+        <label>Registration Status</label>
+        <select name="status">
+            <option>Active</option>
+            <option>Expired</option>
+            <option>Renewed</option>
+            <option>Pending</option>
+        </select>
+
+        <label>Renewal Date</label>
+        <input type="date" name="renewal_date">
+
+        <button type="submit">Save Registration</button>
+    </form>
+
+    <h2>Registration Services</h2>
+
+    <div class="service-grid">
+        <div class="service-card">New Registration</div>
+        <div class="service-card">Renewal Management</div>
+        <div class="service-card">Registration Verification</div>
+        <div class="service-card">Expiry Records</div>
+        <div class="service-card">Registration Certificate PDF</div>
+        <div class="service-card">Registration Reports</div>
+    </div>
+</main>
+
+<footer>
+    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
+</footer>
+
+</body>
+</html>

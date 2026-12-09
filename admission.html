@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Admission - AICVPS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+    <p>Online Admission Portal</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="courses.html">Courses</a>
+    <a href="admission.html">Admission</a>
+    <a href="fees.html">Course Fees</a>
+    <a href="student.html">Student Zone</a>
+    <a href="college.html">College / Franchise</a>
+    <a href="examination.html">Examination</a>
+    <a href="verification.html">Certificate Verification</a>
+    <a href="registration.html">Registration</a>
+    <a href="marketing.html">Marketing</a>
+    <a href="contact.html">Contact Us</a>
+</nav>
+
+<main>
+    <h2>Online Admission Form</h2>
+    <p>Fill in your details carefully.</p>
+
+   
+<form id="admissionForm">
+
+    <label>Student Full Name *</label>
+    <input type="text" id="full_name" required>
+
+    <label>Mobile Number *</label>
+    <input type="tel" id="mobile" required>
+
+    <label>Email Address</label>
+    <input type="email" id="email">
+
+    <label>Select Course *</label>
+<input type="text" id="course" list="courseList" placeholder="Search and select course" required>
+<datalist id="courseList">
+    <option value="Certificate in Medical Laboratory Technology">
+    <option value="Diploma in Medical Laboratory Technology">
+    <option value="Diploma in Physiotherapy">
+    <option value="Diploma in Nursing Assistant">
+    <option value="Diploma in Operation Theatre Technology">
+    <option value="Diploma in X-Ray Technology">
+    <option value="Diploma in ECG Technology">
+    <option value="Diploma in Dialysis Technology">
+</datalist>`
+    <label>Qualification</label>
+    <input type="text" id="qualification">
+
+    <label>City / District</label>
+    <input type="text" id="city_district">
+
+    <label>Additional Details</label>
+    <textarea id="message" rows="4"></textarea>
+
+    <button type="submit">Submit Enquiry</button>
+
+    <p id="formMessage"></p>
+
+</form>
+
+<script>
+document.getElementById("admissionForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const formMessage = document.getElementById("formMessage");
+    formMessage.textContent = "Submitting...";
+
+    const enquiry = {
+        full_name: document.getElementById("full_name").value.trim(),
+        mobile: document.getElementById("mobile").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        qualification: document.getElementById("qualification").value.trim(),
+        city_district: document.getElementById("city_district").value.trim(),
+        message: document.getElementById("message").value.trim()
+    };
+
+    const { data, error } = await supabaseClient
+        .from("admission_enquiries")
+        .insert([enquiry]);
+
+    if (error) {
+        formMessage.textContent = "Error: " + error.message;
+        return;
+    }
+
+    formMessage.textContent = "Your enquiry has been submitted successfully!";
+    document.getElementById("admissionForm").reset();
+});
+</script>
+
+</main>
+
+<footer>
+    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>

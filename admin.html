@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AICVPS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+    <p>Master Administration Panel</p>
+</header>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="courses.html">Courses</a>
+    <a href="admission.html">Admission</a>
+    <a href="fees.html">Course Fees</a>
+    <a href="student.html">Student Zone</a>
+    <a href="college.html">College / Franchise</a>
+    <a href="examination.html">Examination</a>
+    <a href="verification.html">Certificate Verification</a>
+    <a href="registration.html">Registration</a>
+    <a href="marketing.html">Marketing</a>
+    <a href="contact.html">Contact Us</a>
+</nav>
+<main>
+    <h2>Master Admin Dashboard</h2>
+    <p>Welcome to the Council Administration System.</p>
+
+    <div class="service-grid">
+        <div class="service-card">Student Management</div>
+<a href="admission-management.html" class="service-card">Admission Approval</a>        <div class="service-card">College Management</div>
+        <div class="service-card">Franchise Management</div>
+        <div class="service-card">Course Management</div>
+        <div class="service-card">Fees Management</div>
+        <div class="service-card">Examination Management</div>
+        <div class="service-card">Question Paper Upload</div>
+        <div class="service-card">Marksheet Generation</div>
+<a href="diploma-certificate.html" class="service-card">Diploma & Certificate</a>        <div class="service-card">ID Card Generation</div>
+        <div class="service-card">Registration & Renewal</div>
+        <div class="service-card">Marketing Banner & PDF</div>
+        <div class="service-card">Reports & Records</div>
+    </div>
+
+</main>
+
+<footer>
+    <p>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+
+<script>
+async function checkAdminLogin() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+        window.location.href = "admin-login.html";
+    }
+}
+
+checkAdminLogin();
+</script>
+</body>
+</html>

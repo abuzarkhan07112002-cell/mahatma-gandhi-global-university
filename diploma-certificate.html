@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diploma & Certificate Management</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { font-family: Arial, sans-serif; background:#f2f5fa; margin:0; }
+header { background:#07336b; color:white; padding:25px; text-align:center; }
+main { max-width:1000px; margin:30px auto; padding:20px; }
+.panel { background:white; padding:22px; margin:18px 0; border-radius:10px; box-shadow:0 2px 8px #0002; }
+input, select { width:100%; padding:12px; margin:8px 0 15px; box-sizing:border-box; }
+button { background:#07336b; color:white; padding:12px 20px; border:0; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+<p>Diploma & Certificate Management</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>Student Search</h2>
+<label>Registration Number / Student Name</label>
+<input type="text" id="studentSearch" placeholder="Enter registration number or name">
+<button type="button" onclick="searchStudent()">Search Student</button>
+<p id="searchMessage"></p>
+</section>
+
+<section class="panel">
+<h2>Document Generation</h2>
+<p>Verified academic records के आधार पर लागू दस्तावेज़ तैयार करें।</p>
+<button type="button" onclick="alert('Certificate module will be connected next.')">Diploma / Certificate</button>
+<button type="button" onclick="alert('Registration certificate module will be connected next.')">Registration Certificate</button>
+<button type="button" onclick="alert('ID card module will be connected next.')">Student ID Card</button>
+<button type="button" onclick="alert('Marksheet module will be connected next.')">Marksheet / Result</button>
+</section>
+
+<section class="panel">
+<h2>Course Subject Setup</h2>
+<label>Select Course</label>
+<input type="text" id="courseName" placeholder="Enter course name">
+<label>Subject Name</label>
+<input type="text" id="subjectName" placeholder="Enter subject name">
+<label>Maximum Marks</label>
+<input type="number" id="maxMarks" placeholder="Maximum marks">
+<label>Passing Marks</label>
+<input type="number" id="passingMarks" placeholder="Passing marks">
+<button type="button" onclick="addSubject()">Add Subject</button>
+<p id="subjectMessage"></p>
+</section>
+</main>
+
+<script>
+function searchStudent() {
+ document.getElementById("searchMessage").textContent =
+ "Student search database connection will be added next.";
+}
+function addSubject() {
+ document.getElementById("subjectMessage").textContent =
+ "Subject setup database connection will be added next.";
+}
+</script>
+
+</body>
+</html>
