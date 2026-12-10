@@ -1,4 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registration Management | MGGU</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
 <style>
 .mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
 .mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
@@ -38,7 +40,7 @@
  async function init(){
   try{
    const {data:{user},error}=await db().auth.getUser(); if(error)throw error;
-   if(user){const {data:p,error:pe}=await db().from('profiles').select('user_id,full_name,role').eq('user_id',user.id).maybeSingle();if(pe)throw pe;if(p?.role==='admin'){adminProfile=p;document.querySelectorAll('.admin-only').forEach(x=>x.hidden=false);await loadAdmin();}}
+   if(user){const {data:p,error:pe}=await db().from('profiles').select('user_id,full_name,role').eq('user_id',user.id).maybeSingle();if(pe)throw pe;if(p?.role==='admin'){adminProfile=p;document.querySelectorAll('.admin-only').forEach(x=>x.hidden=false);try{await loadAdmin();}catch(loadErr){console.warn('Registration admin data could not load:',loadErr.message);const note=document.createElement('p');note.className='mggu-note';note.textContent='Admin verified. Registration database setup is pending: '+loadErr.message;document.querySelector('.page-wrap').prepend(note);}}else{const note=document.createElement('p');note.className='mggu-note';note.textContent='Please sign in with your University Admin account to access registration management.';document.querySelector('.page-wrap').prepend(note);}}
   }catch(e){console.warn('Admin panel unavailable:',e.message)}
  }
  $('regLookup').addEventListener('submit',async e=>{e.preventDefault();const no=$('regLookupNo').value.trim(),out=$('regDetails');out.textContent='Checking…';try{const {data,error}=await db().rpc('mggu_public_registration_lookup',{p_reg_no:no});if(error)throw error;const x=Array.isArray(data)?data[0]:data;if(!x){out.textContent='Registration record not found.';return;}out.innerHTML=`<p>Registration: ${esc(x.registration_no)}<br>Valid until: ${esc(x.valid_until)}<br>Status: <b>${esc(x.status)}</b><br><small>For personal details, contact the issuing office.</small></p>`;}catch(err){out.textContent='Verification unavailable: '+err.message;}});
