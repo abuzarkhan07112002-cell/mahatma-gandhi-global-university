@@ -1,0 +1,18 @@
+MGGU WEBSITE BUILD STATUS – 10 DECEMBER 2026
+
+Changes in this working package:
+1. Restored the complete V17 website bundle including app.js, style.css and assets.
+2. Restored the MGGU emblem asset to assets/mggu-emblem.png.
+3. Homepage contains the supplied Ministry reference lines and the emblem image reference. The legal/recognition wording has not been independently verified.
+4. Registration page changed from localStorage-only preview to Supabase tables, Admin-only registration create/renewal, public limited verification RPC, certificate request submission, Admin request review and renewal history display.
+5. Added MGGU_REGISTRATION_MIGRATION.sql. It adds registration-specific tables, RLS policies, renewal audit trigger and a limited public lookup function. It does not alter existing application tables.
+6. Certificate generator is Admin-only and can fetch holder/course/registration/roll/validity details from registration_records. It still creates a DRAFT preview only; academic results and legal authority must be independently verified before any document is issued.
+
+NOT DONE / NOT VERIFIED:
+- SQL migration has NOT been applied to Supabase.
+- No live Supabase end-to-end test was possible from this package build.
+- Admin user role and RLS policies must exist in the live project.
+- Student/college provisioning, payment gateway, full examination workflows, franchise tenant isolation, private file storage and official document issuance are not production-complete.
+- Do not collect real student data or fees until database migration, backup, RLS and end-to-end tests are completed.
+
+IMPORTANT: Do not upload only the SQL file and assume the database is changed. Apply it only after backup and review in the correct Supabase project. Never add service_role/secret keys to frontend files.

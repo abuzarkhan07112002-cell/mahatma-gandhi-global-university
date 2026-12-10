@@ -2,8 +2,8 @@
    The publishable/anon key is intended for browser use. Database RLS remains mandatory.
    NEVER put a service_role or secret key in this file. */
 (function () {
-  const SUPABASE_URL = "https://pjficcpaeymjficrheyc.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_xmLdNUygfTntTpRoH6z6LA_Qfwp_0Df";
+  const SUPABASE_URL = "https://azefzfmhnjhxigwltgjc.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_8H-sh7ZhdntqRFk-Kw94UA_0tJ4emIm";
   if (!window.supabase || typeof window.supabase.createClient !== "function") {
     console.error("Supabase JS library did not load."); window.supabaseClient = null; return;
   }
