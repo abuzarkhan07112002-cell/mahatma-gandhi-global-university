@@ -58,6 +58,26 @@ alter table public.registration_records enable row level security;
 alter table public.registration_renewal_history enable row level security;
 alter table public.registration_certificate_requests enable row level security;
 
+-- Admin-role helper used by the registration module RLS policies.
+create or replace function public.mggu_is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $function$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.user_id = auth.uid()
+      and lower(p.role) = 'admin'
+  );
+$function$;
+
+revoke all on function public.mggu_is_admin() from public;
+grant execute on function public.mggu_is_admin() to authenticated;
+
+
 drop policy if exists mggu_registration_admin_all on public.registration_records;
 create policy mggu_registration_admin_all on public.registration_records
 for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
