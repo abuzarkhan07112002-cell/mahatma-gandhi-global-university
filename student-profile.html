@@ -1,18 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Profile & Admission Status | MGGU</title><link rel="stylesheet" href="style.css">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Student Profile | MGGU</title><link rel="stylesheet" href="style.css">
 <style>
-.mggu-brand{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
-.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
-.mggu-brand h1{font-size:clamp(18px,2.5vw,27px);margin:0;line-height:1.2}
-.mggu-brand p{margin:2px;font-size:12px}
-@media(max-width:650px){.mggu-brand{gap:8px}.mggu-brand img{width:44px;height:44px}}
-.mggu-wrap{max-width:1050px;margin:24px auto;padding:0 16px}
-.mggu-card{background:#fff;border:1px solid #d8e2ec;border-radius:10px;padding:18px;margin:14px 0}
-.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.mggu-card a{color:#075b95;font-weight:700}
-.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.mggu-form label{font-weight:700}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;border:1px solid #cbd6e0;border-radius:6px;margin-top:5px}
-.mggu-btn{background:#0a568c;color:white;border:0;border-radius:6px;padding:10px 14px;cursor:pointer}
-.mggu-note{background:#fff6e8;padding:12px;border-left:4px solid #c48a16}
-@media print{nav,.no-print,button{display:none!important}}
-</style>
-</head><body><div class="mggu-brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div><nav><a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Courses</a><a href="admission.html">Admission Enquiry</a><a href="student.html">Student Zone</a><a href="college.html">College / Institute</a><a href="examination.html">Examination</a><a href="verification.html">Document Verification</a><a href="registration.html">Registration</a><a href="marketing.html">Marketing</a><a href="contact.html">Contact Us</a><a href="admin-login.html">Admin Login</a></nav><main class="mggu-wrap"><h2>Student Profile & Admission Status</h2><p>Enter your roll number to request your own student record.</p><section class="mggu-card"><form id="f"><label>Roll / Registration Number<input id="r" required></label><button class="mggu-btn">View Profile</button></form><p id="m">Live student records are not connected yet.</p></section><script>document.getElementById("f").onsubmit=e=>{e.preventDefault();document.getElementById("m").textContent="No live student database is connected. Please contact the University office."}</script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>
+.mggu-brand{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}.mggu-brand h1{font-size:clamp(18px,2.5vw,27px);margin:0;line-height:1.2}.mggu-brand p{margin:2px;font-size:12px}
+.mggu-wrap{max-width:1000px;margin:24px auto;padding:0 16px}.mggu-card{background:#fff;border:1px solid #d8e2ec;border-radius:10px;padding:18px;margin:14px 0}.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.mggu-field{padding:12px;background:#f5f8fb;border-radius:7px}.mggu-field small{display:block;color:#526273;margin-bottom:5px}.mggu-field strong{overflow-wrap:anywhere}.mggu-btn{background:#0a568c;color:#fff;border:0;border-radius:6px;padding:10px 14px;cursor:pointer}.mggu-muted{color:#526273}@media(max-width:650px){.mggu-brand img{width:44px;height:44px}}
+</style></head><body>
+<div class="mggu-brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div>
+<nav><a href="index.html">Home</a><a href="student.html">Student Dashboard</a><a href="student-profile.html">My Profile</a></nav>
+<main class="mggu-wrap"><h2>My Student Profile</h2><p class="mggu-muted">This page displays only the student record linked to your signed-in account.</p>
+<section class="mggu-card"><p id="message">Checking your secure login…</p><div id="profile" class="mggu-grid" hidden></div><button id="logout" class="mggu-btn" type="button">Logout</button></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<script>
+(async()=>{const msg=document.getElementById('message'),box=document.getElementById('profile'),logout=document.getElementById('logout');logout.onclick=async()=>{await supabaseClient.auth.signOut();location.href='student-login.html';};
+try{if(!window.supabaseClient)throw new Error('Student service is unavailable.');const {data:{user},error}=await supabaseClient.auth.getUser();if(error)throw error;if(!user){location.replace('student-login.html');return;}
+const {data:roleProfile,error:roleError}=await supabaseClient.from('profiles').select('role').eq('user_id',user.id).maybeSingle();if(roleError)throw roleError;if(!roleProfile||roleProfile.role!=='student'){await supabaseClient.auth.signOut();throw new Error('This account is not assigned the student role.');}
+const {data,error:studentError}=await supabaseClient.from('student_profiles').select('student_no,roll_no,full_name,father_name,mother_name,dob,mobile,email,course_name,academic_status,created_at').eq('user_id',user.id).maybeSingle();if(studentError)throw studentError;if(!data){msg.textContent='No student profile is linked to this login yet. Please contact the University office.';return;}
+const fields=[['Student Number',data.student_no],['Roll Number',data.roll_no],['Full Name',data.full_name],['Father Name',data.father_name],['Mother Name',data.mother_name],['Date of Birth',data.dob],['Mobile',data.mobile],['Email',data.email],['Course',data.course_name],['Academic Status',data.academic_status],['Record Created',data.created_at?new Date(data.created_at).toLocaleString():null]];
+box.innerHTML=fields.map(([label,value])=>'<div class="mggu-field"><small>'+label+'</small><strong></strong></div>').join('');fields.forEach(([,value],i)=>{box.children[i].querySelector('strong').textContent=value||'Not provided';});box.hidden=false;msg.textContent='Your student record is loaded.';}catch(e){msg.textContent=e.message||'Unable to load your student profile.';console.error(e);}})();
+</script></body></html>
