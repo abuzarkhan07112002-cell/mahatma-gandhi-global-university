@@ -17,7 +17,7 @@ button{border:0;border-radius:7px;padding:9px 13px;background:#0b568e;color:#fff
 <header><div class="mggu-title-lockup"><img class="mggu-emblem" src="assets/mggu-emblem.png" alt="MGGU emblem"><div class="mggu-title"><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Admission Application Management</p></header>
 <nav><a href="admin-dashboard.html">Admin Dashboard</a><a href="admin-login.html">Admin Login</a></nav>
 <main class="page-wrap">
-<div class="notice"><strong>Administrator access only.</strong> Approving or rejecting an enquiry updates its status and review details. Approval here records an admission decision; it does not itself create a student registration number or certify enrolment.</div>
+<div class="notice"><strong>Administrator access only.</strong> Approval creates or reuses one linked student profile and assigns Student Number and Roll Number. Rejection records the decision and review note.</div>
 <section class="panel">
 <h2>Admission Applications</h2>
 <button id="refreshButton" type="button">Refresh Applications</button>
@@ -85,11 +85,19 @@ async function reviewApplication(item,nextStatus,button){
  if(!window.confirm('Confirm '+nextStatus.toUpperCase()+' for '+(item.full_name||'this applicant')+'?'))return;
  button.disabled=true;statusMessage.textContent='Saving decision…';
  try{
-  const {error}=await supabaseClient.from('admission_applications').update({
-   status:nextStatus,admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id
-  }).eq('id',item.id);
-  if(error)throw error;
-  statusMessage.textContent='Application decision saved.';
+  if(nextStatus==='approved'){
+   const {data,error}=await supabaseClient.rpc('mggu_approve_admission',{
+    p_admission_id:item.id,p_admin_note:note
+   });
+   if(error)throw error;
+   statusMessage.textContent='Admission approved. Student Number: '+(data?.student_no||'created')+' | Roll Number: '+(data?.roll_no||'created');
+  }else{
+   const {error}=await supabaseClient.from('admission_applications').update({
+    status:'rejected',admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id
+   }).eq('id',item.id);
+   if(error)throw error;
+   statusMessage.textContent='Application rejected and review note saved.';
+  }
   await loadEnquiries();
  }catch(e){console.error(e);statusMessage.textContent='Decision was not saved: '+(e.message||'Database permission or validation error.');button.disabled=false;}
 }
