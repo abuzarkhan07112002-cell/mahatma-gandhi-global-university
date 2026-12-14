@@ -10,16 +10,49 @@
 <section class="panel" id="editor" hidden><h2>Edit Student Record</h2><form id="form"><input type="hidden" id="id"><div class="grid">
 <label>Full Name<input id="full_name" required maxlength="160"></label><label>Father Name<input id="father_name" maxlength="160"></label><label>Mother Name<input id="mother_name" maxlength="160"></label><label>Date of Birth<input id="dob" type="date"></label><label>Mobile<input id="mobile" maxlength="25"></label><label>Email<input id="email" type="email" maxlength="254"></label><label>Student Number<input id="student_no" maxlength="80"></label><label>Roll Number<input id="roll_no" maxlength="80"></label><label>Course Name<input id="course_name" maxlength="180"></label><label>Course ID<input id="course_id"></label><label>College ID<input id="college_id"></label><label>Academic Status<select id="academic_status"><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="suspended">Suspended</option><option value="withdrawn">Withdrawn</option></select></label>
 </div><p><button class="btn" id="save" type="submit">Save Student Changes</button><button class="btn" id="cancel" type="button">Cancel</button> <span id="saveStatus" role="status"></span></p></form></section>
+<section class="panel" id="academicEditor" hidden><h2>Academic Dates &amp; Passing Details</h2><p class="muted">Enter verified academic dates. Date fields support the previous 10 years and the next 15 years; an administrator can also type a date manually.</p><form id="academicForm"><input type="hidden" id="academic_student_profile_id"><div class="grid">
+<label>Academic Session<input id="academic_session" maxlength="40" placeholder="2024-2025"></label>
+<label>Admission Date<input id="admission_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Course Start Date<input id="course_start_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Examination Start Date<input id="examination_start_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Examination End Date<input id="examination_end_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Result Date<input id="result_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Passing Year<input id="passing_year" type="number" min="1900" max="2200" placeholder="2026"></label>
+<label>Passing Date<input id="passing_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Internship Start Date<input id="internship_start_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Internship End Date<input id="internship_end_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Course Completion Date<input id="course_completion_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>Certificate Issue Date<input id="certificate_issue_date" type="date" min="2016-01-01" max="2041-12-31"></label>
+<label>University Registration No.<input id="university_registration_no" maxlength="100"></label>
+<label>Enrollment No.<input id="enrollment_no" maxlength="100"></label>
+<label>Division / Grade<input id="division_or_grade" maxlength="80"></label>
+<label>Admin Remarks<input id="admin_remarks" maxlength="1000"></label>
+</div><p><button class="btn" type="submit" id="saveAcademic">Save Academic Details</button> <span id="academicStatus" role="status"></span></p></form></section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <script>
 (async()=>{const gate=document.getElementById('gate'),content=document.getElementById('content'),rows=document.getElementById('rows'),status=document.getElementById('status'),editor=document.getElementById('editor'),form=document.getElementById('form');let admin;
+const academicKeys=['academic_session','admission_date','course_start_date','examination_start_date','examination_end_date','result_date','passing_year','passing_date','internship_start_date','internship_end_date','course_completion_date','certificate_issue_date','university_registration_no','enrollment_no','division_or_grade','admin_remarks'];
 const keys=['full_name','father_name','mother_name','dob','mobile','email','student_no','roll_no','course_name','course_id','college_id','academic_status'];
 function esc(v){return v==null?'':String(v)}
 function cell(tr,v){const td=document.createElement('td');td.textContent=esc(v)||'—';tr.appendChild(td);return td}
 async function load(){rows.replaceChildren();status.textContent='Loading student records…';document.getElementById('refresh').disabled=true;try{const {data,error}=await supabaseClient.from('student_profiles').select('id,student_no,roll_no,full_name,course_name,mobile,email,academic_status').order('created_at',{ascending:false}).limit(500);if(error)throw error;(data||[]).forEach(s=>{const tr=document.createElement('tr');cell(tr,s.student_no);cell(tr,s.roll_no);cell(tr,s.full_name);cell(tr,s.course_name);cell(tr,s.mobile);cell(tr,s.email);cell(tr,s.academic_status);const td=cell(tr,'');const b=document.createElement('button');b.className='btn';b.textContent='Edit';b.onclick=()=>openEdit(s.id);td.appendChild(b);rows.appendChild(tr)});status.textContent='Student records loaded: '+(data||[]).length;}catch(e){status.textContent='Could not load students: '+e.message;}finally{document.getElementById('refresh').disabled=false;}}
-async function openEdit(id){status.textContent='Loading selected student…';try{const {data,error}=await supabaseClient.from('student_profiles').select('id,'+keys.join(',')).eq('id',id).single();if(error)throw error;keys.forEach(k=>document.getElementById(k).value=esc(data[k]));document.getElementById('id').value=data.id;editor.hidden=false;editor.scrollIntoView({behavior:'smooth'});status.textContent='Student record opened for editing.';}catch(e){status.textContent='Could not open record: '+e.message;}}
+async function openEdit(id){status.textContent='Loading selected student…';try{const {data,error}=await supabaseClient.from('student_profiles').select('id,'+keys.join(',')).eq('id',id).single();if(error)throw error;keys.forEach(k=>document.getElementById(k).value=esc(data[k]));document.getElementById('id').value=data.id;editor.hidden=false;
+const {data:academic,error:ae}=await supabaseClient.from('student_academic_records').select(academicKeys.join(',')).eq('student_profile_id',id).maybeSingle();
+if(ae)throw ae;
+document.getElementById('academic_student_profile_id').value=id;
+academicKeys.forEach(k=>document.getElementById(k).value=academic&&academic[k]!=null?String(academic[k]):'');
+document.getElementById('academicEditor').hidden=false;
+editor.scrollIntoView({behavior:'smooth'});status.textContent='Student and academic record opened for editing.';}catch(e){status.textContent='Could not open record: '+e.message;}}
 form.addEventListener('submit',async e=>{e.preventDefault();const save=document.getElementById('save'),out=document.getElementById('saveStatus');save.disabled=true;out.textContent='Saving…';const changes={};keys.forEach(k=>{const v=document.getElementById(k).value.trim();changes[k]=v||null;});if(!changes.full_name){out.textContent='Full Name is required.';save.disabled=false;return;}try{const {error}=await supabaseClient.from('student_profiles').update(changes).eq('id',document.getElementById('id').value);if(error)throw error;out.textContent='Student record updated successfully.';await load();}catch(err){out.textContent='Update failed: '+err.message;}finally{save.disabled=false;}});
+document.getElementById('academicForm').addEventListener('submit',async e=>{
+e.preventDefault();const btn=document.getElementById('saveAcademic'),out=document.getElementById('academicStatus');btn.disabled=true;out.textContent='Saving academic details…';
+const record={student_profile_id:document.getElementById('academic_student_profile_id').value,updated_by:(await supabaseClient.auth.getUser()).data.user.id};
+academicKeys.forEach(k=>{const v=document.getElementById(k).value.trim();record[k]=v||null;});
+if(record.passing_year!==null)record.passing_year=Number(record.passing_year);
+try{const {error}=await supabaseClient.from('student_academic_records').upsert(record,{onConflict:'student_profile_id'});if(error)throw error;out.textContent='Academic dates and passing details saved.';}
+catch(err){out.textContent='Academic save failed: '+err.message;}finally{btn.disabled=false;}
+});
 document.getElementById('cancel').onclick=()=>{editor.hidden=true;form.reset()};document.getElementById('refresh').onclick=load;
 try{admin=await MGGU.requireRole('admin');if(!admin)return;gate.textContent='Administrator verified: '+(admin.full_name||'Admin');content.hidden=false;await load();}catch(e){gate.textContent='Admin verification failed: '+e.message;}
 })();
