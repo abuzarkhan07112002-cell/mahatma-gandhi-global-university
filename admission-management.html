@@ -1,95 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admission Management - MAHATMA GANDHI GLOBAL UNIVERSITY</title>
-    <link rel="stylesheet" href="style.css">
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admission Management - MAHATMA GANDHI GLOBAL UNIVERSITY</title>
+<link rel="stylesheet" href="style.css">
 <style>
 .admin-nav-link{background:#f2c14e!important;color:#17324d!important;border-radius:5px;font-weight:800}
-.page-wrap{max-width:1180px;margin:28px auto;padding:0 18px}
-.panel{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #18334d0c}
-.panel h2,.panel h3{color:#123b63;margin:0 0 12px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label{display:block;font-weight:700;font-size:14px;margin:8px 0 5px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font:inherit;background:#fff}
-button,.btn{display:inline-block;border:0;border-radius:7px;padding:11px 16px;background:#0b568e;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;margin:5px 5px 5px 0}
-.btn-gold{background:#c48a16}.btn-light{background:#e9f1f8;color:#123b63}
+.page-wrap{max-width:1250px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #18334d0c}
 .notice{background:#fff6e8;border-left:4px solid #d39b28;padding:13px 15px;margin:16px 0;font-size:13px;line-height:1.6}
-.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px;border:1px solid #dce4ed;text-align:left;font-size:14px}
-th{background:#edf4fa;color:#123b63}
-.resource-links{background:#082e50;color:#fff;padding:25px 18px;margin-top:30px}
-.resource-links h3{margin:0 0 12px}.resource-links a{color:#d9efff;margin:5px 12px 5px 0;display:inline-block}
-.poster{background:linear-gradient(135deg,#06345f,#0c80a3);color:white;border-radius:16px;padding:32px;text-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.poster h1{font-size:clamp(28px,5vw,48px);margin:8px}.poster h2{font-size:clamp(20px,3vw,30px);color:#ffe08a}.poster p{font-size:18px;max-width:760px}
-.certificate{background:#fffdf6;border:9px double #b18a3b;padding:36px;text-align:center;min-height:520px;color:#23364a}
-.certificate h1{color:#123b63;font-family:Georgia,serif;font-size:30px}.certificate .student{font-size:28px;font-weight:bold;border-bottom:1px solid #b18a3b;display:inline-block;padding:8px 24px}
-@media(max-width:700px){.form-grid{grid-template-columns:1fr}.poster{padding:20px}.certificate{padding:18px}}
-@media print{nav,.no-print,button,.resource-links{display:none!important}body{background:#fff}.page-wrap{margin:0;max-width:none}.panel{box-shadow:none}.poster,.certificate{break-inside:avoid}}
-</style>
-
-</head>
+button{border:0;border-radius:7px;padding:9px 13px;background:#0b568e;color:#fff;font-weight:700;cursor:pointer;margin:3px}button:disabled{opacity:.55;cursor:not-allowed}.approve{background:#18794e}.reject{background:#a52b36}.secondary{background:#e9f1f8;color:#123b63}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1050px}th,td{padding:9px;border:1px solid #dce4ed;text-align:left;font-size:14px;vertical-align:top}th{background:#edf4fa;color:#123b63}
+#statusMessage{font-weight:600}.muted{color:#526579;font-size:13px}.actions{white-space:nowrap}
+@media(max-width:700px){.panel{padding:12px}}
+</style></head>
 <body>
-
-<header>
-<div class="mggu-title-lockup"><img class="mggu-emblem" src="assets/mggu-emblem.png" alt="MGGU emblem"><div class="mggu-title"><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div>
-    <h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
-    <p>Admission Enquiry Management</p>
-</header>
-
-<main>
-    <div class="notice" role="note"><strong>Development notice:</strong> This page currently displays enquiry records only. It does not provide secure approval/rejection workflows, student registration, document review or audit logs.</div>
-
-    <h2>Student Admission Enquiries</h2>
-    <button onclick="loadEnquiries()">Refresh Enquiries</button>
-
-    <p id="statusMessage">Loading enquiries...</p>
-
-    <div style="overflow-x:auto;">
-        <table border="1" cellpadding="10" cellspacing="0" width="100%">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Student Name</th>
-                    <th>Mobile</th>
-                    <th>Email</th>
-                    <th>Course</th>
-                    <th>Qualification</th>
-                    <th>City / District</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-            <tbody id="enquiryRows"></tbody>
-        </table>
-    </div>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
-
+<header><div class="mggu-title-lockup"><img class="mggu-emblem" src="assets/mggu-emblem.png" alt="MGGU emblem"><div class="mggu-title"><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Admission Application Management</p></header>
+<nav><a href="admin-dashboard.html">Admin Dashboard</a><a href="admin-login.html">Admin Login</a></nav>
+<main class="page-wrap">
+<div class="notice"><strong>Administrator access only.</strong> Approving or rejecting an enquiry updates its status and review details. Approval here records an admission decision; it does not itself create a student registration number or certify enrolment.</div>
+<section class="panel">
+<h2>Admission Applications</h2>
+<button id="refreshButton" type="button">Refresh Applications</button>
+<p id="statusMessage" role="status" aria-live="polite">Checking administrator access…</p>
+<div class="table-scroll"><table><thead><tr><th>Application No.</th><th>Student Details</th><th>Contact</th><th>Course</th><th>Qualification</th><th>Location</th><th>Status</th><th>Submitted</th><th>Admin Note</th><th>Action</th></tr></thead><tbody id="enquiryRows"></tbody></table></div>
+<p class="muted">Showing the latest 200 applications. Review actions are protected by the existing database Row Level Security policy.</p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <script>
-async function loadEnquiries() {
- const statusMessage=document.getElementById('statusMessage'), rows=document.getElementById('enquiryRows');
- statusMessage.textContent='Checking administrator access…'; rows.replaceChildren();
- try {
-   const profile=await MGGU.requireRole('admin'); if(!profile) return;
-   statusMessage.textContent='Loading admission applications…';
-   const {data,error}=await supabaseClient.from('admission_applications').select('id,application_no,full_name,mobile,email,course_name,qualification,city,status,submitted_at').order('submitted_at',{ascending:false}).limit(200);
-   if(error) throw error;
-   if(!data?.length){statusMessage.textContent='No applications found.';return;}
-   for(const item of data){const tr=document.createElement('tr');
-     [item.application_no,item.full_name,item.mobile,item.email,item.course_name,item.qualification,item.city,item.status,item.submitted_at].forEach(v=>{const td=document.createElement('td');td.textContent=v??'—';tr.appendChild(td);}); rows.appendChild(tr);
+let adminProfile=null;
+const statusMessage=document.getElementById('statusMessage');
+const rows=document.getElementById('enquiryRows');
+const refreshButton=document.getElementById('refreshButton');
+function addCell(tr,value){const td=document.createElement('td');td.textContent=value??'—';tr.appendChild(td);return td;}
+function formatDate(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString();}
+async function loadEnquiries(){
+ refreshButton.disabled=true;rows.replaceChildren();statusMessage.textContent='Checking administrator access…';
+ try{
+  adminProfile=await MGGU.requireRole('admin');if(!adminProfile)return;
+  statusMessage.textContent='Loading applications…';
+  const {data,error}=await supabaseClient.from('admission_applications')
+   .select('id,application_no,applicant_user_id,full_name,father_name,mother_name,date_of_birth,gender,mobile,email,address,city,district,state,pincode,qualification,course_id,course_name,college_id,status,admin_note,submitted_at,reviewed_at,reviewed_by')
+   .order('submitted_at',{ascending:false}).limit(200);
+  if(error)throw error;
+  if(!data||data.length===0){statusMessage.textContent='No admission applications found.';return;}
+  for(const item of data){
+   const tr=document.createElement('tr');
+   addCell(tr,item.application_no||item.id);
+   addCell(tr,[item.full_name,item.father_name?'Father: '+item.father_name:null,item.mother_name?'Mother: '+item.mother_name:null,item.date_of_birth?'DOB: '+item.date_of_birth:null,item.gender].filter(Boolean).join('\n'));
+   addCell(tr,[item.mobile,item.email].filter(Boolean).join('\n'));
+   addCell(tr,item.course_name);
+   addCell(tr,item.qualification);
+   addCell(tr,[item.address,item.city,item.district,item.state,item.pincode].filter(Boolean).join(', '));
+   addCell(tr,item.status||'pending');
+   addCell(tr,formatDate(item.submitted_at));
+   addCell(tr,item.admin_note);
+   const action=addCell(tr,'');action.className='actions';
+   const current=String(item.status||'pending').toLowerCase();
+   if(current!=='approved'){
+    const approve=document.createElement('button');approve.type='button';approve.className='approve';approve.textContent='Approve';
+    approve.addEventListener('click',()=>reviewApplication(item,'approved',approve));action.appendChild(approve);
    }
-   statusMessage.textContent='Applications loaded: '+data.length+' (latest 200).';
- } catch(e){console.error(e);statusMessage.textContent='Could not load applications: '+(e.message||'Access denied or connection error.');}
+   if(current!=='rejected'){
+    const reject=document.createElement('button');reject.type='button';reject.className='reject';reject.textContent='Reject';
+    reject.addEventListener('click',()=>reviewApplication(item,'rejected',reject));action.appendChild(reject);
+   }
+   if(current==='approved'||current==='rejected'){const done=document.createElement('span');done.className='muted';done.textContent='Decision recorded';action.appendChild(done);}
+   rows.appendChild(tr);
+  }
+  statusMessage.textContent='Applications loaded: '+data.length+'.';
+ }catch(e){console.error(e);statusMessage.textContent='Could not load applications: '+(e.message||'Please check access and connection.');}
+ finally{refreshButton.disabled=false;}
 }
+async function reviewApplication(item,nextStatus,button){
+ let note='';
+ if(nextStatus==='rejected'){
+  note=window.prompt('Enter a reason or note for rejection (required):','');
+  if(note===null)return;
+  note=note.trim();if(!note){window.alert('Please enter a rejection reason.');return;}
+ }else{
+  note=window.prompt('Optional admission review note:',item.admin_note||'');
+  if(note===null)return;
+  note=note.trim()||null;
+ }
+ if(!window.confirm('Confirm '+nextStatus.toUpperCase()+' for '+(item.full_name||'this applicant')+'?'))return;
+ button.disabled=true;statusMessage.textContent='Saving decision…';
+ try{
+  const {error}=await supabaseClient.from('admission_applications').update({
+   status:nextStatus,admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id
+  }).eq('id',item.id);
+  if(error)throw error;
+  statusMessage.textContent='Application decision saved.';
+  await loadEnquiries();
+ }catch(e){console.error(e);statusMessage.textContent='Decision was not saved: '+(e.message||'Database permission or validation error.');button.disabled=false;}
+}
+refreshButton.addEventListener('click',loadEnquiries);
 loadEnquiries();
-</script>
-
-
-
-
-</body>
-</html>
+</script></body></html>
