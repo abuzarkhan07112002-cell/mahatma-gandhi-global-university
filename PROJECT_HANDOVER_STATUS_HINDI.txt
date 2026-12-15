@@ -36,7 +36,8 @@ IMPORTANT LIMITATIONS
 - College users currently have read-only fee-report access. Fee invoice and receipt creation
   remain admin-only; payment gateway/webhook/online collection are not implemented.
 - College student admission workflow remains a placeholder and is not yet connected.
-- Question paper, MCQ, and answer-sheet screens still need full UI integration with their tables.
+- exam-question-papers.html now creates papers and saves MCQ questions/answer keys in Supabase (admin-only).
+- exam-answer-sheets.html now records/reviews answer sheets and marks (admin-only). Student-side online answer submission is not yet implemented; do not use these pages as a live online examination.
 - Timetable is connected, but hall ticket currently takes its subject schedule directly; automatic
   timetable-to-ticket population remains pending.
 - Existing course pages and source prospectus/fee documents need course-by-course reconciliation.
