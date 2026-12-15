@@ -26,6 +26,8 @@ File: MGGU_MASTER_SUPABASE_MIGRATION.sql
 - Legacy fee gateway table payments is preserved; new manual receipt ledger is fee_payments.
 - Compatibility code preserves old invoice amount/student_id, college_name/contact_person,
   and issued_documents legacy columns rather than dropping old records.
+- Legacy issued-document status `revoked` is converted to `cancelled` before enforcing the current status check.
+- A final in-transaction guard verifies RLS on all module tables and pg_catalog-first search_path on SECURITY DEFINER functions.
 - Do not run individual historical migration files separately.
 
 CODED MODULES
@@ -51,3 +53,7 @@ LIMITATIONS
 - Live database testing has not happened.
 - Legal recognition or authority to award degrees must not be claimed without documentary and statutory verification.
 - Never publish service_role keys, passwords or private student data.
+
+AUTOMATED REPOSITORY CHECKS
+- `.github/workflows/validate.yml` parses the two SQL files with PostgreSQL's parser and checks local HTML href/src targets.
+- The workflow has been committed but its first hosted run is not yet confirmed. Static checks do not replace live Supabase tests.
