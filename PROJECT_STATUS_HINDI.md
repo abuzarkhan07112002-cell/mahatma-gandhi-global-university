@@ -1,0 +1,49 @@
+# MGGU Project Status — 15 December 2026
+
+## Repository work reviewed
+
+Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
+Branch: main
+
+### Code modules connected to Supabase (source inspection only)
+- Public admission form: `admission_applications`.
+- Admin admission review: `admission_applications` and RPC `mggu_approve_admission`.
+- Student login/profile: Supabase Auth, `profiles`, `student_profiles`.
+- College application and centre login: `college_applications`, `colleges`, RPCs `mggu_approve_college_application` and `mggu_link_college_user`.
+- Registration lookup and requests: `registration_records`, `registration_certificate_requests`, `registration_renewal_history`, RPC `mggu_public_registration_lookup`.
+- Examination pages: `exam_timetables`, `exam_question_papers`, `exam_questions`, `exam_answer_sheets`, `student_exam_results`, `exam_hall_tickets`, and online-exam RPCs.
+- Fees: `fee_invoices`, `fee_payments`; the current implementation records administrator-entered payments, not gateway transactions.
+- Student photograph and document request pages use private storage / student-owned request records.
+
+These are source-code observations. They do not prove that the live database currently contains matching objects or that runtime requests succeed.
+
+## Critical database compatibility finding
+
+The consolidated `MGGU_MASTER_SUPABASE_MIGRATION.sql` is not purely additive. It:
+- Drops and recreates selected RLS policies and constraints.
+- Alters existing `issued_documents`, `colleges`, and `fee_invoices` tables.
+- Updates legacy data and maps older status values.
+- Assumes legacy columns such as `student_id`, `issued_at`, `created_by`, `college_name`, `contact_person`, `phone`, `city`, `state`, `description`, and `amount` exist in the target installation.
+
+Therefore the Master SQL is on HOLD. Do not run it until the read-only audit from the exact live Supabase project has been reviewed and a backup is available.
+
+## Work completed in this review
+- Added a live-schema compatibility warning at the top of the Master SQL and corrected its scope description.
+- Updated the owner steps and README to prevent accidental execution of an unreviewed migration.
+- Corrected the read-only audit query to exclude PostgreSQL aggregate/window routines from `pg_get_functiondef`, avoiding unsupported routine-definition lookups.
+- Inspected key page-to-table and page-to-RPC references across admissions, students, colleges, registration, fees, and examinations.
+
+## Not verified / not production-complete
+- Live Supabase schema comparison and migration execution.
+- Real Admin / Student / College Auth login and role isolation.
+- Admission approval creating one student profile and unique student/roll numbers in the live database.
+- Student photo upload, private storage access, and document downloads.
+- Live fee receipt and payment balance workflow.
+- Exam submission, evaluation, result publication, and hall-ticket visibility.
+- End-to-end tests against the deployed GitHub Pages site and Supabase project.
+- Custom domain, HTTPS, email redirect configuration, and online payment gateway.
+
+## Owner action required
+Follow `OWNER_FINAL_STEPS_HINDI.md`. The only immediate action is to run `MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql` in the exact live Supabase project, export the result, redact any secrets/private data, and upload the CSV for review.
+
+Do not use real student data, collect live fees, or issue official qualification documents until the database migration and role/RLS/storage tests are complete. Website code and generated templates do not establish statutory recognition or degree-awarding authority.
