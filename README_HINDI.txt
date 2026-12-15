@@ -1,15 +1,23 @@
-MGGU WEBSITE V13 – HINDI GUIDE
+MGGU WEBSITE — PROJECT GUIDE (15 DECEMBER 2026)
 
-1. ZIP extract karke my-institute-website folder kholiye.
-2. index.html par double-click karke website preview dekhiye.
-3. Yeh abhi local preview hai. Supabase database, secure login, private document storage, payment gateway aur live result workflows abhi connect nahi hue hain.
-4. Is preview mein real student data ya payment details enter na karein.
-5. 2015 ka institutional start year tabhi publish karein jab uska documentary proof available ho. Is version mein koi purani date bana kar nahi dali gayi hai.
+Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
+Branch: main
+Website preview: https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-university/
 
+SUPABASE
+- Browser client is configured in app.js with the project's publishable key.
+- Never place service_role/secret keys or passwords in browser files or this public repository.
+- One consolidated migration is maintained at MGGU_MASTER_SUPABASE_MIGRATION.sql.
+- A read-only one-shot audit query is at MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql.
+- The owner supplied a 399-object schema audit CSV. It shows legacy fee_invoices, colleges and issued_documents structures already exist.
+- The master migration now contains compatibility additions and legacy field synchronization; it has NOT been executed in the live Supabase project.
+- Do not run any older individual migration files separately.
 
-SUPABASE CONNECTION UPDATE (10-12-2026)
-- app.js is configured for the MGGU Supabase project URL supplied by the owner.
-- Browser publishable key is configured in app.js; this is intended for browser use.
-- Never place a service_role/secret key in website files.
-- Database migration has NOT been run automatically. Apply MGGU_REGISTRATION_MIGRATION.sql only after reviewing and confirming the project.
-- Supabase currently reports 0 auth.users and the public tables appeared empty during the owner's dashboard checks. Create the first authorized admin account and assign admin role securely before relying on admin pages.
+PRODUCTION LIMITS
+- Do not enter real student data or collect fees until migration succeeds and admin/student/college RLS and storage tests pass.
+- Payment gateway/webhook is not implemented; fee receipt workflow records administrator-entered payments.
+- Hall ticket generation is manual; timetable auto-population is still pending.
+- Auth account provisioning requires secure administrator action.
+- Course catalogue and fees must be reconciled with the approved prospectus.
+- Website code does not establish statutory recognition or authority to award qualifications.
+- Hosting/domain and live database verification remain separate deployment steps.
