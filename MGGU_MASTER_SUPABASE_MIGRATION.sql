@@ -1327,4 +1327,94 @@ begin
 end
 $mggu_verify$;
 
+
+-- Securely link a pre-created Auth account to an approved centre.
+-- Auth account creation stays in Supabase Auth; no service-role key is exposed to the browser.
+create or replace function public.mggu_link_college_user(
+  p_college_id uuid,
+  p_email text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+declare
+  v_admin uuid := auth.uid();
+  v_user_id uuid;
+  v_college public.colleges%rowtype;
+begin
+  if v_admin is null or not exists (
+    select 1 from public.profiles p
+    where p.user_id = v_admin and lower(p.role) = 'admin'
+  ) then
+    raise exception 'Administrator access required' using errcode = '42501';
+  end if;
+
+  if nullif(trim(coalesce(p_email,'')), '') is null then
+    raise exception 'Enter the centre login email address';
+  end if;
+
+  select * into v_college
+  from public.colleges
+  where id = p_college_id
+  for update;
+  if not found then raise exception 'Centre record not found'; end if;
+  if v_college.status <> 'active' then
+    raise exception 'Only an approved active centre can be linked';
+  end if;
+
+  select u.id into v_user_id
+  from auth.users u
+  where lower(u.email) = lower(trim(p_email))
+  order by u.created_at desc
+  limit 1;
+  if v_user_id is null then
+    raise exception 'No Supabase Auth account found for this email. Create the centre login first.';
+  end if;
+
+  if exists (
+    select 1 from public.student_profiles s where s.user_id = v_user_id
+  ) then
+    raise exception 'This account is already linked to a student profile. Create a separate centre login.';
+  end if;
+
+  if exists (
+    select 1 from public.colleges c
+    where c.user_id = v_user_id and c.id <> p_college_id
+  ) then
+    raise exception 'This account is already linked to another centre.';
+  end if;
+
+  if v_college.user_id is not null and v_college.user_id <> v_user_id then
+    raise exception 'This centre is already linked to another login. Contact the administrator before changing it.';
+  end if;
+
+  update public.profiles
+  set role = 'college',
+      full_name = coalesce(nullif(full_name,''), v_college.owner_name),
+      updated_at = now()
+  where user_id = v_user_id;
+
+  if not found then
+    raise exception 'Auth account profile is missing. Recreate the account or contact support.';
+  end if;
+
+  update public.colleges
+  set user_id = v_user_id, updated_at = now()
+  where id = p_college_id;
+
+  return jsonb_build_object(
+    'success', true,
+    'college_id', p_college_id,
+    'college_code', v_college.college_code,
+    'user_linked', true
+  );
+end;
+$function$;
+
+revoke all on function public.mggu_link_college_user(uuid,text) from public;
+grant execute on function public.mggu_link_college_user(uuid,text) to authenticated;
+
+
 commit;
