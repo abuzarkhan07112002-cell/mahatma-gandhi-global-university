@@ -961,12 +961,22 @@ language sql stable security definer set search_path=pg_catalog,public as $funct
  );
 $function$;
 create or replace function public.mggu_submit_student_exam(p_paper_id uuid,p_answers jsonb)
-returns uuid language plpgsql security definer set search_path=pg_catalog,public as $function$
+returns uuid
+language plpgsql
+security definer
+set search_path=pg_catalog,public
+as $function$
 declare
- v_student uuid; v_result uuid; v_key text; v_value jsonb;
+ v_student uuid;
+ v_result uuid;
+ v_key text;
+ v_value jsonb;
 begin
- if auth.uid() is null then raise exception 'Sign in required' using errcode='42501'; end if;
- select s.id into v_student from public.student_profiles s
+ if auth.uid() is null then
+   raise exception 'Sign in required' using errcode='42501';
+ end if;
+ select s.id into v_student
+ from public.student_profiles s
  join public.exam_question_papers p on p.course_name=s.course_name
  where s.user_id=auth.uid() and p.id=p_paper_id and p.status='published'
  limit 1;
@@ -975,7 +985,34 @@ begin
    raise exception 'Answers must be a JSON object';
  end if;
  for v_key,v_value in select key,value from jsonb_each(p_answers) loop
-   if v_key !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+   if v_key !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+     raise exception 'Invalid question identifier';
+   end if;
+   if jsonb_typeof(v_value) is distinct from 'string'
+      or upper(v_value #>> '{}') not in ('A','B','C','D') then
+     raise exception 'Each answer must be A, B, C or D';
+   end if;
+   if not exists (
+     select 1 from public.exam_questions q
+     where q.id=v_key::uuid and q.paper_id=p_paper_id
+   ) then
+     raise exception 'Answer contains a question not belonging to this paper';
+   end if;
+ end loop;
+ insert into public.exam_answer_sheets(paper_id,student_profile_id,answers,status,submitted_at)
+ values(p_paper_id,v_student,p_answers,'submitted',now())
+ on conflict(paper_id,student_profile_id) do update
+ set answers=excluded.answers,status='submitted',submitted_at=now(),
+     marks_obtained=null,evaluated_by=null,evaluated_at=null
+ where public.exam_answer_sheets.status='draft'
+ returning id into v_result;
+ if v_result is null then
+   raise exception 'This examination has already been submitted';
+ end if;
+ return v_result;
+end;
+$function$;
+
 revoke all on function public.mggu_get_student_exam_papers() from public;
 revoke all on function public.mggu_get_student_exam_questions(uuid) from public;
 revoke all on function public.mggu_submit_student_exam(uuid,jsonb) from public;
