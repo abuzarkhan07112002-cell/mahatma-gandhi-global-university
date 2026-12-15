@@ -1270,5 +1270,49 @@ create trigger mggu_sync_legacy_invoice_fields_trg
 before insert or update on public.fee_invoices
 for each row execute function public.mggu_sync_legacy_invoice_fields();
 
+-- Fail closed if required module tables are missing RLS or privileged functions
+-- were created without a controlled pg_catalog-first search_path.
+do $mggu_verify$
+declare
+  v_unprotected text;
+  v_unsafe_functions text;
+begin
+  select string_agg(c.relname, ', ' order by c.relname)
+    into v_unprotected
+  from pg_class c
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public'
+    and c.relkind in ('r','p')
+    and c.relname = any(array[
+      'registration_records','registration_renewal_history','registration_certificate_requests',
+      'student_academic_records','student_document_requests','student_exam_results',
+      'exam_hall_tickets','issued_documents','college_applications','colleges',
+      'fee_invoices','fee_payments','exam_timetables','exam_question_papers',
+      'exam_questions','exam_answer_sheets','exam_paper_distributions'
+    ])
+    and not c.relrowsecurity;
+  if v_unprotected is not null then
+    raise exception 'RLS is not enabled on required tables: %', v_unprotected;
+  end if;
+
+  select string_agg(p.oid::regprocedure::text, ', ' order by p.proname)
+    into v_unsafe_functions
+  from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public'
+    and p.prosecdef
+    and not exists (
+      select 1 from unnest(coalesce(p.proconfig, array[]::text[])) cfg
+      where cfg like 'search_path=pg_catalog%'
+    );
+  if v_unsafe_functions is not null then
+    raise exception 'SECURITY DEFINER functions missing a pg_catalog-first search_path: %', v_unsafe_functions;
+  end if;
+
+  if exists (select 1 from public.issued_documents where status='revoked') then
+    raise exception 'Legacy issued_documents status values were not normalized';
+  end if;
+end
+$mggu_verify$;
 
 commit;
