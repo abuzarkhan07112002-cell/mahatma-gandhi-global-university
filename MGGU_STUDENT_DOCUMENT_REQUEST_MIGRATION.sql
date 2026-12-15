@@ -1,5 +1,7 @@
--- MGGU Student Document Request workflow
--- Additive migration: creates one new table and policies only.
+-- HISTORICAL MODULE FILE — DO NOT RUN SEPARATELY.
+-- Its contents are incorporated into MGGU_MASTER_SUPABASE_MIGRATION.sql.
+-- Run only the single reviewed master migration after backup and schema confirmation.
+
 begin;
 
 create or replace function public.mggu_is_admin()
