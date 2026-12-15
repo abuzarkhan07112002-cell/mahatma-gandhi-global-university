@@ -56,4 +56,4 @@
  $('approveReq').addEventListener('click',async()=>{const id=document.querySelector('input[name="selectedReq"]:checked')?.value;if(!id){$('approveMsg').textContent='Select a pending request first.';return;}const b=$('approveReq');b.disabled=true;try{const {error}=await db().from('registration_certificate_requests').update({status:'approved',reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id}).eq('id',id);if(error)throw error;$('approveMsg').textContent='Request approved. The PDF still needs to be generated and issued by authorized staff.';await loadAdmin();}catch(err){$('approveMsg').textContent='Approval failed: '+err.message;}finally{b.disabled=false;}});
  init();
 })();
-</script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>
+</script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
