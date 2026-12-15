@@ -1,5 +1,30 @@
-MGGU WEBSITE BUILD – V13
+MGGU — FINAL READINESS & DEPLOYMENT STATUS (15 DECEMBER 2026)
 
-This package is a website development preview. Public-facing regulatory commentary and historical Ministry reference text have been removed at the owner’s request. The website has not been connected to a live database or payment gateway. Do not enter real student data until authentication, database permissions, private file storage, backups and server-side validation are configured and tested.
+This is a source-code and deployment handover note, not a statement that the live system is production-ready.
 
-The 2015 institutional start date has not been added because no supporting founding record was provided. A historical date should only be published after it is documented.
+Implemented in GitHub source:
+- Public website pages and navigation.
+- Supabase browser client using a publishable key only.
+- Admission enquiry, admin review/approval and student profile linking.
+- Student academic records, document requests and private photo storage rules.
+- Registration and renewal workflow with limited public verification.
+- Fee invoice and atomic administrator-entered receipt workflow.
+- College/franchise application, approval and centre-scoped records.
+- Timetable, examination papers, online MCQ submission, paper distribution, hall tickets and results.
+
+Outstanding before production:
+1. Reconcile all existing Supabase tables/columns/constraints/policies/functions against MGGU_MASTER_SUPABASE_MIGRATION.sql.
+2. Execute the reviewed consolidated migration in the correct Supabase project.
+3. Test anonymous, administrator, student and college roles, including RLS and private storage.
+4. Complete end-to-end admission, fee, document, examination and centre workflows.
+5. Complete timetable-to-hall-ticket automation and Auth provisioning workflow.
+6. Reconcile course names, duration and fees against the approved prospectus.
+7. Verify deployment pages, links, mobile layout and browser console.
+
+Current limitations:
+- Live migration has not been run; live database testing is pending.
+- No online payment gateway/webhook; receipts are administrator-entered.
+- Hall tickets are currently generated manually.
+- Website functionality does not establish statutory recognition or degree-awarding authority.
+
+Do not enter real student data or collect fees until all production checks pass. Never expose service_role keys or private student data in frontend code or this public repository.
