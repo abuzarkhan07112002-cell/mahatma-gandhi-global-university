@@ -16,8 +16,11 @@ SUPABASE
 PRODUCTION LIMITS
 - Do not enter real student data or collect fees until migration succeeds and admin/student/college RLS and storage tests pass.
 - Payment gateway/webhook is not implemented; fee receipt workflow records administrator-entered payments.
-- Hall ticket generation is manual; timetable auto-population is still pending.
+- Hall tickets can be prefilled from published course timetables; the administrator must verify centre, room and seat details.
 - Auth account provisioning requires secure administrator action.
 - Course catalogue and fees must be reconciled with the approved prospectus.
 - Website code does not establish statutory recognition or authority to award qualifications.
 - Hosting/domain and live database verification remain separate deployment steps.
+
+VALIDATION
+- GitHub Actions workflow `.github/workflows/validate.yml` checks SQL syntax and local HTML href/src targets on pushes and pull requests. A workflow passing is a static check, not a live Supabase security or end-to-end test.
