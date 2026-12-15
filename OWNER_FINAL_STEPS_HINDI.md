@@ -13,6 +13,10 @@
 4. यदि SQL में error आए, तो उसी error का screenshot/text साझा करें; उसमें email, phone, student data या secret token दिखाई दे तो पहले छिपाएँ।
 5. Success मिलने पर केवल test accounts से anon, admin, student और college roles की जाँच करें। वास्तविक विद्यार्थियों का data अभी न डालें।
 
+## Student and centre login setup
+- Student self-signup is available on the Student Login page. Supabase Auth email confirmation must be configured, and the GitHub Pages `student-login.html` URL must be included in the Auth redirect allow-list.
+- For each approved centre, create the owner’s Auth account in Supabase Dashboard → Authentication → Users using the centre email. Then open Admin Dashboard → Approved Centre Login Linking and link that email to the centre. Use a separate login account, never a student account.
+
 ## Hosting / Domain
 1. GitHub Pages deployment के सफल होने की पुष्टि करें।
 2. Custom domain चाहिए तो domain provider के DNS records और GitHub Pages custom-domain settings account owner को configure करने होंगे।
