@@ -722,6 +722,23 @@ for select to authenticated using (exists (
 ));
 grant select, insert, update, delete on public.fee_invoices, public.fee_payments to authenticated;
 
+-- Centre users can submit admission applications only for their own active centre.
+drop policy if exists mggu_admissions_centre_insert on public.admission_applications;
+create policy mggu_admissions_centre_insert on public.admission_applications
+for insert to authenticated with check (
+  college_id is not null
+  and exists (select 1 from public.colleges c
+    where c.id = college_id and c.user_id = auth.uid() and c.status = 'active')
+  and status = 'submitted' and reviewed_at is null and reviewed_by is null
+);
+drop policy if exists mggu_admissions_centre_read on public.admission_applications;
+create policy mggu_admissions_centre_read on public.admission_applications
+for select to authenticated using (
+  college_id is not null and exists (select 1 from public.colleges c
+    where c.id = college_id and c.user_id = auth.uid() and c.status = 'active')
+);
+
+
 -- College staff can view centre-specific records only after centre profile is linked.
 drop policy if exists mggu_fee_invoices_centre_read on public.fee_invoices;
 create policy mggu_fee_invoices_centre_read on public.fee_invoices
