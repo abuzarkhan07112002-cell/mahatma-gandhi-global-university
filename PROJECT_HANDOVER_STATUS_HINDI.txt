@@ -56,4 +56,4 @@ LIMITATIONS
 
 AUTOMATED REPOSITORY CHECKS
 - `.github/workflows/validate.yml` parses the two SQL files with PostgreSQL's parser and checks local HTML href/src targets.
-- The workflow has been committed but its first hosted run is not yet confirmed. Static checks do not replace live Supabase tests.
+- The hosted validation workflow passed (SQL parser + local HTML href/src checks). Static checks do not replace live Supabase tests.
