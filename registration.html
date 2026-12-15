@@ -41,6 +41,34 @@ nav a{padding:9px 12px}
 @media(max-width:800px){.mggu-form{grid-template-columns:repeat(2,minmax(0,1fr))}.page-wrap{margin:18px auto}}
 @media(max-width:560px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}.mggu-form,.mggu-student-grid{grid-template-columns:1fr}.mggu-form .full,.mggu-actions{grid-column:1}.mggu-card{padding:16px}.page-wrap{padding:0 12px}}
 @media print{nav,.no-print,button{display:none!important}}
+
+/* Registration page isolation: override legacy global form/header rules from style.css */
+.page-wrap{width:min(1240px,calc(100% - 40px));max-width:1240px;margin:30px auto;padding:0}
+.page-wrap .page-heading{display:block;background:transparent;color:inherit;text-align:left;padding:0;margin:0 0 18px;box-shadow:none}
+.page-wrap .page-heading h2{font-size:30px;line-height:1.2;color:#103e63;margin:0 0 7px}
+.page-wrap .page-heading p{font-size:15px;color:#627487;margin:0}
+.page-wrap form{width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.page-wrap form label{display:block;margin:0;padding:0;font-weight:650;font-size:13px;line-height:1.35;color:#33485c}
+.page-wrap form input,.page-wrap form select,.page-wrap form textarea{margin:7px 0 0;width:100%;min-height:43px;padding:10px 12px;font-size:14px;border:1px solid #cbd7e2;border-radius:8px;background:#fff;box-shadow:none}
+.page-wrap form textarea{min-height:86px;resize:vertical}
+.page-wrap form button{margin:0;min-height:42px;padding:10px 17px;font-size:14px}
+.page-wrap .mggu-card{width:100%;min-width:0}
+.page-wrap .mggu-card h3{margin:0 0 10px;padding:0;background:none;border:0}
+.page-wrap .mggu-card p{margin:0 0 16px;color:#647487;font-size:14px;line-height:1.55}
+.page-wrap .mggu-section{width:100%;clear:both}
+.page-wrap .mggu-section-title{display:block;padding:0;margin:0 0 13px;background:none;color:#123f64}
+.page-wrap .mggu-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.page-wrap #regSaveMsg,.page-wrap #regReqMsg,.page-wrap #approveMsg{font-size:13px;color:#31536f}
+.page-wrap .mggu-student-grid{align-items:stretch}
+.page-wrap .mggu-student-grid>.mggu-card{display:flex;flex-direction:column;align-items:stretch}
+.page-wrap .lookup-form{display:block}
+.page-wrap .lookup-form button{margin-top:13px}
+.page-wrap .mggu-result:empty{display:none}
+.page-wrap .mggu-note{font-size:14px;line-height:1.6}
+.page-wrap .mggu-table{min-width:760px}
+@media(max-width:800px){.page-wrap{width:calc(100% - 28px);margin:20px auto}.page-wrap .mggu-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.page-wrap{width:calc(100% - 24px);margin:16px auto}.page-wrap .mggu-form,.page-wrap .mggu-student-grid{grid-template-columns:1fr}.page-wrap .mggu-actions{grid-column:1}.page-wrap .mggu-card{padding:15px}.page-wrap .page-heading h2{font-size:24px}}
+
 </style>
 </head><body><div class="mggu-brand">
 <img src="assets/mggu-emblem.png" alt="MGGU emblem">
@@ -48,10 +76,10 @@ nav a{padding:9px 12px}
 
 
 <strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap">
-<header class="page-heading">
+<div class="page-heading">
 <h2>Registration Management</h2>
 <p>Student registration, renewal, validity verification and registration certificate requests.</p>
-</header>
+</div>
 <div class="mggu-note">University Admin manages new registrations and renewals. Students can verify registration validity and request a registration certificate. A certificate is issued only after authorised Admin review.</div>
 
 <section class="mggu-section admin-only" hidden>
