@@ -15,6 +15,38 @@
 .mggu-note{background:#fff6e8;padding:12px;border-left:4px solid #c48a16}
 @media print{nav,.no-print,button{display:none!important}}
 </style>
-</head><body><div class="mggu-brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div><nav><a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Courses</a><a href="admission.html">Admission Enquiry</a><a href="student.html">Student Zone</a><a href="college.html">College / Institute</a><a href="examination.html">Examination</a><a href="verification.html">Document Verification</a><a href="registration.html">Registration</a><a href="marketing.html">Marketing</a><a href="contact.html">Contact Us</a><a href="admin-login.html">Admin Login</a></nav><main class="mggu-wrap"><h2>Student Login</h2><p>Student authentication screen.</p><section class="mggu-card"><form id="f" class="mggu-form"><label>Registered Email<input id="loginEmail" type="email" required autocomplete="username"></label><label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="mggu-btn">Login</button></form><p id="m"></p></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script>
+</head><body><div class="mggu-brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div><nav><a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Courses</a><a href="admission.html">Admission Enquiry</a><a href="student.html">Student Zone</a><a href="college.html">College / Institute</a><a href="examination.html">Examination</a><a href="verification.html">Document Verification</a><a href="registration.html">Registration</a><a href="marketing.html">Marketing</a><a href="contact.html">Contact Us</a><a href="admin-login.html">Admin Login</a></nav><main class="mggu-wrap"><h2>Student Login</h2><p>Student authentication screen.</p><section class="mggu-card"><form id="f" class="mggu-form"><label>Registered Email<input id="loginEmail" type="email" required autocomplete="username"></label><label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="mggu-btn">Login</button></form><p id="m"></p></section>
+<section class="mggu-card"><h3>Create Student Login</h3><p>Use the same email address that you provide in your admission enquiry. Creating an account does not approve admission or create a student roll number; the administrator must review your application.</p>
+<form id="signupForm" class="mggu-form">
+<label>Full Name<input id="signupName" type="text" maxlength="160" required autocomplete="name"></label>
+<label>Email Address<input id="signupEmail" type="email" maxlength="254" required autocomplete="email"></label>
+<label>Create Password<input id="signupPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+<button class="mggu-btn" type="submit" id="signupButton">Create Student Account</button>
+</form><p id="signupMessage" role="status" aria-live="polite"></p><p><a href="admission.html">Continue to Admission Enquiry</a></p></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script>
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('m');m.textContent='Checking account…';try{if(!window.supabaseClient)throw new Error('Login service unavailable');const {data,error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});if(error)throw error;const {data:p,error:pe}=await supabaseClient.from('profiles').select('role').eq('user_id',data.user.id).maybeSingle();if(pe||!p||p.role!=='student'){await supabaseClient.auth.signOut();throw new Error('This account is not assigned the student role.')}location.href='student.html';}catch(x){m.textContent=x.message||'Login failed.';}};
+document.getElementById('signupForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=document.getElementById('signupButton'),out=document.getElementById('signupMessage');
+ button.disabled=true;out.textContent='Creating account…';
+ try{
+  if(!window.supabaseClient)throw new Error('Login service unavailable.');
+  const fullName=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const password=document.getElementById('signupPassword').value;
+  if(fullName.length<2)throw new Error('Enter your full name.');
+  if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+  const {data,error}=await supabaseClient.auth.signUp({
+   email,password,
+   options:{data:{full_name:fullName},emailRedirectTo:new URL('student-login.html',window.location.href).href}
+  });
+  if(error)throw error;
+  if(data.session){
+   out.textContent='Student login created. You are signed in; now submit your admission enquiry using this same email address. Admission is not yet approved.';
+  }else{
+   out.textContent='Account request created. Check your email for the confirmation link, then sign in and submit your admission enquiry using this same email address.';
+  }
+  form.reset();
+ }catch(x){out.textContent='Account creation failed: '+(x.message||x);}
+ finally{button.disabled=false;}
+});
 </script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
