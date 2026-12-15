@@ -23,7 +23,7 @@
 <label>Room Number<input id="room"></label>
 <label>Seat Number<input id="seat"></label>
 </div>
-<label>Subject Schedule (one per line: Subject | Date | Time)</label><textarea id="subjects" rows="4" placeholder="Anatomy | 20-12-2026 | 10:00 AM to 1:00 PM"></textarea>
+<button type="button" id="loadTimetable" class="no-print">Load Published Timetable for Selected Student</button><p class="muted">This fills the examination name, session, course, date range and subject schedule from published timetable records. Review the centre and seat details before publishing.</p><label>Subject Schedule (one per line: Subject | Date | Time)</label><textarea id="subjects" rows="4" placeholder="Anatomy | 20-12-2026 | 10:00 AM to 1:00 PM"></textarea>
 <label>Instructions<textarea id="instructions" rows="3" placeholder="Carry this hall ticket and valid photo ID."></textarea></label>
 <button type="submit" id="save">Save & Publish Hall Ticket</button>
 </form></section>
@@ -61,5 +61,32 @@ async function loadTickets(isAdmin){
  await loadTickets(p.role==='admin');
  }catch(e){$('message').textContent='Unable to load hall tickets: '+(e.message||e);}})();
 $('student').addEventListener('change',e=>{const o=e.target.selectedOptions[0];if(o){$('course').value=o.dataset.course||'';$('roll').value=o.dataset.roll||'';}});
+$('loadTimetable').addEventListener('click',async()=>{
+ const btn=$('loadTimetable');btn.disabled=true;
+ try{
+  const opt=$('student').selectedOptions[0];if(!$('student').value||!opt)throw Error('Select a student first.');
+  const course=opt.dataset.course||'';if(!course)throw Error('Selected student has no course name.');
+  const {data,error}=await supabaseClient.from('exam_timetables')
+   .select('examination_name,academic_session,course_name,subject_name,paper_code,exam_date,start_time,end_time,exam_centre')
+   .eq('course_name',course).eq('status','published').order('exam_date').order('start_time').limit(500);
+  if(error)throw error;
+  if(!data?.length)throw Error('No published timetable found for this course.');
+  const examName=$('exam').value.trim();
+  const rows=examName?data.filter(x=>x.examination_name===examName):data;
+  if(!rows.length)throw Error('No published timetable matches the entered examination name. Clear it and retry.');
+  const names=[...new Set(rows.map(x=>x.examination_name).filter(Boolean))];
+  if(names.length>1&&!examName)throw Error('Multiple examinations are published. Enter the exact examination name in the Examination Name field, then load again.');
+  $('exam').value=names[0]||'';
+  $('session').value=rows.find(x=>x.academic_session)?.academic_session||'';
+  $('course').value=course;
+  const dates=rows.map(x=>x.exam_date).filter(Boolean).sort();
+  $('start').value=dates[0]||'';
+  $('end').value=dates[dates.length-1]||'';
+  $('subjects').value=rows.map(x=>[x.subject_name+(x.paper_code?' ('+x.paper_code+')':''),x.exam_date||'',(x.start_time||'')+(x.end_time?' to '+x.end_time:'')].join(' | ')).join('\n');
+  if(!$('centre').value)$('centre').value=rows.find(x=>x.exam_centre)?.exam_centre||'';
+  $('message').textContent='Published timetable loaded. Please verify dates, centre, room and seat before saving the hall ticket.';
+ }catch(e){$('message').textContent='Timetable could not be loaded: '+e.message;}
+ finally{btn.disabled=false;}
+});
 $('ticketForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('save');btn.disabled=true;try{if(profile?.role!=='admin')throw Error('Administrator access required.');const studentId=$('student').value;if(!studentId)throw Error('Select a student.');if($('end').value&&$('start').value>$('end').value)throw Error('Exam end date cannot be before start date.');const subjects=parseSubjects();const payload={ticket_no:$('ticketNo').value.trim(),student_profile_id:studentId,examination_name:$('exam').value.trim(),academic_session:$('session').value.trim()||null,course_name:$('course').value.trim(),roll_no:$('roll').value.trim()||null,exam_start_date:$('start').value||null,exam_end_date:$('end').value||null,exam_centre:$('centre').value.trim(),centre_address:$('address').value.trim()||null,room_no:$('room').value.trim()||null,seat_no:$('seat').value.trim()||null,subjects,instructions:$('instructions').value.trim()||null,status:'published',generated_by:authUser.id};const {error}=await supabaseClient.from('exam_hall_tickets').insert(payload);if(error)throw error;$('message').textContent='Hall ticket saved and published.';$('ticketForm').reset();await loadTickets(true);}catch(err){$('message').textContent='Could not save hall ticket: '+(err.message||err);}finally{btn.disabled=false;}});
 </script><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
