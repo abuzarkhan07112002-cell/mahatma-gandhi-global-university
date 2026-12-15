@@ -21,10 +21,37 @@
 
 
 <strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><h2>Certificate Verification</h2><p>Verify a registration or academic document using the document number.</p>
-<div class="mggu-note">Public verification shows only the basic verified academic record requested: student name, parents’ names, programme/subject, and passing year. No certificate download is provided here.</div>
-<section class="mggu-card"><h3>Verify Diploma / Degree / Certificate / Registration</h3><form id="verifyForm" class="mggu-form"><label>Document Type<select name="type"><option>Diploma Certificate</option><option>Degree Certificate</option><option>Certificate</option><option>Registration Certificate</option></select></label><label>Registration / Certificate Number<input required name="number"></label><label>Student Name (optional)<input name="student"></label><button class="mggu-btn">Verify Document</button></form><div id="verifyResult"></div></section>
+<div class="mggu-note">Public verification displays only limited details returned by the official record: document number, document type, student name, programme, passing year, issue date and status. Registration lookup displays the registration number, validity end date and status. No certificate download or private student details are exposed.</div>
+<section class="mggu-card"><h3>Verify Diploma / Degree / Certificate / Registration</h3><form id="verifyForm" class="mggu-form"><label>Document Type<select name="type"><option>Diploma Certificate</option><option>Degree Certificate</option><option>Course Completion Certificate</option><option>Provisional Certificate</option><option>Marksheet</option><option>ID Card</option><option>Registration Certificate</option></select></label><label>Registration / Certificate Number<input required name="number"></label><label>Student Name (optional)<input name="student"></label><button class="mggu-btn">Verify Document</button></form><div id="verifyResult"></div></section>
 <div class="mggu-note">A result will appear only when the corresponding record has been entered and approved by authorized University staff in the secure production database.</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <script>
-document.getElementById('verifyForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const d=Object.fromEntries(new FormData(form));const out=document.getElementById('verifyResult');out.textContent='Checking official verification record…';try{if(!window.supabaseClient)throw new Error('Verification service is unavailable.');const {data,error}=await supabaseClient.rpc('mggu_verify_document',{p_document_no:d.number.trim()});if(error)throw error;const x=data&&data[0];if(!x){out.textContent='No issued document found for this number. Please contact the University office.';return;}if(d.student&&x.student_name.toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Document number found, but the supplied student name does not match.';return;}const box=document.createElement('section');box.className='mggu-card';const h=document.createElement('h3');h.textContent='VERIFIED DOCUMENT RECORD';box.append(h);[['Document Number',x.document_no],['Document Type',x.document_type],['Student Name',x.student_name],['Programme',x.course_name],['Passing Year',x.passing_year||'—'],['Issue Date',x.issue_date],['Status',String(x.status).toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});out.replaceChildren(box);}catch(err){out.textContent='Verification could not be completed: '+(err.message||err)+'. Confirm that the master SQL migration has been applied.';}};
+document.getElementById('verifyForm').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,d=Object.fromEntries(new FormData(form)),out=document.getElementById('verifyResult');
+ out.textContent='Checking official record…';
+ try{
+  if(!window.supabaseClient)throw new Error('Verification service is unavailable.');
+  if(d.type==='Registration Certificate'){
+   const {data,error}=await supabaseClient.rpc('mggu_public_registration_lookup',{p_reg_no:d.number.trim()});
+   if(error)throw error;
+   const x=data&&data[0];
+   if(!x){out.textContent='No registration record found for this number.';return;}
+   const box=document.createElement('section');box.className='mggu-card';
+   const h=document.createElement('h3');h.textContent='REGISTRATION RECORD';box.append(h);
+   [['Registration Number',x.registration_no],['Valid Until',x.valid_until],['Status',String(x.status||'').toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
+   out.replaceChildren(box);return;
+  }
+  const {data,error}=await supabaseClient.rpc('mggu_verify_document',{p_document_no:d.number.trim()});
+  if(error)throw error;
+  const x=data&&data[0];
+  if(!x){out.textContent='No issued document found for this number.';return;}
+  if(x.document_type!==d.type){out.textContent='The document number exists, but its recorded document type does not match your selection.';return;}
+  if(d.student&&x.student_name.toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Document number found, but the supplied student name does not match.';return;}
+  const box=document.createElement('section');box.className='mggu-card';
+  const h=document.createElement('h3');h.textContent='VERIFIED DOCUMENT RECORD';box.append(h);
+  [['Document Number',x.document_no],['Document Type',x.document_type],['Student Name',x.student_name],['Programme',x.course_name],['Passing Year',x.passing_year||'—'],['Issue Date',x.issue_date],['Status',String(x.status).toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
+  out.replaceChildren(box);
+ }catch(err){out.textContent='Verification could not be completed: '+(err.message||err)+'. Confirm that the master SQL migration has been applied.';}
+};
 </script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
