@@ -672,6 +672,7 @@ alter table public.colleges
   add column if not exists approved_at timestamptz,
   add column if not exists approved_by uuid,
   add column if not exists updated_at timestamptz not null default now();
+alter table public.colleges drop constraint if exists colleges_status_check;
 update public.colleges
 set institution_name=coalesce(nullif(institution_name,''),nullif(college_name,''),'Legacy centre'),
     owner_name=coalesce(nullif(owner_name,''),nullif(contact_person,''),'Not recorded'),
@@ -679,7 +680,6 @@ set institution_name=coalesce(nullif(institution_name,''),nullif(college_name,''
     district_state=coalesce(nullif(district_state,''),concat_ws(', ',nullif(city,''),nullif(state,''))),
     college_code=coalesce(nullif(college_code,''),'MGGU-LEGACY-'||upper(substr(replace(id::text,'-',''),1,8))),
     status=case status when 'approved' then 'active' when 'rejected' then 'closed' else status end;
-alter table public.colleges drop constraint if exists colleges_status_check;
 alter table public.colleges add constraint colleges_status_check
  check(status in ('pending','active','suspended','closed'));
 create index if not exists mggu_colleges_status_idx on public.colleges(status, institution_name);
@@ -762,6 +762,23 @@ alter table public.fee_invoices add constraint fee_invoices_status_check
  check(status in ('unpaid','part_paid','paid','cancelled'));
 create index if not exists mggu_fee_invoice_student_profile_idx
  on public.fee_invoices(student_profile_id,created_at desc);
+DO $mggu$
+begin
+ if not exists (select 1 from pg_constraint where conname='mggu_fee_invoice_student_profile_fk') then
+  alter table public.fee_invoices add constraint mggu_fee_invoice_student_profile_fk
+   foreign key(student_profile_id) references public.student_profiles(id) on delete set null;
+ end if;
+ if not exists (select 1 from pg_constraint where conname='mggu_issued_document_student_profile_fk') then
+  alter table public.issued_documents add constraint mggu_issued_document_student_profile_fk
+   foreign key(student_profile_id) references public.student_profiles(id) on delete restrict;
+ end if;
+ if not exists (select 1 from pg_constraint where conname='mggu_colleges_application_fk') then
+  alter table public.colleges add constraint mggu_colleges_application_fk
+   foreign key(application_id) references public.college_applications(id) on delete set null;
+ end if;
+end
+$mggu$;
+
 create table if not exists public.fee_payments (
   id uuid primary key default gen_random_uuid(),
   receipt_no text not null unique,
