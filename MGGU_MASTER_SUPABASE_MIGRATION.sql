@@ -98,6 +98,10 @@ for insert to anon, authenticated with check (
   length(trim(mobile)) between 5 and 25
 );
 
+-- Public certificate requests are allowed by the INSERT RLS policy above.
+-- Grant the SQL privilege as well; RLS alone is not sufficient.
+grant insert on table public.registration_certificate_requests to anon, authenticated;
+
 drop policy if exists mggu_registration_requests_admin_read on public.registration_certificate_requests;
 create policy mggu_registration_requests_admin_read on public.registration_certificate_requests
 for select to authenticated using (public.mggu_is_admin());
