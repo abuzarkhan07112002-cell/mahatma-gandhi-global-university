@@ -1,6 +1,7 @@
--- MGGU additive registration module migration
--- Adds only new registration module objects. Does not drop or alter existing tables/data.
--- Apply only after taking a database backup and confirming this is the intended MGGU project.
+-- HISTORICAL MODULE FILE — DO NOT RUN SEPARATELY.
+-- Its contents are incorporated into MGGU_MASTER_SUPABASE_MIGRATION.sql.
+-- Run only the single reviewed master migration after backup and schema confirmation.
+
 
 begin;
 
@@ -58,7 +59,6 @@ alter table public.registration_records enable row level security;
 alter table public.registration_renewal_history enable row level security;
 alter table public.registration_certificate_requests enable row level security;
 
--- Admin-role helper used by the registration module RLS policies.
 create or replace function public.mggu_is_admin()
 returns boolean
 language sql
@@ -155,10 +155,6 @@ grant execute on function public.mggu_public_registration_lookup(text) to anon, 
 commit;
 
 
--- ============================================================
--- MGGU ADMISSION APPROVAL + STUDENT PROFILE LINKING
--- Additive migration; preserves existing rows and records.
--- ============================================================
 
 create sequence if not exists public.mggu_student_no_seq start with 1;
 create sequence if not exists public.mggu_roll_no_seq start with 1;
