@@ -13,9 +13,9 @@ File: MGGU_MASTER_SUPABASE_MIGRATION.sql
   student results, hall tickets, issued documents and public document verification.
 - Includes college/franchise applications, colleges/centre records, centre approval
   RPC and limited public application/centre verification.
-- Includes fee invoices and payment receipt ledger, plus centre-scoped admission insert/read RLS policies.
+- Includes fee invoices and payment receipt ledger, plus centre-scoped admission insert/read RLS policies and centre-only fee invoice/receipt read access.
 - Includes examination timetable, question paper, MCQ question and answer-sheet tables, centre-wise paper distribution, and secure student exam retrieval/submission RPCs.
-- SQL has NOT been executed or tested against live Supabase.
+- SQL has NOT been executed or tested against live Supabase. The new centre fee-report policies and stricter exam-submission validation are code-reviewed only.
 
 PAGES CONNECTED OR UPDATED
 - college-registration.html: public college/franchise application submission.
@@ -33,12 +33,12 @@ IMPORTANT LIMITATIONS
 - Supabase SQL has not been run; all connected pages still require live testing after migration.
 - College Auth users are not auto-created. Admin must create/invite the account in Supabase Auth,
   set profiles.role='college', then link colleges.user_id to the approved centre row.
-- fees.html now provides admin invoice creation, payment recording and receipt-number ledger. College users retain read-only fee-report access. Payment gateway/webhook/online collection are not implemented.
+- fees.html now provides admin invoice creation, payment recording and receipt-number ledger. College users have centre-scoped read-only fee-report access through the new RLS policies. Payment recording UI still performs payment insert and invoice status update as two requests; atomic payment RPC hardening remains pending. Payment gateway/webhook/online collection are not implemented.
 - college-admissions.html now authenticates approved centre accounts, submits admission applications against that centre ID, and lists only that centre's applications. Admin admission approval remains in admission-management.html.
 - exam-question-papers.html creates papers and saves MCQ questions/answer keys in Supabase (admin-only).
 - exam-answer-sheets.html records/reviews answer sheets and marks (admin-only).
 - exam-distribution.html assigns papers to approved centres and tracks release status.
-- student-online-exam.html lists published papers for the signed-in student's course, fetches questions without exposing answer keys, and submits one final answer sheet through a restricted RPC.
+- student-online-exam.html lists published papers for the signed-in student's course, fetches questions without exposing answer keys, and submits one final answer sheet through a restricted RPC. Submission validation now rejects null/non-object payloads, invalid answer values, malformed question IDs and IDs belonging to another paper.
 - Timetable is connected, but hall ticket currently takes its subject schedule directly; automatic
   timetable-to-ticket population remains pending.
 - Existing course pages and source prospectus/fee documents need course-by-course reconciliation.
@@ -51,3 +51,11 @@ NEXT
 2. Review and execute the one MGGU_MASTER_SUPABASE_MIGRATION.sql in Supabase SQL Editor.
 3. Link approved centre Auth users to colleges.user_id and set profiles.role='college'.
 4. Test admin, student and centre roles and all database workflows. Payment gateway remains a future module. Online exam flow is coded but must be tested only after applying the master SQL and publishing a test paper.
+
+
+AUDIT UPDATE — 15 DECEMBER 2026
+- Reviewed question paper creation, answer-sheet evaluation, student exam screen, student management, college portal, fee ledger, examination landing page and Supabase bootstrap.
+- Corrected college portal fee-report description and missing footer closing tag.
+- Added centre-scoped fee invoice and receipt SELECT policies so approved centres can read only their own assigned fee records.
+- Hardened student exam submission RPC to require authentication, JSON object payload, valid A/B/C/D values and question IDs belonging to the selected paper.
+- Remaining review: atomic fee-payment transaction, automatic timetable-to-hall-ticket population, full link target existence scan, course/fee source reconciliation, and live Supabase role testing.
