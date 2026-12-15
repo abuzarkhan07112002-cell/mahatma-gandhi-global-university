@@ -1,4 +1,13 @@
 -- MGGU MASTER SUPABASE MIGRATION
+-- IMPORTANT LIVE-DATABASE COMPATIBILITY HOLD (15 DEC 2026):
+-- This script is NOT a no-op/additive-only migration. It alters existing
+-- issued_documents, colleges, fee_invoices and their policies/constraints,
+-- and performs UPDATE statements to normalize legacy records.
+-- It must NOT be run until MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql has been
+-- run against the exact live project, its output reviewed, and a backup taken.
+-- The legacy columns referenced below (e.g. student_id, issued_at, created_by,
+-- college_name, contact_person, phone, city, state, description, amount) may
+-- differ between installations. Do not assume the earlier CSV snapshot is current.
 -- Consolidates the repository's existing additive modules into one ordered script.
 -- BACK UP the Supabase database before running. Run only in the intended project.
 -- This migration does not create Auth users or change existing student/admission tables.
