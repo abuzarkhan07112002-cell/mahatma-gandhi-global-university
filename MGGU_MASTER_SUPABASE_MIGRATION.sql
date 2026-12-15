@@ -560,6 +560,27 @@ alter table public.issued_documents
   add column if not exists issue_date date,
   add column if not exists remarks text,
   add column if not exists issued_by uuid references auth.users(id);
+
+-- Normalize the legacy status vocabulary before applying the current workflow constraint.
+-- Older installations used 'revoked'; the current portal uses 'cancelled'.
+do $mggu$
+declare v_constraint record;
+begin
+  for v_constraint in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.issued_documents'::regclass
+      and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%status%'
+  loop
+    execute format('alter table public.issued_documents drop constraint %I', v_constraint.conname);
+  end loop;
+end
+$mggu$;
+update public.issued_documents set status='cancelled' where status='revoked';
+alter table public.issued_documents
+  add constraint mggu_issued_documents_status_check
+  check (status in ('draft','issued','cancelled'));
 update public.issued_documents d
 set student_profile_id=coalesce(d.student_profile_id,d.student_id),
     student_name=coalesce(nullif(d.student_name,''),s.full_name,'Legacy student'),
