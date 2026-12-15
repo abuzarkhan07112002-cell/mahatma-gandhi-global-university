@@ -40,7 +40,7 @@ nav a{padding:9px 12px}
 .mggu-empty{padding:15px;background:#f5f8fb;border-radius:7px;color:#637487}
 @media(max-width:800px){.mggu-form{grid-template-columns:repeat(2,minmax(0,1fr))}.page-wrap{margin:18px auto}}
 @media(max-width:560px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}.mggu-form,.mggu-student-grid{grid-template-columns:1fr}.mggu-form .full,.mggu-actions{grid-column:1}.mggu-card{padding:16px}.page-wrap{padding:0 12px}}
-@media print{nav,.no-print,button{display:none!important}}
+@media print{nav,.no-print,button{display:none!important}.reg-cert-print{visibility:visible!important}.reg-cert-print *{visibility:visible!important}body *{visibility:hidden!important}.reg-cert-print{position:absolute;left:0;top:0;width:100%;margin:0!important;box-shadow:none!important}}
 
 /* Registration page isolation: override legacy global form/header rules from style.css */
 .page-wrap{width:min(1240px,calc(100% - 40px));max-width:1240px;margin:30px auto;padding:0}
@@ -137,14 +137,20 @@ nav a{padding:9px 12px}
 <div class="mggu-card"><h2 class="mggu-section-title">Registration &amp; Expiry Report</h2><div id="regReport"></div></div>
 </section>
 <section class="mggu-section admin-only" hidden>
-<div class="mggu-card"><h2 class="mggu-section-title">Registration Certificate Requests</h2><div id="regRequests"></div><button class="mggu-btn" id="approveReq" type="button">Approve Selected Request</button><p id="approveMsg" role="status" aria-live="polite"></p></div>
+<div class="mggu-card"><h2 class="mggu-section-title">Registration Certificate Requests</h2><div id="regRequests"></div><button class="mggu-btn" id="approveReq" type="button">Approve Selected Request</button><button class="mggu-btn gold" id="generateRegCert" type="button">Generate Approved Registration Certificate</button><p id="approveMsg" role="status" aria-live="polite"></p></div>
+</section>
+<section id="regCertPreview" class="mggu-card reg-cert-print" hidden style="max-width:900px;margin:30px auto;padding:42px;text-align:center;border:8px double #b38a35;background:#fffdf5;color:#18334d">
+<img src="assets/mggu-emblem.png" alt="MGGU emblem" style="width:64px;height:64px;object-fit:contain">
+<h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><h2>REGISTRATION VALIDITY CERTIFICATE</h2><p>This document confirms the registration details recorded in the registration register.</p>
+<h2 id="regCertName"></h2><p>Registration Number: <strong id="regCertNo"></strong></p><p>Roll Number: <strong id="regCertRoll"></strong></p><p>Programme: <strong id="regCertCourse"></strong></p><p>Institution / Centre: <strong id="regCertInstitution"></strong></p><p>Valid From: <strong id="regCertFrom"></strong> &nbsp; Valid Until: <strong id="regCertUntil"></strong></p><p>Record Status: <strong id="regCertStatus"></strong></p><p>Issue Date: <strong id="regCertIssueDate"></strong></p>
+<p style="font-size:12px;margin-top:36px">This certificate confirms only the registration record and its recorded validity. It does not establish statutory recognition, programme approval or degree-awarding authority.</p><button class="mggu-btn no-print" type="button" onclick="window.print()">Print / Save PDF</button>
 </section>
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
  const db=()=>{if(!window.supabaseClient)throw new Error('Supabase connection is unavailable.');return window.supabaseClient};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let adminProfile=null;
+ let adminProfile=null, registrationRequests=[];
  async function init(){
   try{
    const {data:{user},error}=await db().auth.getUser(); if(error)throw error;
@@ -159,9 +165,43 @@ nav a{padding:9px 12px}
   const {data:hist,error:hErr}=await db().from('registration_renewal_history').select('registration_id,previous_valid_from,previous_valid_until,new_valid_from,new_valid_until,changed_at').order('changed_at',{ascending:false}).limit(500);if(hErr)throw hErr;
   const {data:reqs,error:qErr}=await db().from('registration_certificate_requests').select('*').order('created_at',{ascending:false}).limit(500);if(qErr)throw qErr;
   $('regReport').innerHTML=`<h4>Registration / Expiry Report</h4><div style="overflow:auto"><table class="mggu-table"><tr><th>Reg No.</th><th>Name</th><th>Institute</th><th>Roll</th><th>Valid Until</th><th>Status</th></tr>${regs.map(x=>`<tr><td>${esc(x.registration_no)}</td><td>${esc(x.holder_name)}</td><td>${esc(x.institution_name)}</td><td>${esc(x.roll_no)}</td><td>${esc(x.valid_until)}</td><td>${esc(x.valid_until<new Date().toISOString().slice(0,10)?'Expired':x.status)}</td></tr>`).join('')}</table></div><h4>Renewal History</h4><div style="overflow:auto"><table class="mggu-table"><tr><th>Registration ID</th><th>Previous</th><th>Renewed To</th><th>Changed At</th></tr>${hist.map(x=>`<tr><td>${esc(x.registration_id.slice(0,8))}</td><td>${esc(x.previous_valid_from)} – ${esc(x.previous_valid_until)}</td><td>${esc(x.new_valid_from)} – ${esc(x.new_valid_until)}</td><td>${esc(new Date(x.changed_at).toLocaleString())}</td></tr>`).join('')}</table></div>`;
-  $('regRequests').innerHTML=reqs.length?`<div style="overflow:auto"><table class="mggu-table"><tr><th>Select</th><th>Registration</th><th>Student</th><th>Roll</th><th>Institute</th><th>Mobile</th><th>Status</th></tr>${reqs.map(x=>`<tr><td>${x.status==='pending'?`<input type="radio" name="selectedReq" value="${esc(x.id)}">`:'—'}</td><td>${esc(x.registration_no)}</td><td>${esc(x.student_name)}</td><td>${esc(x.roll_no)}</td><td>${esc(x.institution_name)}</td><td>${esc(x.mobile)}</td><td>${esc(x.status)}</td></tr>`).join('')}</table></div>`:'No requests yet.';
+   registrationRequests=reqs||[];
+  $('regRequests').innerHTML=reqs.length?`<div style="overflow:auto"><table class="mggu-table"><tr><th>Select</th><th>Registration</th><th>Student</th><th>Roll</th><th>Institute</th><th>Mobile</th><th>Status</th></tr>${reqs.map(x=>`<tr><td><input type="radio" name="selectedReq" value="${esc(x.id)}"></td><td>${esc(x.registration_no)}</td><td>${esc(x.student_name)}</td><td>${esc(x.roll_no)}</td><td>${esc(x.institution_name)}</td><td>${esc(x.mobile)}</td><td>${esc(x.status)}</td></tr>`).join('')}</table></div>`:'No requests yet.';
  }
- $('approveReq').addEventListener('click',async()=>{const id=document.querySelector('input[name="selectedReq"]:checked')?.value;if(!id){$('approveMsg').textContent='Select a pending request first.';return;}const b=$('approveReq');b.disabled=true;try{const {error}=await db().from('registration_certificate_requests').update({status:'approved',reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id}).eq('id',id);if(error)throw error;$('approveMsg').textContent='Request approved. The PDF still needs to be generated and issued by authorized staff.';await loadAdmin();}catch(err){$('approveMsg').textContent='Approval failed: '+err.message;}finally{b.disabled=false;}});
+ $('approveReq').addEventListener('click',async()=>{
+  const id=document.querySelector('input[name="selectedReq"]:checked')?.value;
+  if(!id){$('approveMsg').textContent='Select a request first.';return;}
+  const request=registrationRequests.find(x=>x.id===id);
+  if(!request||request.status!=='pending'){$('approveMsg').textContent='Only a pending request can be approved.';return;}
+  const b=$('approveReq');b.disabled=true;
+  try{
+   const {error}=await db().from('registration_certificate_requests').update({status:'approved',reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id}).eq('id',id).eq('status','pending');
+   if(error)throw error;
+   $('approveMsg').textContent='Request approved. Select the same request and generate its registration validity certificate.';
+   await loadAdmin();
+  }catch(err){$('approveMsg').textContent='Approval failed: '+err.message;}
+  finally{b.disabled=false;}
+ });
+ $('generateRegCert').addEventListener('click',async()=>{
+  const id=document.querySelector('input[name="selectedReq"]:checked')?.value;
+  const request=registrationRequests.find(x=>x.id===id);
+  if(!request){$('approveMsg').textContent='Select a certificate request first.';return;}
+  if(request.status!=='approved'){$('approveMsg').textContent='Approve the request before generating its certificate.';return;}
+  const b=$('generateRegCert');b.disabled=true;
+  try{
+   const {data:reg,error}=await db().from('registration_records').select('registration_no,holder_name,institution_name,course_name,roll_no,valid_from,valid_until,status').eq('registration_no',request.registration_no).single();
+   if(error)throw error;
+   if(reg.status!=='active'||reg.valid_until<new Date().toISOString().slice(0,10))throw new Error('Registration is inactive or expired.');
+   const same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+   if(!same(reg.holder_name,request.student_name)||!same(reg.roll_no,request.roll_no)||!same(reg.institution_name,request.institution_name))throw new Error('Request details do not match the current registration record. Correct the request or registration record before issuing.');
+   const fields={regCertName:reg.holder_name,regCertNo:reg.registration_no,regCertRoll:reg.roll_no,regCertCourse:reg.course_name,regCertInstitution:reg.institution_name,regCertFrom:reg.valid_from,regCertUntil:reg.valid_until,regCertStatus:'ACTIVE',regCertIssueDate:new Date().toLocaleDateString()};
+   Object.entries(fields).forEach(([key,value])=>$(key).textContent=value||'—');
+   $('regCertPreview').hidden=false;
+   $('regCertPreview').scrollIntoView({behavior:'smooth'});
+   $('approveMsg').textContent='Registration validity certificate prepared from the approved request and active registration record.';
+  }catch(err){$('approveMsg').textContent='Certificate could not be generated: '+err.message;}
+  finally{b.disabled=false;}
+ });
  init();
 })();
 </script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
