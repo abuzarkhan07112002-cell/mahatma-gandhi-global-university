@@ -1417,4 +1417,21 @@ revoke all on function public.mggu_link_college_user(uuid,text) from public;
 grant execute on function public.mggu_link_college_user(uuid,text) to authenticated;
 
 
+
+-- Contact enquiry inbox: public may submit; only administrators may read or update.
+alter table public.contact_messages enable row level security;
+drop policy if exists mggu_contacts_public_insert on public.contact_messages;
+create policy mggu_contacts_public_insert on public.contact_messages
+for insert to anon, authenticated with check (
+  length(trim(full_name)) between 2 and 160
+  and length(trim(message)) between 2 and 5000
+);
+drop policy if exists mggu_contacts_admin_all on public.contact_messages;
+create policy mggu_contacts_admin_all on public.contact_messages
+for all to authenticated using (public.mggu_is_admin())
+with check (public.mggu_is_admin());
+grant insert on public.contact_messages to anon, authenticated;
+grant select, update on public.contact_messages to authenticated;
+
+
 commit;
