@@ -592,4 +592,241 @@ revoke all on function public.mggu_verify_document(text) from public;
 grant execute on function public.mggu_verify_document(text) to anon, authenticated;
 
 
+
+
+-- ============================================================
+-- MGGU COLLEGE / FRANCHISE CENTRES
+-- Applications are public-submittable; only University admins approve.
+-- Centre users must be provisioned in Supabase Auth and assigned role='college'
+-- by an administrator before they can sign in to the centre portal.
+-- ============================================================
+create table if not exists public.college_applications (
+  id uuid primary key default gen_random_uuid(),
+  application_no text not null unique,
+  institution_name text not null,
+  institution_type text,
+  owner_name text not null,
+  mobile text not null,
+  email text,
+  address text not null,
+  district_state text not null,
+  proposed_courses text,
+  legal_document_reference text,
+  status text not null default 'submitted'
+    check (status in ('submitted','under_review','approved','rejected','needs_correction')),
+  admin_note text,
+  submitted_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by uuid references auth.users(id)
+);
+create index if not exists mggu_college_applications_status_idx
+  on public.college_applications(status, submitted_at desc);
+
+create table if not exists public.colleges (
+  id uuid primary key default gen_random_uuid(),
+  college_code text not null unique,
+  institution_name text not null,
+  institution_type text,
+  owner_name text,
+  mobile text,
+  email text,
+  address text,
+  district_state text,
+  user_id uuid unique references auth.users(id) on delete set null,
+  application_id uuid unique references public.college_applications(id) on delete set null,
+  status text not null default 'pending' check (status in ('pending','active','suspended','closed')),
+  approved_at timestamptz,
+  approved_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists mggu_colleges_status_idx on public.colleges(status, institution_name);
+alter table public.college_applications enable row level security;
+alter table public.colleges enable row level security;
+drop policy if exists mggu_college_applications_public_insert on public.college_applications;
+create policy mggu_college_applications_public_insert on public.college_applications
+for insert to anon, authenticated with check (
+  length(trim(institution_name)) between 2 and 180
+  and length(trim(owner_name)) between 2 and 160
+  and length(trim(mobile)) between 5 and 25
+  and length(trim(address)) between 5 and 500
+  and length(trim(district_state)) between 2 and 180
+  and status = 'submitted' and reviewed_at is null and reviewed_by is null
+);
+drop policy if exists mggu_college_applications_admin_all on public.college_applications;
+create policy mggu_college_applications_admin_all on public.college_applications
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_colleges_admin_all on public.colleges;
+create policy mggu_colleges_admin_all on public.colleges
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_colleges_centre_read on public.colleges;
+create policy mggu_colleges_centre_read on public.colleges
+for select to authenticated using (user_id = auth.uid() and status = 'active');
+grant insert on public.college_applications to anon, authenticated;
+grant select, update on public.college_applications to authenticated;
+grant select, insert, update, delete on public.colleges to authenticated;
+
+-- Fee ledger: invoices and recorded receipts. Payment gateway is deliberately not
+-- simulated; online gateway integration requires provider credentials/webhooks later.
+create table if not exists public.fee_invoices (
+  id uuid primary key default gen_random_uuid(),
+  invoice_no text not null unique,
+  student_profile_id uuid references public.student_profiles(id) on delete set null,
+  college_id uuid references public.colleges(id) on delete set null,
+  student_name text not null,
+  roll_no text,
+  course_name text not null,
+  academic_session text,
+  fee_head text not null,
+  amount_due numeric(12,2) not null check (amount_due >= 0),
+  due_date date,
+  status text not null default 'unpaid' check (status in ('unpaid','part_paid','paid','cancelled')),
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.fee_payments (
+  id uuid primary key default gen_random_uuid(),
+  receipt_no text not null unique,
+  invoice_id uuid not null references public.fee_invoices(id) on delete restrict,
+  amount_paid numeric(12,2) not null check (amount_paid > 0),
+  payment_date date not null default current_date,
+  payment_method text not null check (payment_method in ('cash','upi','bank_transfer','card','cheque','other')),
+  transaction_reference text,
+  received_by uuid references auth.users(id),
+  notes text,
+  created_at timestamptz not null default now()
+);
+create index if not exists mggu_fee_invoice_student_idx on public.fee_invoices(student_profile_id, created_at desc);
+create index if not exists mggu_fee_invoice_college_idx on public.fee_invoices(college_id, created_at desc);
+create index if not exists mggu_fee_payment_invoice_idx on public.fee_payments(invoice_id, payment_date desc);
+alter table public.fee_invoices enable row level security;
+alter table public.fee_payments enable row level security;
+drop policy if exists mggu_fee_invoices_admin_all on public.fee_invoices;
+create policy mggu_fee_invoices_admin_all on public.fee_invoices
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_fee_payments_admin_all on public.fee_payments;
+create policy mggu_fee_payments_admin_all on public.fee_payments
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_fee_invoices_student_read on public.fee_invoices;
+create policy mggu_fee_invoices_student_read on public.fee_invoices
+for select to authenticated using (exists (
+  select 1 from public.student_profiles s
+  where s.id = student_profile_id and s.user_id = auth.uid()
+));
+drop policy if exists mggu_fee_payments_student_read on public.fee_payments;
+create policy mggu_fee_payments_student_read on public.fee_payments
+for select to authenticated using (exists (
+  select 1 from public.fee_invoices i join public.student_profiles s
+    on s.id = i.student_profile_id
+  where i.id = invoice_id and s.user_id = auth.uid()
+));
+grant select, insert, update, delete on public.fee_invoices, public.fee_payments to authenticated;
+
+-- College staff can view centre-specific records only after centre profile is linked.
+drop policy if exists mggu_fee_invoices_centre_read on public.fee_invoices;
+create policy mggu_fee_invoices_centre_read on public.fee_invoices
+for select to authenticated using (exists (
+  select 1 from public.colleges c
+  where c.id = college_id and c.user_id = auth.uid() and c.status = 'active'
+));
+drop policy if exists mggu_fee_payments_centre_read on public.fee_payments;
+create policy mggu_fee_payments_centre_read on public.fee_payments
+for select to authenticated using (exists (
+  select 1 from public.fee_invoices i join public.colleges c on c.id = i.college_id
+  where i.id = invoice_id and c.user_id = auth.uid() and c.status = 'active'
+));
+
+-- Examination timetable, paper bank, MCQ questions and submitted answer sheets.
+create table if not exists public.exam_timetables (
+  id uuid primary key default gen_random_uuid(),
+  examination_name text not null,
+  academic_session text,
+  course_name text not null,
+  semester_or_year text,
+  subject_name text not null,
+  paper_code text,
+  exam_date date not null,
+  start_time time not null,
+  end_time time not null,
+  exam_centre text,
+  status text not null default 'draft' check (status in ('draft','published','cancelled')),
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  constraint mggu_timetable_time_order check (end_time > start_time)
+);
+create index if not exists mggu_timetable_course_date_idx
+  on public.exam_timetables(course_name, exam_date, start_time);
+alter table public.exam_timetables enable row level security;
+drop policy if exists mggu_timetable_admin_all on public.exam_timetables;
+create policy mggu_timetable_admin_all on public.exam_timetables
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_timetable_student_read on public.exam_timetables;
+create policy mggu_timetable_student_read on public.exam_timetables
+for select to authenticated using (
+  status = 'published' and exists (
+    select 1 from public.student_profiles s
+    where s.user_id = auth.uid() and s.course_name = exam_timetables.course_name
+  )
+);
+grant select, insert, update, delete on public.exam_timetables to authenticated;
+
+create table if not exists public.exam_question_papers (
+  id uuid primary key default gen_random_uuid(),
+  paper_code text unique,
+  paper_title text not null,
+  examination_name text,
+  course_name text not null,
+  subject_name text not null,
+  academic_session text,
+  duration_minutes integer check (duration_minutes is null or duration_minutes > 0),
+  total_marks numeric(10,2),
+  status text not null default 'draft' check (status in ('draft','published','archived')),
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.exam_questions (
+  id uuid primary key default gen_random_uuid(),
+  paper_id uuid not null references public.exam_question_papers(id) on delete cascade,
+  question_text text not null,
+  option_a text not null,
+  option_b text not null,
+  option_c text,
+  option_d text,
+  correct_option text not null check (correct_option in ('A','B','C','D')),
+  marks numeric(8,2) not null default 1 check (marks > 0),
+  question_order integer not null default 1
+);
+create table if not exists public.exam_answer_sheets (
+  id uuid primary key default gen_random_uuid(),
+  paper_id uuid not null references public.exam_question_papers(id) on delete restrict,
+  student_profile_id uuid not null references public.student_profiles(id) on delete cascade,
+  answers jsonb not null default '{}'::jsonb,
+  marks_obtained numeric(10,2),
+  evaluated_by uuid references auth.users(id),
+  evaluated_at timestamptz,
+  status text not null default 'submitted' check (status in ('draft','submitted','evaluated','published')),
+  submitted_at timestamptz not null default now(),
+  unique (paper_id, student_profile_id)
+);
+alter table public.exam_question_papers enable row level security;
+alter table public.exam_questions enable row level security;
+alter table public.exam_answer_sheets enable row level security;
+drop policy if exists mggu_question_papers_admin_all on public.exam_question_papers;
+create policy mggu_question_papers_admin_all on public.exam_question_papers
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_questions_admin_all on public.exam_questions;
+create policy mggu_questions_admin_all on public.exam_questions
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_answer_sheets_admin_all on public.exam_answer_sheets;
+create policy mggu_answer_sheets_admin_all on public.exam_answer_sheets
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_answer_sheets_student_read on public.exam_answer_sheets;
+create policy mggu_answer_sheets_student_read on public.exam_answer_sheets
+for select to authenticated using (exists (
+  select 1 from public.student_profiles s
+  where s.id = student_profile_id and s.user_id = auth.uid()
+));
+grant select, insert, update, delete on public.exam_question_papers, public.exam_questions, public.exam_answer_sheets to authenticated;
+
+
 commit;
