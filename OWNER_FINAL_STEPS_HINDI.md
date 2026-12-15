@@ -6,7 +6,7 @@
 
 1. Supabase Dashboard में वही project खोलें जिसका URL website के `app.js` में है: `https://azefzfmhnjhxigwltgjc.supabase.co`।
 2. SQL Editor में repository की `MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql` फाइल का पूरा code चलाएँ। यह केवल schema/security inventory पढ़ता है; tables या student records में बदलाव नहीं करता।
-3. Result को CSV में export करके मुझे इसी chat में upload कर दें।
+3. Result को CSV में export करें। Upload करने से पहले CSV में यदि कोई password, token, API secret या निजी जानकारी दिखाई दे तो उसे हटाएँ/छिपाएँ; फिर CSV इसी chat में upload करें।
 
 **अभी `MGGU_MASTER_SUPABASE_MIGRATION.sql`, पुराने setup scripts या `MGGU-Database-Final-Patch-v1.sql` न चलाएँ।** मौजूदा Master SQL में पुराने records/constraints पर बदलाव हैं; पहले live schema से हर बदलाव का मिलान जरूरी है। पुरानी CSV snapshot अकेली live database की आज की स्थिति साबित नहीं करती।
 
