@@ -1315,4 +1315,41 @@ grant execute on function public.mggu_record_fee_payment(uuid,text,numeric,date,
 
 
 
+-- Bidirectional aliases satisfy legacy NOT NULL columns in pre-existing tables.
+create or replace function public.mggu_sync_legacy_college_fields()
+returns trigger language plpgsql set search_path=pg_catalog,public as $function$
+begin
+ new.institution_name:=coalesce(nullif(new.institution_name,''),nullif(new.college_name,''));
+ new.college_name:=coalesce(nullif(new.college_name,''),nullif(new.institution_name,''));
+ new.owner_name:=coalesce(nullif(new.owner_name,''),nullif(new.contact_person,''));
+ new.contact_person:=coalesce(nullif(new.contact_person,''),nullif(new.owner_name,''));
+ new.mobile:=coalesce(nullif(new.mobile,''),nullif(new.phone,''));
+ new.phone:=coalesce(nullif(new.phone,''),nullif(new.mobile,''));
+ new.district_state:=coalesce(nullif(new.district_state,''),concat_ws(', ',nullif(new.city,''),nullif(new.state,'')));
+ return new;
+end;
+$function$;
+drop trigger if exists mggu_sync_legacy_college_fields_trg on public.colleges;
+create trigger mggu_sync_legacy_college_fields_trg
+before insert or update on public.colleges
+for each row execute function public.mggu_sync_legacy_college_fields();
+
+create or replace function public.mggu_sync_legacy_invoice_fields()
+returns trigger language plpgsql set search_path=pg_catalog,public as $function$
+begin
+ new.amount:=coalesce(new.amount,new.amount_due,0);
+ new.amount_due:=coalesce(new.amount_due,new.amount,0);
+ new.student_id:=coalesce(new.student_id,new.student_profile_id);
+ new.student_profile_id:=coalesce(new.student_profile_id,new.student_id);
+ new.description:=coalesce(nullif(new.description,''),nullif(new.fee_head,''));
+ new.fee_head:=coalesce(nullif(new.fee_head,''),nullif(new.description,''),'Legacy fee');
+ return new;
+end;
+$function$;
+drop trigger if exists mggu_sync_legacy_invoice_fields_trg on public.fee_invoices;
+create trigger mggu_sync_legacy_invoice_fields_trg
+before insert or update on public.fee_invoices
+for each row execute function public.mggu_sync_legacy_invoice_fields();
+
+
 commit;
