@@ -1,61 +1,53 @@
-MGGU PROJECT - CURRENT HANDOVER STATUS
+MGGU PROJECT — HANDOVER STATUS
 Updated: 15 December 2026
 
 Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
 Branch: main
 GitHub Pages: https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-university/
 
+DATABASE AUDIT
+- Owner supplied the one-shot read-only Supabase schema audit CSV.
+- Audit contains 399 objects: 215 table columns, 93 constraints, 44 indexes,
+  34 public RLS policies, 7 functions, 1 trigger, 1 storage bucket and 4 storage policies.
+- Existing legacy schema includes fee_invoices(amount, student_id, application_id),
+  colleges(college_name, contact_person, phone, city, state) and issued_documents
+ (student_id, issued_at, storage_path, valid_until, verification_code).
+- Master SQL was updated with compatibility columns, data backfills, status mapping,
+  alias triggers for legacy NOT NULL columns, and safe relationship constraints.
+- This SQL has not been executed against live Supabase. SQL execution and live testing remain pending.
+
 SINGLE MASTER SQL
 File: MGGU_MASTER_SUPABASE_MIGRATION.sql
-- One outer BEGIN and one COMMIT.
-- Includes registration records/renewals, admission approval and student linking,
-  student academic records, document requests, private student photo storage,
-  student results, hall tickets, issued documents and public document verification.
-- Includes college/franchise applications, colleges/centre records, centre approval
-  RPC and limited public application/centre verification.
-- Includes fee invoices and payment receipt ledger, plus centre-scoped admission insert/read RLS policies and centre-only fee invoice/receipt read access.
-- Includes examination timetable, question paper, MCQ question and answer-sheet tables, centre-wise paper distribution, and secure student exam retrieval/submission RPCs.
-- SQL has NOT been executed or tested against live Supabase. The new centre fee-report policies and stricter exam-submission validation are code-reviewed only.
+- Contains registration, admission approval/student linking, academic records,
+  student document requests/private photo storage, results and hall tickets,
+  issued documents/public verification, college/franchise workflow, fee invoices
+  and admin-entered payment receipts, timetable, question papers, MCQ exams,
+  answer sheets, centre distribution and related RLS/RPC functions.
+- Legacy fee gateway table payments is preserved; new manual receipt ledger is fee_payments.
+- Compatibility code preserves old invoice amount/student_id, college_name/contact_person,
+  and issued_documents legacy columns rather than dropping old records.
+- Do not run individual historical migration files separately.
 
-PAGES CONNECTED OR UPDATED
-- college-registration.html: public college/franchise application submission.
-- college-verification.html: public application/centre code verification.
-- admin.html: admin college application review, approve/generate centre code, reject;
-  direct links to fee ledger, timetable and hall-ticket pages.
-- college-fees-report.html: admin/approved-college invoice and receipt report.
-- exam-timetable.html: admin creates/publishes timetable; students view published timetable
-  for their course.
-- exam-hall-ticket.html: admin generates tickets; students view own published tickets.
-- result-generator.html and exam-results.html: admin result entry and student/admin result view.
-- diploma-certificate.html and verification.html: issued-document record and public verification.
+CODED MODULES
+- Public pages, admissions, admin/student/college portals.
+- Student profile and academic record workflow.
+- Document request and issued-document verification.
+- College/franchise application, approval and centre-scoped records.
+- Fee invoice and administrator-entered receipt workflow.
+- Timetable, question paper/MCQ, answer submission, answer-sheet review,
+  paper distribution, hall tickets and results.
 
-IMPORTANT LIMITATIONS
-- Supabase SQL has not been run; all connected pages still require live testing after migration.
-- College Auth users are not auto-created. Admin must create/invite the account in Supabase Auth,
-  set profiles.role='college', then link colleges.user_id to the approved centre row.
-- fees.html now provides admin invoice creation, payment recording and receipt-number ledger. College users have centre-scoped read-only fee-report access through the new RLS policies. Payment recording UI still performs payment insert and invoice status update as two requests; atomic payment RPC hardening remains pending. Payment gateway/webhook/online collection are not implemented.
-- college-admissions.html now authenticates approved centre accounts, submits admission applications against that centre ID, and lists only that centre's applications. Admin admission approval remains in admission-management.html.
-- exam-question-papers.html creates papers and saves MCQ questions/answer keys in Supabase (admin-only).
-- exam-answer-sheets.html records/reviews answer sheets and marks (admin-only).
-- exam-distribution.html assigns papers to approved centres and tracks release status.
-- student-online-exam.html lists published papers for the signed-in student's course, fetches questions without exposing answer keys, and submits one final answer sheet through a restricted RPC. Submission validation now rejects null/non-object payloads, invalid answer values, malformed question IDs and IDs belonging to another paper.
-- Timetable is connected, but hall ticket currently takes its subject schedule directly; automatic
-  timetable-to-ticket population remains pending.
-- Existing course pages and source prospectus/fee documents need course-by-course reconciliation.
-- Public repository must not contain private student records, passwords or secret keys.
-- Do not claim statutory recognition or authority to award degrees until supporting documents
-  and legal status are independently verified.
+REMAINING BEFORE PRODUCTION
+1. Apply the reviewed single master SQL in the intended Supabase project.
+2. Confirm migration completes without errors.
+3. Provision admin/student/college Auth accounts and link centre accounts securely.
+4. Run end-to-end RLS, storage privacy and workflow tests for each role.
+5. Finish automatic timetable-to-hall-ticket population and course/fee prospectus reconciliation.
+6. Verify all website links, responsive pages and live hosting/domain.
 
-NEXT
-1. Back up the intended Supabase project.
-2. Review and execute the one MGGU_MASTER_SUPABASE_MIGRATION.sql in Supabase SQL Editor.
-3. Link approved centre Auth users to colleges.user_id and set profiles.role='college'.
-4. Test admin, student and centre roles and all database workflows. Payment gateway remains a future module. Online exam flow is coded but must be tested only after applying the master SQL and publishing a test paper.
-
-
-AUDIT UPDATE — 15 DECEMBER 2026
-- Reviewed question paper creation, answer-sheet evaluation, student exam screen, student management, college portal, fee ledger, examination landing page and Supabase bootstrap.
-- Corrected college portal fee-report description and missing footer closing tag.
-- Added centre-scoped fee invoice and receipt SELECT policies so approved centres can read only their own assigned fee records.
-- Hardened student exam submission RPC to require authentication, JSON object payload, valid A/B/C/D values and question IDs belonging to the selected paper.
-- Remaining review: atomic fee-payment transaction, automatic timetable-to-hall-ticket population, full link target existence scan, course/fee source reconciliation, and live Supabase role testing.
+LIMITATIONS
+- Online payment gateway/webhook is not implemented.
+- Hall tickets are manually generated.
+- Live database testing has not happened.
+- Legal recognition or authority to award degrees must not be claimed without documentary and statutory verification.
+- Never publish service_role keys, passwords or private student data.
