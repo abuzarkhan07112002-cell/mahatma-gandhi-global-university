@@ -551,6 +551,27 @@ create table if not exists public.issued_documents (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- Legacy issued-document compatibility must precede SQL verification function creation.
+alter table public.issued_documents
+  add column if not exists student_profile_id uuid,
+  add column if not exists student_name text,
+  add column if not exists course_name text,
+  add column if not exists passing_year integer,
+  add column if not exists issue_date date,
+  add column if not exists remarks text,
+  add column if not exists issued_by uuid references auth.users(id);
+update public.issued_documents d
+set student_profile_id=coalesce(d.student_profile_id,d.student_id),
+    student_name=coalesce(nullif(d.student_name,''),s.full_name,'Legacy student'),
+    course_name=coalesce(nullif(d.course_name,''),s.course_name,'Not specified'),
+    issue_date=coalesce(d.issue_date,d.issued_at::date,current_date),
+    issued_by=coalesce(d.issued_by,d.created_by)
+from public.student_profiles s where s.id=d.student_id;
+update public.issued_documents
+set student_profile_id=coalesce(student_profile_id,student_id),
+    student_name=coalesce(nullif(student_name,''),'Legacy student'),
+    course_name=coalesce(nullif(course_name,''),'Not specified'),
+    issue_date=coalesce(issue_date,issued_at::date,current_date);
 create index if not exists mggu_issued_documents_student_idx
   on public.issued_documents(student_profile_id, issue_date desc);
 alter table public.issued_documents enable row level security;
@@ -640,6 +661,27 @@ create table if not exists public.colleges (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- Legacy college compatibility: keep old labels and preserve records.
+alter table public.colleges
+  add column if not exists institution_name text,
+  add column if not exists institution_type text,
+  add column if not exists owner_name text,
+  add column if not exists mobile text,
+  add column if not exists district_state text,
+  add column if not exists application_id uuid,
+  add column if not exists approved_at timestamptz,
+  add column if not exists approved_by uuid,
+  add column if not exists updated_at timestamptz not null default now();
+update public.colleges
+set institution_name=coalesce(nullif(institution_name,''),nullif(college_name,''),'Legacy centre'),
+    owner_name=coalesce(nullif(owner_name,''),nullif(contact_person,''),'Not recorded'),
+    mobile=coalesce(nullif(mobile,''),phone),
+    district_state=coalesce(nullif(district_state,''),concat_ws(', ',nullif(city,''),nullif(state,''))),
+    college_code=coalesce(nullif(college_code,''),'MGGU-LEGACY-'||upper(substr(replace(id::text,'-',''),1,8))),
+    status=case status when 'approved' then 'active' when 'rejected' then 'closed' else status end;
+alter table public.colleges drop constraint if exists colleges_status_check;
+alter table public.colleges add constraint colleges_status_check
+ check(status in ('pending','active','suspended','closed'));
 create index if not exists mggu_colleges_status_idx on public.colleges(status, institution_name);
 alter table public.college_applications enable row level security;
 alter table public.colleges enable row level security;
@@ -684,6 +726,42 @@ create table if not exists public.fee_invoices (
   created_by uuid references auth.users(id),
   created_at timestamptz not null default now()
 );
+-- Legacy invoice compatibility: retain amount/student_id/application_id.
+alter table public.fee_invoices
+  add column if not exists student_profile_id uuid,
+  add column if not exists college_id uuid,
+  add column if not exists student_name text,
+  add column if not exists roll_no text,
+  add column if not exists course_name text,
+  add column if not exists academic_session text,
+  add column if not exists fee_head text,
+  add column if not exists amount_due numeric(12,2),
+  add column if not exists created_by uuid;
+update public.fee_invoices i
+set student_profile_id=coalesce(i.student_profile_id,i.student_id),
+    student_name=coalesce(nullif(i.student_name,''),s.full_name,'Legacy student'),
+    roll_no=coalesce(i.roll_no,s.roll_no),
+    course_name=coalesce(nullif(i.course_name,''),s.course_name,'Not specified'),
+    fee_head=coalesce(nullif(i.fee_head,''),nullif(i.description,''),'Legacy fee'),
+    amount_due=coalesce(i.amount_due,i.amount,0),
+    status=case i.status when 'pending_verification' then 'unpaid' when 'refunded' then 'cancelled' else i.status end
+from public.student_profiles s where s.id=i.student_id;
+update public.fee_invoices
+set student_profile_id=coalesce(student_profile_id,student_id),
+    student_name=coalesce(nullif(student_name,''),'Legacy student'),
+    course_name=coalesce(nullif(course_name,''),'Not specified'),
+    fee_head=coalesce(nullif(fee_head,''),nullif(description,''),'Legacy fee'),
+    amount_due=coalesce(amount_due,amount,0),
+    status=case status when 'pending_verification' then 'unpaid' when 'refunded' then 'cancelled' else status end;
+alter table public.fee_invoices alter column student_name set not null;
+alter table public.fee_invoices alter column course_name set not null;
+alter table public.fee_invoices alter column fee_head set not null;
+alter table public.fee_invoices alter column amount_due set not null;
+alter table public.fee_invoices drop constraint if exists fee_invoices_status_check;
+alter table public.fee_invoices add constraint fee_invoices_status_check
+ check(status in ('unpaid','part_paid','paid','cancelled'));
+create index if not exists mggu_fee_invoice_student_profile_idx
+ on public.fee_invoices(student_profile_id,created_at desc);
 create table if not exists public.fee_payments (
   id uuid primary key default gen_random_uuid(),
   receipt_no text not null unique,
@@ -1219,105 +1297,5 @@ revoke all on function public.mggu_record_fee_payment(uuid,text,numeric,date,tex
 grant execute on function public.mggu_record_fee_payment(uuid,text,numeric,date,text,text,text) to authenticated;
 
 
--- ============================================================
--- EXISTING DATABASE COMPATIBILITY LAYER (15 DEC 2026)
--- Preserve legacy records and adapt the existing schema to the
--- current MGGU portal field names. No existing table is dropped.
--- ============================================================
-
--- Colleges: preserve legacy college_name/contact_person/phone/state.
-alter table public.colleges
-  add column if not exists institution_name text,
-  add column if not exists institution_type text,
-  add column if not exists owner_name text,
-  add column if not exists mobile text,
-  add column if not exists district_state text,
-  add column if not exists application_id uuid,
-  add column if not exists approved_at timestamptz,
-  add column if not exists approved_by uuid,
-  add column if not exists updated_at timestamptz not null default now();
-
-update public.colleges
-set institution_name = coalesce(nullif(institution_name,''), nullif(college_name,''), 'Legacy centre'),
-    owner_name = coalesce(nullif(owner_name,''), nullif(contact_person,''), 'Not recorded'),
-    mobile = coalesce(nullif(mobile,''), phone),
-    district_state = coalesce(nullif(district_state,''), concat_ws(', ', nullif(city,''), nullif(state,''))),
-    college_code = coalesce(nullif(college_code,''), 'MGGU-LEGACY-' || upper(substr(replace(id::text,'-',''),1,8))),
-    status = case status when 'approved' then 'active' when 'rejected' then 'closed' else status end;
-
-alter table public.colleges drop constraint if exists colleges_status_check;
-alter table public.colleges add constraint colleges_status_check
-  check (status in ('pending','active','suspended','closed'));
-
--- Fee invoices: map legacy amount/student_id/application_id without deleting them.
-alter table public.fee_invoices
-  add column if not exists student_profile_id uuid,
-  add column if not exists college_id uuid,
-  add column if not exists student_name text,
-  add column if not exists roll_no text,
-  add column if not exists course_name text,
-  add column if not exists academic_session text,
-  add column if not exists fee_head text,
-  add column if not exists amount_due numeric(12,2),
-  add column if not exists created_by uuid;
-
-update public.fee_invoices i
-set student_profile_id = coalesce(i.student_profile_id, i.student_id),
-    student_name = coalesce(nullif(i.student_name,''), s.full_name, 'Legacy student'),
-    roll_no = coalesce(i.roll_no, s.roll_no),
-    course_name = coalesce(nullif(i.course_name,''), s.course_name, 'Not specified'),
-    fee_head = coalesce(nullif(i.fee_head,''), nullif(i.description,''), 'Legacy fee'),
-    amount_due = coalesce(i.amount_due, i.amount, 0),
-    status = case i.status when 'pending_verification' then 'unpaid' when 'refunded' then 'cancelled' else i.status end
-from public.student_profiles s
-where s.id = i.student_id;
-
-update public.fee_invoices
-set student_profile_id = coalesce(student_profile_id, student_id),
-    student_name = coalesce(nullif(student_name,''), 'Legacy student'),
-    course_name = coalesce(nullif(course_name,''), 'Not specified'),
-    fee_head = coalesce(nullif(fee_head,''), nullif(description,''), 'Legacy fee'),
-    amount_due = coalesce(amount_due, amount, 0),
-    status = case status when 'pending_verification' then 'unpaid' when 'refunded' then 'cancelled' else status end;
-
-alter table public.fee_invoices alter column student_name set not null;
-alter table public.fee_invoices alter column course_name set not null;
-alter table public.fee_invoices alter column fee_head set not null;
-alter table public.fee_invoices alter column amount_due set not null;
-alter table public.fee_invoices drop constraint if exists fee_invoices_status_check;
-alter table public.fee_invoices add constraint fee_invoices_status_check
-  check (status in ('unpaid','part_paid','paid','cancelled'));
-create index if not exists mggu_fee_invoice_student_profile_idx
-  on public.fee_invoices(student_profile_id, created_at desc);
-
--- Issued documents: retain legacy student_id/storage_path/issued_at and add portal fields.
-alter table public.issued_documents
-  add column if not exists student_profile_id uuid,
-  add column if not exists student_name text,
-  add column if not exists course_name text,
-  add column if not exists passing_year integer,
-  add column if not exists issue_date date,
-  add column if not exists remarks text,
-  add column if not exists issued_by uuid references auth.users(id);
-
-update public.issued_documents d
-set student_profile_id = coalesce(d.student_profile_id,d.student_id),
-    student_name = coalesce(nullif(d.student_name,''),s.full_name,'Legacy student'),
-    course_name = coalesce(nullif(d.course_name,''),s.course_name,'Not specified'),
-    issue_date = coalesce(d.issue_date,d.issued_at::date,current_date),
-    issued_by = coalesce(d.issued_by,d.created_by)
-from public.student_profiles s
-where s.id=d.student_id;
-
-update public.issued_documents
-set student_profile_id=coalesce(student_profile_id,student_id),
-    student_name=coalesce(nullif(student_name,''),'Legacy student'),
-    course_name=coalesce(nullif(course_name,''),'Not specified'),
-    issue_date=coalesce(issue_date,issued_at::date,current_date);
-
-create index if not exists mggu_issued_documents_student_profile_idx
-  on public.issued_documents(student_profile_id);
-
--- Keep the old payment gateway ledger intact. New admin receipts live in fee_payments.
 
 commit;
