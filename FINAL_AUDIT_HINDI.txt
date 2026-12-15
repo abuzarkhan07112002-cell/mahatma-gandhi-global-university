@@ -1,5 +1,29 @@
-MGGU WEBSITE BUILD – V13
+MGGU WEBSITE — FINAL AUDIT STATUS (15 DECEMBER 2026)
 
-This package is a website development preview. Public-facing regulatory commentary and historical Ministry reference text have been removed at the owner’s request. The website has not been connected to a live database or payment gateway. Do not enter real student data until authentication, database permissions, private file storage, backups and server-side validation are configured and tested.
+यह रिपोर्ट वर्तमान GitHub source code की स्थिति बताती है; इसे live production certification न माना जाए।
 
-The 2015 institutional start date has not been added because no supporting founding record was provided. A historical date should only be published after it is documented.
+GITHUB CODE — CONNECTED IN CODE
+- Public admission enquiry and contact pages.
+- Admin, student and college authentication checks through Supabase Auth.
+- Admission approval and student-profile linking RPC.
+- Student academic records and document-request workflow.
+- Private student-photo storage policies.
+- Registration records, renewal history and limited public verification.
+- Fee invoices and atomic administrator-entered payment receipt RPC.
+- College/franchise application, approval and centre-scoped access.
+- Examination timetable, question papers, online MCQ submission, answer sheets, distribution, hall tickets and results.
+
+NOT YET VERIFIED / NOT PRODUCTION READY
+- MGGU_MASTER_SUPABASE_MIGRATION.sql has not been executed against the live Supabase project.
+- Existing live schema, columns, constraints, policies and functions have not yet been fully reconciled with the migration.
+- Live role-based tests (anon/admin/student/college), storage privacy tests and end-to-end workflows remain pending.
+- Hall tickets are manually generated; timetable-to-hall-ticket automatic population is pending.
+- Online payment gateway/webhook is not implemented; current payment RPC records administrator-entered payments only.
+- Course names, durations and fees require reconciliation with the approved prospectus.
+- Auth user provisioning for students/centres requires an administrator process.
+- Legal recognition and degree-awarding authority are not established by this website or its code.
+
+SAFETY
+- Do not enter real student data or collect fees until the live migration, RLS, storage and end-to-end tests pass.
+- Never put service_role keys, passwords or private student data in this public repository.
+- Do not issue or advertise qualifications as legally recognized without documentary and statutory verification.
