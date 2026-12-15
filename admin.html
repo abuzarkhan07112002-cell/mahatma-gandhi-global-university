@@ -36,7 +36,44 @@
 <section class="mggu-card"><h3>Admission Management</h3><p>Open the <a href="admission-management.html">live admission records</a> page. RLS restricts records to administrators.</p></section>
 <section class="mggu-card"><h3>Pending Registration Certificate Requests</h3><div id="adminRegRequests"></div></section>
 <section class="mggu-card"><h3>College Registration Requests</h3><div id="adminColleges"></div></section>
+<section class="mggu-card"><h3>Approved Centre Login Linking</h3><p>Create the centre owner’s Auth account in Supabase first, then link that email here. Do not use a student’s login for a centre.</p><div id="adminCollegeLinks">Loading approved centres…</div></section>
 <script>
+async function loadCollegeLinks(){
+ const box=document.getElementById('adminCollegeLinks');
+ box.textContent='Loading approved centres…';
+ const {data,error}=await supabaseClient.from('colleges')
+  .select('id,college_code,institution_name,owner_name,email,status,user_id')
+  .eq('status','active').order('institution_name').limit(300);
+ if(error)throw error;
+ box.replaceChildren();
+ if(!data?.length){box.textContent='No approved active centres found.';return;}
+ data.forEach(centre=>{
+  const card=document.createElement('div');card.className='mggu-card';
+  const h=document.createElement('h4');h.textContent=centre.institution_name+' — '+centre.college_code;card.append(h);
+  const info=document.createElement('p');info.textContent='Owner: '+(centre.owner_name||'—')+' | Email on application: '+(centre.email||'—');card.append(info);
+  if(centre.user_id){
+   const linked=document.createElement('p');linked.textContent='Centre login is linked.';card.append(linked);
+  }else{
+   const label=document.createElement('label');label.textContent='Existing Supabase Auth email for centre login';
+   const input=document.createElement('input');input.type='email';input.required=true;input.maxLength=254;input.placeholder='centre@example.com';input.value=centre.email||'';label.append(input);card.append(label);
+   const button=document.createElement('button');button.type='button';button.className='mggu-btn';button.textContent='Link Centre Login';
+   const result=document.createElement('p');result.setAttribute('role','status');
+   button.onclick=async()=>{
+    const email=input.value.trim();if(!email){result.textContent='Enter the centre login email.';return;}
+    if(!window.confirm('Link '+email+' to approved centre '+centre.college_code+'? This will assign the college role to an account that is not already linked to a student.'))return;
+    button.disabled=true;result.textContent='Linking centre account…';
+    try{
+     const {data:linked,error:linkError}=await supabaseClient.rpc('mggu_link_college_user',{p_college_id:centre.id,p_email:email});
+     if(linkError)throw linkError;
+     result.textContent='Centre login linked successfully: '+linked.college_code;
+     await loadCollegeLinks();
+    }catch(e){result.textContent='Could not link login: '+e.message;button.disabled=false;}
+   };
+   card.append(button,result);
+  }
+  box.append(card);
+ });
+}
 (async()=>{
  try {
   const profile=await MGGU.requireRole('admin'); if(!profile) return;
@@ -62,6 +99,8 @@
       box.append(card);
     });
   } catch(e) { box.textContent='Could not load college applications: '+e.message; }
+  try { await loadCollegeLinks(); }
+  catch(e) { document.getElementById('adminCollegeLinks').textContent='Could not load centre login links: '+e.message; }
 
  } catch(e) { console.error(e); document.getElementById('adminGate').textContent='Admin verification failed. Please sign in again.'; }
 })();
