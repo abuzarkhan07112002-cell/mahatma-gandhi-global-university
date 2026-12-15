@@ -13,7 +13,7 @@ File: MGGU_MASTER_SUPABASE_MIGRATION.sql
   student results, hall tickets, issued documents and public document verification.
 - Includes college/franchise applications, colleges/centre records, centre approval
   RPC and limited public application/centre verification.
-- Includes fee invoices and payment receipt ledger.
+- Includes fee invoices and payment receipt ledger, plus centre-scoped admission insert/read RLS policies.
 - Includes examination timetable, question paper, MCQ question and answer-sheet tables.
 - SQL has NOT been executed or tested against live Supabase.
 
@@ -33,9 +33,8 @@ IMPORTANT LIMITATIONS
 - Supabase SQL has not been run; all connected pages still require live testing after migration.
 - College Auth users are not auto-created. Admin must create/invite the account in Supabase Auth,
   set profiles.role='college', then link colleges.user_id to the approved centre row.
-- College users currently have read-only fee-report access. Fee invoice and receipt creation
-  remain admin-only; payment gateway/webhook/online collection are not implemented.
-- College student admission workflow remains a placeholder and is not yet connected.
+- fees.html now provides admin invoice creation, payment recording and receipt-number ledger. College users retain read-only fee-report access. Payment gateway/webhook/online collection are not implemented.
+- college-admissions.html now authenticates approved centre accounts, submits admission applications against that centre ID, and lists only that centre's applications. Admin admission approval remains in admission-management.html.
 - exam-question-papers.html now creates papers and saves MCQ questions/answer keys in Supabase (admin-only).
 - exam-answer-sheets.html now records/reviews answer sheets and marks (admin-only). Student-side online answer submission is not yet implemented; do not use these pages as a live online examination.
 - Timetable is connected, but hall ticket currently takes its subject schedule directly; automatic
@@ -48,4 +47,5 @@ IMPORTANT LIMITATIONS
 NEXT
 1. Back up the intended Supabase project.
 2. Review and execute the one MGGU_MASTER_SUPABASE_MIGRATION.sql in Supabase SQL Editor.
-3. Test admin, student and centre roles and all database workflows.
+3. Link approved centre Auth users to colleges.user_id and set profiles.role='college'.
+4. Test admin, student and centre roles and all database workflows. Student-side online exam submission and payment gateway remain future modules.
