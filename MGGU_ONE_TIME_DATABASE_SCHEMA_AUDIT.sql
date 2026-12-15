@@ -72,6 +72,7 @@ from (
            'configuration',p.proconfig,'definition',pg_get_functiondef(p.oid))
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace join pg_language l on l.oid=p.prolang
   where n.nspname in ('public','auth','storage')
+    and p.prokind in ('f','p')
 
   union all
   select 'function_grant', p.oid::regprocedure::text || '.' || coalesce(r.rolname,'PUBLIC') || '.' || a.privilege_type,
