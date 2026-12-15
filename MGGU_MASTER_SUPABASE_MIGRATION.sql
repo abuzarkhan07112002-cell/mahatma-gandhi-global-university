@@ -489,4 +489,48 @@ grant select, insert, update, delete on public.student_exam_results to authentic
 
 
 
+
+
+-- MGGU examination hall tickets. Admin creates; each student can read only their own tickets.
+create table if not exists public.exam_hall_tickets (
+  id uuid primary key default gen_random_uuid(),
+  ticket_no text not null unique,
+  student_profile_id uuid not null references public.student_profiles(id) on delete cascade,
+  examination_name text not null,
+  academic_session text,
+  course_name text not null,
+  roll_no text,
+  exam_start_date date,
+  exam_end_date date,
+  exam_centre text not null,
+  centre_address text,
+  room_no text,
+  seat_no text,
+  subjects jsonb not null default '[]'::jsonb,
+  instructions text,
+  status text not null default 'published' check (status in ('draft','published','cancelled')),
+  generated_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint mggu_hall_ticket_date_order check (
+    exam_start_date is null or exam_end_date is null or exam_end_date >= exam_start_date
+  )
+);
+create index if not exists mggu_hall_ticket_student_idx
+  on public.exam_hall_tickets(student_profile_id, created_at desc);
+alter table public.exam_hall_tickets enable row level security;
+drop policy if exists mggu_hall_ticket_admin_all on public.exam_hall_tickets;
+create policy mggu_hall_ticket_admin_all on public.exam_hall_tickets
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_hall_ticket_student_read on public.exam_hall_tickets;
+create policy mggu_hall_ticket_student_read on public.exam_hall_tickets
+for select to authenticated using (
+  status = 'published' and exists (
+    select 1 from public.student_profiles s
+    where s.id = student_profile_id and s.user_id = auth.uid()
+  )
+);
+grant select, insert, update, delete on public.exam_hall_tickets to authenticated;
+
+
 commit;
