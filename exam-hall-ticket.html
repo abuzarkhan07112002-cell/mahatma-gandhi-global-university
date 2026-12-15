@@ -1,18 +1,65 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hall Ticket Generation | MGGU</title><link rel="stylesheet" href="style.css">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examination Hall Ticket | MGGU</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <style>
-.mggu-brand{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
-.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
-.mggu-brand h1{font-size:clamp(18px,2.5vw,27px);margin:0;line-height:1.2}
-.mggu-brand p{margin:2px;font-size:12px}
-@media(max-width:650px){.mggu-brand{gap:8px}.mggu-brand img{width:44px;height:44px}}
-.mggu-wrap{max-width:1050px;margin:24px auto;padding:0 16px}
-.mggu-card{background:#fff;border:1px solid #d8e2ec;border-radius:10px;padding:18px;margin:14px 0}
-.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.mggu-card a{color:#075b95;font-weight:700}
-.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.mggu-form label{font-weight:700}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;border:1px solid #cbd6e0;border-radius:6px;margin-top:5px}
-.mggu-btn{background:#0a568c;color:white;border:0;border-radius:6px;padding:10px 14px;cursor:pointer}
-.mggu-note{background:#fff6e8;padding:12px;border-left:4px solid #c48a16}
-@media print{nav,.no-print,button{display:none!important}}
-</style>
-</head><body><div class="mggu-brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p></div></div><nav><a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Courses</a><a href="admission.html">Admission Enquiry</a><a href="student.html">Student Zone</a><a href="college.html">College / Institute</a><a href="examination.html">Examination</a><a href="verification.html">Document Verification</a><a href="registration.html">Registration</a><a href="marketing.html">Marketing</a><a href="contact.html">Contact Us</a><a href="admin-login.html">Admin Login</a></nav><main class="mggu-wrap"><h2>Hall Ticket Generation</h2><p>Select a student and timetable papers; dates and times come from the timetable.</p><section class="mggu-card"><p>Select a student and timetable papers; dates and times come from the timetable.</p><p class="mggu-note">Separate module screen. Secure examination database and permissions are not connected yet; do not use for a live examination.</p></section></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>
+.wrap{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #d8e2ec;border-radius:12px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-weight:700;margin:8px 0}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5df;border-radius:7px;font:inherit;margin-top:5px}button{background:#0b568e;color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer;margin:5px}.note{background:#fff6e8;padding:12px;border-left:4px solid #c48a16}.ticket{border:7px double #173d60;padding:24px;margin:18px 0;background:#fff}.ticket h2,.ticket h3{text-align:center}.ticket table{width:100%;border-collapse:collapse;margin-top:14px}.ticket td,.ticket th{border:1px solid #9aaaba;padding:8px;text-align:left}.muted{color:#526273}#message{font-weight:700;white-space:pre-wrap}@media print{nav,.no-print,header,footer{display:none!important}body{background:#fff}.wrap{margin:0;max-width:none}.ticket{break-inside:avoid}}
+</style></head><body>
+<header><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Examination Hall Ticket</p></header>
+<nav><a href="index.html">Home</a><a href="student.html">Student Zone</a><a href="admin.html">Admin Dashboard</a><a href="examination.html">Examination</a></nav>
+<main class="wrap"><h2>Hall Ticket Management</h2><p id="message">Checking account…</p>
+<section id="adminPanel" class="card" hidden><h3>Generate Hall Ticket (Admin)</h3><form id="ticketForm">
+<div class="grid">
+<label>Student<select id="student" required><option value="">Loading students…</option></select></label>
+<label>Ticket Number<input id="ticketNo" required placeholder="MGGU/HT/2026/0001"></label>
+<label>Examination Name<input id="exam" required placeholder="Annual Examination"></label>
+<label>Academic Session<input id="session" placeholder="2026–2027"></label>
+<label>Course<input id="course" required></label>
+<label>Roll Number<input id="roll"></label>
+<label>Exam Start Date<input id="start" type="date"></label>
+<label>Exam End Date<input id="end" type="date"></label>
+<label>Examination Centre<input id="centre" required></label>
+<label>Centre Address<input id="address"></label>
+<label>Room Number<input id="room"></label>
+<label>Seat Number<input id="seat"></label>
+</div>
+<label>Subject Schedule (one per line: Subject | Date | Time)</label><textarea id="subjects" rows="4" placeholder="Anatomy | 20-12-2026 | 10:00 AM to 1:00 PM"></textarea>
+<label>Instructions<textarea id="instructions" rows="3" placeholder="Carry this hall ticket and valid photo ID."></textarea></label>
+<button type="submit" id="save">Save & Publish Hall Ticket</button>
+</form></section>
+<section class="card"><h3 id="listTitle">Available Hall Tickets</h3><div id="tickets"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let profile=null,authUser=null;
+function el(tag,text){const n=document.createElement(tag);n.textContent=text??'';return n;}
+function renderTicket(t,studentName){
+ const box=el('article');box.className='ticket';
+ const h=el('h2','MAHATMA GANDHI GLOBAL UNIVERSITY');box.append(h);
+ box.append(el('h3','EXAMINATION HALL TICKET'));
+ const top=el('p','Ticket No.: '+t.ticket_no+'    |    Status: '+String(t.status).toUpperCase());box.append(top);
+ const table=el('table');const rows=[['Student Name',studentName||'—'],['Course',t.course_name],['Roll Number',t.roll_no||'—'],['Examination',t.examination_name],['Academic Session',t.academic_session||'—'],['Exam Dates',[t.exam_start_date,t.exam_end_date].filter(Boolean).join(' to ')||'—'],['Examination Centre',t.exam_centre],['Centre Address',t.centre_address||'—'],['Room / Seat',[t.room_no,t.seat_no].filter(Boolean).join(' / ')||'—']];
+ rows.forEach(r=>{const tr=el('tr');tr.append(el('th',r[0]),el('td',r[1]));table.append(tr)});box.append(table);
+ const sh=el('h3','SUBJECT SCHEDULE');box.append(sh);const st=el('table');const head=el('tr');['Subject','Date','Time'].forEach(x=>head.append(el('th',x)));st.append(head);
+ (Array.isArray(t.subjects)?t.subjects:[]).forEach(s=>{const tr=el('tr');tr.append(el('td',s.subject||''),el('td',s.date||''),el('td',s.time||''));st.append(tr)});box.append(st);
+ const p=el('p','Instructions: '+(t.instructions||'Follow the instructions issued by the examination centre.'));box.append(p);
+ box.append(el('p','Student Signature: ____________________    Invigilator: ____________________'));
+ const actions=el('div');actions.className='no-print';const print=el('button','Print / Save PDF');print.type='button';print.onclick=()=>window.print();actions.append(print);box.append(actions);return box;
+}
+function parseSubjects(){return $('subjects').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const a=line.split('|').map(v=>v.trim());return {subject:a[0]||'',date:a[1]||'',time:a[2]||''};});}
+async function loadTickets(isAdmin){
+ let q=supabaseClient.from('exam_hall_tickets').select('id,ticket_no,student_profile_id,examination_name,academic_session,course_name,roll_no,exam_start_date,exam_end_date,exam_centre,centre_address,room_no,seat_no,subjects,instructions,status,created_at').order('created_at',{ascending:false}).limit(500);
+ let labels={};
+ if(isAdmin){const {data:students,error}=await supabaseClient.from('student_profiles').select('id,full_name,student_no,roll_no,course_name').order('full_name').limit(2000);if(error)throw error;(students||[]).forEach(s=>labels[s.id]=s);const select=$('student');select.replaceChildren(new Option('Select student',''));(students||[]).forEach(s=>{const o=new Option([s.full_name,s.roll_no||s.student_no||'',s.course_name||''].filter(Boolean).join(' — '),s.id);o.dataset.name=s.full_name;o.dataset.roll=s.roll_no||s.student_no||'';o.dataset.course=s.course_name||'';select.add(o);});}
+ else {const {data:sp,error}=await supabaseClient.from('student_profiles').select('id,full_name').eq('user_id',authUser.id).maybeSingle();if(error)throw error;if(!sp)throw Error('Student profile is not linked to this login. Please contact the administrator.');labels[sp.id]=sp;q=q.eq('student_profile_id',sp.id);}
+ const {data,error}=await q;if(error)throw error;const root=$('tickets');root.replaceChildren();if(!data?.length){root.append(el('p','No hall tickets found.'));return;}
+ data.forEach(t=>{const s=labels[t.student_profile_id];const wrap=el('section');if(isAdmin)wrap.append(el('h4',(s?.full_name||'Student')+' — '+t.ticket_no));wrap.append(renderTicket(t,s?.full_name));root.append(wrap);});
+}
+(async()=>{try{const {data:{user},error}=await supabaseClient.auth.getUser();if(error)throw error;if(!user){location.replace('student-login.html');return;}authUser=user;const {data:p,error:pe}=await supabaseClient.from('profiles').select('user_id,role,full_name').eq('user_id',user.id).maybeSingle();if(pe)throw pe;if(!p)throw Error('Account profile not found.');profile=p;
+ if(p.role==='admin'){$('adminPanel').hidden=false;$('listTitle').textContent='All Generated Hall Tickets';$('message').textContent='Administrator verified.';}
+ else if(p.role==='student'){$('message').textContent='Student account verified. Showing your published hall tickets.';}
+ else throw Error('Student or administrator access required.');
+ await loadTickets(p.role==='admin');
+ }catch(e){$('message').textContent='Unable to load hall tickets: '+(e.message||e);}})();
+$('student').addEventListener('change',e=>{const o=e.target.selectedOptions[0];if(o){$('course').value=o.dataset.course||'';$('roll').value=o.dataset.roll||'';}});
+$('ticketForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('save');btn.disabled=true;try{if(profile?.role!=='admin')throw Error('Administrator access required.');const studentId=$('student').value;if(!studentId)throw Error('Select a student.');if($('end').value&&$('start').value>$('end').value)throw Error('Exam end date cannot be before start date.');const subjects=parseSubjects();const payload={ticket_no:$('ticketNo').value.trim(),student_profile_id:studentId,examination_name:$('exam').value.trim(),academic_session:$('session').value.trim()||null,course_name:$('course').value.trim(),roll_no:$('roll').value.trim()||null,exam_start_date:$('start').value||null,exam_end_date:$('end').value||null,exam_centre:$('centre').value.trim(),centre_address:$('address').value.trim()||null,room_no:$('room').value.trim()||null,seat_no:$('seat').value.trim()||null,subjects,instructions:$('instructions').value.trim()||null,status:'published',generated_by:authUser.id};const {error}=await supabaseClient.from('exam_hall_tickets').insert(payload);if(error)throw error;$('message').textContent='Hall ticket saved and published.';$('ticketForm').reset();await loadTickets(true);}catch(err){$('message').textContent='Could not save hall ticket: '+(err.message||err);}finally{btn.disabled=false;}});
+</script><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
