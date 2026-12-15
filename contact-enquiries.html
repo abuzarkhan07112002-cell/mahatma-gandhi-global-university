@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Enquiries | MGGU Admin</title><link rel="stylesheet" href="style.css">
+<style>
+.wrap{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #d8e2ec;border-radius:10px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.muted{color:#64748b;font-size:13px}.btn{background:#0a568c;color:#fff;border:0;border-radius:6px;padding:9px 13px;cursor:pointer}.btn:disabled{opacity:.55}.status{font-weight:700}textarea,select{box-sizing:border-box;width:100%;padding:9px;border:1px solid #cbd6e0;border-radius:6px}
+</style>
+</head>
+<body>
+<header><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Administrator Contact Enquiries</p></header>
+<nav><a href="admin.html">Admin Dashboard</a><a href="contact.html">Public Contact Form</a></nav>
+<main class="wrap">
+<h2>Contact Enquiries</h2>
+<p id="gate" class="card">Checking administrator access…</p>
+<div id="content" hidden>
+<button id="refresh" class="btn" type="button">Refresh Enquiries</button>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<div id="rows"></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function addText(parent,tag,value){const el=document.createElement(tag);el.textContent=value??'—';parent.append(el);return el;}
+async function load(){
+ $('status').textContent='Loading enquiries…';$('rows').replaceChildren();$('refresh').disabled=true;
+ try{
+  const {data,error}=await supabaseClient.from('contact_messages').select('id,full_name,mobile,email,subject,message,status,created_at').order('created_at',{ascending:false}).limit(500);
+  if(error)throw error;
+  if(!data?.length){$('status').textContent='No contact enquiries found.';return;}
+  data.forEach(item=>{
+   const card=document.createElement('section');card.className='card';
+   addText(card,'h3',item.subject||'General enquiry');
+   addText(card,'p','From: '+(item.full_name||'—')+' | Mobile: '+(item.mobile||'—')+' | Email: '+(item.email||'—'));
+   addText(card,'p','Received: '+(item.created_at?new Date(item.created_at).toLocaleString():'—'));
+   const message=document.createElement('p');message.style.whiteSpace='pre-wrap';message.textContent=item.message||'';card.append(message);
+   const row=document.createElement('div');row.className='grid';
+   const select=document.createElement('select');
+   [['new','New'],['in_progress','In progress'],['closed','Closed']].forEach(([v,label])=>select.add(new Option(label,v)));
+   select.value=item.status||'new';
+   const save=document.createElement('button');save.type='button';save.className='btn';save.textContent='Save Status';
+   const result=document.createElement('span');result.className='muted';result.setAttribute('role','status');
+   save.onclick=async()=>{save.disabled=true;try{const {error:updateError}=await supabaseClient.from('contact_messages').update({status:select.value}).eq('id',item.id);if(updateError)throw updateError;result.textContent='Status saved.';}catch(e){result.textContent='Save failed: '+e.message;}finally{save.disabled=false;}};
+   row.append(select,save,result);card.append(row);$('rows').append(card);
+  });
+  $('status').textContent='Enquiries loaded: '+data.length+'.';
+ }catch(e){$('status').textContent='Could not load enquiries: '+e.message;}
+ finally{$('refresh').disabled=false;}
+}
+(async()=>{try{const p=await MGGU.requireRole('admin');if(!p)return;$('gate').textContent='Administrator verified.';$('content').hidden=false;await load();}catch(e){$('gate').textContent='Admin access required: '+e.message;}})();
+$('refresh').onclick=load;
+</script>
+</body></html>
