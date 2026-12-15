@@ -42,12 +42,12 @@ REMAINING BEFORE PRODUCTION
 2. Confirm migration completes without errors.
 3. Provision admin/student/college Auth accounts and link centre accounts securely.
 4. Run end-to-end RLS, storage privacy and workflow tests for each role.
-5. Finish automatic timetable-to-hall-ticket population and course/fee prospectus reconciliation.
+5. Verify timetable-to-hall-ticket prefill and finish course/fee prospectus reconciliation.
 6. Verify all website links, responsive pages and live hosting/domain.
 
 LIMITATIONS
 - Online payment gateway/webhook is not implemented.
-- Hall tickets are manually generated.
+- Hall tickets can be prefilled from published course timetables; centre, room and seat details still require administrator review.
 - Live database testing has not happened.
 - Legal recognition or authority to award degrees must not be claimed without documentary and statutory verification.
 - Never publish service_role keys, passwords or private student data.
