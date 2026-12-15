@@ -29,7 +29,7 @@
 document.getElementById('verifyForm').onsubmit=async e=>{
  e.preventDefault();
  const form=e.currentTarget,d=Object.fromEntries(new FormData(form)),out=document.getElementById('verifyResult');
- out.textContent='Checking official record…';
+ out.textContent='Checking issued record…';
  try{
   if(!window.supabaseClient)throw new Error('Verification service is unavailable.');
   if(d.type==='Registration Certificate'){
