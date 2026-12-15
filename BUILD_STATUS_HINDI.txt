@@ -20,12 +20,15 @@ DATABASE
 - Existing schema audit CSV was used to add legacy compatibility for colleges, fee_invoices and issued_documents.
 - Historical module SQL files are marked DO NOT RUN SEPARATELY; their modules are consolidated in the master file.
 - The master SQL is a static source artifact. It has NOT been executed against live Supabase.
+- Legacy `issued_documents.status='revoked'` values are normalized to the current `cancelled` status before the migration constraint is applied.
+- A final in-transaction verification now aborts if required module tables lack RLS or SECURITY DEFINER functions lack a pg_catalog-first search_path.
+- GitHub Actions validation was added for SQL parsing and local HTML asset/link targets; the workflow result must be checked after GitHub runs it.
 
 NOT VERIFIED
 - No live SQL migration success confirmation.
 - No live admin/student/college end-to-end tests.
 - No independent security review or production penetration test.
-- Full browser/device compatibility and every navigation target have not been verified.
+- Full browser/device compatibility and external navigation destinations have not been verified. Automated local href/src checks are configured but have not yet been confirmed by a passing GitHub Actions run.
 - Course fees/catalogue need approved prospectus reconciliation.
 - Online payment gateway/webhook is not implemented.
 - Legal recognition or degree-awarding authority is not established by website code.
