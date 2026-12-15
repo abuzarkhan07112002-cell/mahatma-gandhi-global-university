@@ -23,4 +23,4 @@ async function load(){const [{data:p,error:pe},{data:c,error:ce},{data:d,error:d
 (async()=>{try{admin=await MGGU.requireRole('admin');if(!admin)return;$('gate').textContent='Administrator verified.';$('panel').hidden=false;await load();}catch(e){$('gate').textContent='Access denied: '+e.message;}})();
 $('form').addEventListener('submit',async e=>{e.preventDefault();const b=$('save');b.disabled=true;try{const {error}=await supabaseClient.from('exam_paper_distributions').insert({paper_id:$('paper').value,college_id:$('centre').value,exam_date:$('date').value||null,delivery_note:$('note').value.trim()||null,assigned_by:admin.user_id});if(error)throw error;$('msg').textContent='Question paper assigned to centre.';e.target.reset();await load();}catch(x){$('msg').textContent='Assignment failed: '+x.message;}finally{b.disabled=false;}});
 $('refresh').onclick=()=>load().catch(e=>$('msg').textContent=e.message);
-</script><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>
+</script><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
