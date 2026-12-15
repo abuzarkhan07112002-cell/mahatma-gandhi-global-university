@@ -1,6 +1,7 @@
--- MGGU admission approval -> student registration
--- Additive migration. Does not drop or rewrite existing records.
--- Run this file once in Supabase SQL Editor after reviewing it.
+-- HISTORICAL MODULE FILE — DO NOT RUN SEPARATELY.
+-- Its contents are incorporated into MGGU_MASTER_SUPABASE_MIGRATION.sql.
+-- Run only the single reviewed master migration after backup and schema confirmation.
+
 
 begin;
 
