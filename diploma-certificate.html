@@ -36,11 +36,11 @@
 </section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script>
 (async()=>{try{const p=await MGGU.requireRole('admin');if(p){document.getElementById('certWorkspace').hidden=false;document.getElementById('docPreview').hidden=false;}}catch(e){document.getElementById('certMsg').textContent='Admin access required.';}})();
-let verifiedStudentProfile=null, verifiedAcademicRecord=null, verifiedRegistrationNo=null;
+let verifiedStudentProfile=null, verifiedAcademicRecord=null, verifiedRegistrationNo=null, verifiedRegistrationRecord=null;
 document.getElementById('fetchReg').addEventListener('click',async()=>{
  const msg=document.getElementById('certMsg'),form=document.getElementById('certForm');
  msg.textContent='Checking registration and academic records…';
- verifiedStudentProfile=null;verifiedAcademicRecord=null;verifiedRegistrationNo=null;
+ verifiedStudentProfile=null;verifiedAcademicRecord=null;verifiedRegistrationNo=null;verifiedRegistrationRecord=null;
  try{
   const admin=await MGGU.requireRole('admin');if(!admin)return;
   const no=form.elements['reg'].value.trim();if(!no)throw new Error('Enter registration number first.');
@@ -54,9 +54,10 @@ document.getElementById('fetchReg').addEventListener('click',async()=>{
   const student=students[0];
   const {data:academic,error:ae}=await supabaseClient.from('student_academic_records').select('admission_date,course_start_date,passing_year,passing_date,course_completion_date,division_or_grade').eq('student_profile_id',student.id).maybeSingle();
   if(ae)throw ae;
-  verifiedStudentProfile=student;verifiedAcademicRecord=academic;verifiedRegistrationNo=reg.registration_no;
+  verifiedStudentProfile=student;verifiedAcademicRecord=academic;verifiedRegistrationNo=reg.registration_no;verifiedRegistrationRecord=reg;
   const values={name:student.full_name||reg.holder_name,father:student.father_name,mother:student.mother_name,course:student.course_name||reg.course_name,reg:reg.registration_no,roll:student.roll_no,from:academic?.admission_date||academic?.course_start_date||'',to:academic?.passing_date||academic?.course_completion_date||'',year:academic?.passing_year||'',division:academic?.division_or_grade||''};
   for(const [k,v] of Object.entries(values)){if(form.elements[k])form.elements[k].value=v||'';}
+  ['name','father','mother','course','reg','roll','from','to','year','division'].forEach(k=>{if(form.elements[k])form.elements[k].readOnly=true;});
   if(!academic||(!academic.passing_year)||(!academic.passing_date&&!academic.course_completion_date)){
    msg.textContent='Student and registration verified. Academic passing details are missing. Enter verified academic details in Student Management before issuing a certificate.';
   }else{
@@ -64,7 +65,17 @@ document.getElementById('fetchReg').addEventListener('click',async()=>{
   }
  }catch(e){msg.textContent='Could not verify records: '+e.message;}
 });
-document.getElementById('certForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let map={name:'pName',father:'pFather',mother:'pMother',course:'pCourse',reg:'pReg',roll:'pRoll',from:'pFrom',to:'pTo',year:'pYear',division:'pDivision',serial:'pSerial',type:'pType'};for(let k in map)document.getElementById(map[k]).textContent=d[k]||'—';document.getElementById('docPreview').scrollIntoView({behavior:'smooth'})};
+document.getElementById('certForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!verifiedStudentProfile||!verifiedAcademicRecord||!verifiedRegistrationRecord){document.getElementById('certMsg').textContent='Fetch and verify an active registration and completed academic record before creating the certificate preview.';return;}
+ const f=e.target;
+ const values={name:verifiedStudentProfile.full_name||verifiedRegistrationRecord.holder_name,father:verifiedStudentProfile.father_name||'',mother:verifiedStudentProfile.mother_name||'',course:verifiedStudentProfile.course_name||verifiedRegistrationRecord.course_name,reg:verifiedRegistrationRecord.registration_no,roll:verifiedStudentProfile.roll_no,from:verifiedAcademicRecord.admission_date||verifiedAcademicRecord.course_start_date||'',to:verifiedAcademicRecord.passing_date||verifiedAcademicRecord.course_completion_date||'',year:verifiedAcademicRecord.passing_year||'',division:verifiedAcademicRecord.division_or_grade||''};
+ for(const [k,v] of Object.entries(values)){if(f.elements[k])f.elements[k].value=v||'';}
+ const d=Object.fromEntries(new FormData(f));
+ const map={name:'pName',father:'pFather',mother:'pMother',course:'pCourse',reg:'pReg',roll:'pRoll',from:'pFrom',to:'pTo',year:'pYear',division:'pDivision',serial:'pSerial',type:'pType'};
+ for(let k in map)document.getElementById(map[k]).textContent=d[k]||'—';
+ document.getElementById('docPreview').scrollIntoView({behavior:'smooth'});
+};
 document.getElementById('issueDocument').addEventListener('click',async()=>{
  const msg=document.getElementById('certMsg'),btn=document.getElementById('issueDocument');btn.disabled=true;
  try{
@@ -75,10 +86,10 @@ document.getElementById('issueDocument').addEventListener('click',async()=>{
   const {data:reg,error:re}=await supabaseClient.from('registration_records').select('status,valid_until,roll_no').eq('registration_no',d.reg.trim()).single();
   if(re)throw re;
   if(reg.status!=='active'||reg.valid_until<new Date().toISOString().slice(0,10)||reg.roll_no!==verifiedStudentProfile.roll_no)throw new Error('Registration is no longer active or does not match the verified student.');
-  const roll=verifiedStudentProfile.roll_no,docNo=(d.serial||'').trim();
+  const docNo=(d.serial||'').trim();
   if(!docNo)throw new Error('Unique Document Serial Number is required.');
   const types={'DEGREE CERTIFICATE':'Degree Certificate','DIPLOMA CERTIFICATE':'Diploma Certificate','COURSE COMPLETION CERTIFICATE':'Course Completion Certificate','PROVISIONAL CERTIFICATE':'Provisional Certificate'};
-  const payload={document_no:docNo,document_type:types[d.type]||'Diploma Certificate',student_profile_id:verifiedStudentProfile.id,student_name:verifiedStudentProfile.full_name,course_name:verifiedStudentProfile.course_name,passing_year:Number(verifiedAcademicRecord.passing_year),issue_date:new Date().toISOString().slice(0,10),status:'issued',remarks:'Created through administrator document generator after registration and academic record verification.',issued_by:admin.user_id};
+  const payload={document_no:docNo,document_type:types[d.type]||'Diploma Certificate',student_profile_id:verifiedStudentProfile.id,student_name:verifiedStudentProfile.full_name||reg.holder_name,course_name:verifiedStudentProfile.course_name||verifiedRegistrationRecord.course_name,passing_year:Number(verifiedAcademicRecord.passing_year),issue_date:new Date().toISOString().slice(0,10),status:'issued',remarks:'Created through administrator document generator after registration and academic record verification.',issued_by:admin.user_id};
   const {error}=await supabaseClient.from('issued_documents').insert(payload);if(error)throw error;
   msg.textContent='Issued-document record saved. The record is available for public verification. Use Print / Save PDF to create a local PDF copy of the reviewed preview.';
  }catch(e){msg.textContent='Could not save issued record: '+(e.message||e);}
