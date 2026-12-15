@@ -2,14 +2,9 @@
 -- Consolidates the repository's existing additive modules into one ordered script.
 -- BACK UP the Supabase database before running. Run only in the intended project.
 -- This migration does not create Auth users or change existing student/admission tables.
-begin;
-
 -- MGGU additive registration module migration
 -- Adds only new registration module objects. Does not drop or alter existing tables/data.
 -- Apply only after taking a database backup and confirming this is the intended MGGU project.
-
-begin;
-
 create table if not exists public.registration_records (
   id uuid primary key default gen_random_uuid(),
   registration_no text not null unique,
@@ -263,8 +258,6 @@ grant execute on function public.mggu_approve_admission(uuid, text) to authentic
 
 -- MGGU academic record and document date fields (additive migration)
 -- Run after confirming the MGGU project and taking a database backup.
-begin;
-
 create table if not exists public.student_academic_records (
   id uuid primary key default gen_random_uuid(),
   student_profile_id uuid not null unique references public.student_profiles(id) on delete cascade,
@@ -328,8 +321,6 @@ grant select, insert, update, delete on public.student_academic_records to authe
 
 -- MGGU Student Document Request workflow
 -- Additive migration: creates one new table and policies only.
-begin;
-
 create or replace function public.mggu_is_admin()
 returns boolean
 language sql
@@ -400,8 +391,6 @@ on public.student_document_requests to authenticated;
 
 -- MGGU private student photograph storage
 -- Run once in Supabase SQL Editor.
-begin;
-
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'mggu-student-photos',
