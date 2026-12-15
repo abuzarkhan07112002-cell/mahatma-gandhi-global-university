@@ -1155,4 +1155,67 @@ for select to authenticated using (exists (
  where i.id=fee_payments.invoice_id and c.user_id=auth.uid() and c.status='active'
 ));
 
+
+-- Atomic fee payment recording: lock invoice, validate balance, insert receipt,
+-- and update invoice status in one database transaction.
+create or replace function public.mggu_record_fee_payment(
+ p_invoice_id uuid,
+ p_receipt_no text,
+ p_amount_paid numeric,
+ p_payment_date date,
+ p_payment_method text,
+ p_transaction_reference text default null,
+ p_notes text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path=pg_catalog,public
+as $function$
+declare
+ v_invoice public.fee_invoices%rowtype;
+ v_paid numeric(12,2);
+ v_payment_id uuid;
+ v_status text;
+begin
+ if auth.uid() is null or not public.mggu_is_admin() then
+   raise exception 'Administrator access required' using errcode='42501';
+ end if;
+ if p_receipt_no is null or length(trim(p_receipt_no)) not between 5 and 80 then
+   raise exception 'A valid receipt number is required';
+ end if;
+ if p_amount_paid is null or p_amount_paid<=0 then
+   raise exception 'Payment amount must be greater than zero';
+ end if;
+ if p_payment_method not in ('cash','upi','bank_transfer','card','cheque','other') then
+   raise exception 'Invalid payment method';
+ end if;
+ select * into v_invoice from public.fee_invoices
+ where id=p_invoice_id for update;
+ if not found then raise exception 'Invoice not found'; end if;
+ if v_invoice.status='cancelled' then raise exception 'Cancelled invoices cannot receive payments'; end if;
+ select coalesce(sum(amount_paid),0) into v_paid
+ from public.fee_payments where invoice_id=p_invoice_id;
+ if round(v_paid+p_amount_paid,2)>v_invoice.amount_due then
+   raise exception 'Payment exceeds outstanding invoice balance';
+ end if;
+ insert into public.fee_payments(
+   receipt_no,invoice_id,amount_paid,payment_date,payment_method,
+   transaction_reference,received_by,notes
+ ) values (
+   trim(p_receipt_no),p_invoice_id,p_amount_paid,coalesce(p_payment_date,current_date),
+   p_payment_method,nullif(trim(coalesce(p_transaction_reference,'')),''),
+   auth.uid(),nullif(trim(coalesce(p_notes,'')),'')
+ ) returning id into v_payment_id;
+ v_status:=case when round(v_paid+p_amount_paid,2)>=v_invoice.amount_due then 'paid' else 'part_paid' end;
+ update public.fee_invoices set status=v_status where id=p_invoice_id;
+ return jsonb_build_object('success',true,'payment_id',v_payment_id,
+   'receipt_no',trim(p_receipt_no),'status',v_status,
+   'total_paid',round(v_paid+p_amount_paid,2),
+   'balance',greatest(0,v_invoice.amount_due-(v_paid+p_amount_paid)));
+end;
+$function$;
+revoke all on function public.mggu_record_fee_payment(uuid,text,numeric,date,text,text,text) from public;
+grant execute on function public.mggu_record_fee_payment(uuid,text,numeric,date,text,text,text) to authenticated;
+
 commit;
