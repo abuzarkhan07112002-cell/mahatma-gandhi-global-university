@@ -14,7 +14,7 @@ File: MGGU_MASTER_SUPABASE_MIGRATION.sql
 - Includes college/franchise applications, colleges/centre records, centre approval
   RPC and limited public application/centre verification.
 - Includes fee invoices and payment receipt ledger, plus centre-scoped admission insert/read RLS policies.
-- Includes examination timetable, question paper, MCQ question and answer-sheet tables.
+- Includes examination timetable, question paper, MCQ question and answer-sheet tables, centre-wise paper distribution, and secure student exam retrieval/submission RPCs.
 - SQL has NOT been executed or tested against live Supabase.
 
 PAGES CONNECTED OR UPDATED
@@ -35,8 +35,10 @@ IMPORTANT LIMITATIONS
   set profiles.role='college', then link colleges.user_id to the approved centre row.
 - fees.html now provides admin invoice creation, payment recording and receipt-number ledger. College users retain read-only fee-report access. Payment gateway/webhook/online collection are not implemented.
 - college-admissions.html now authenticates approved centre accounts, submits admission applications against that centre ID, and lists only that centre's applications. Admin admission approval remains in admission-management.html.
-- exam-question-papers.html now creates papers and saves MCQ questions/answer keys in Supabase (admin-only).
-- exam-answer-sheets.html now records/reviews answer sheets and marks (admin-only). Student-side online answer submission is not yet implemented; do not use these pages as a live online examination.
+- exam-question-papers.html creates papers and saves MCQ questions/answer keys in Supabase (admin-only).
+- exam-answer-sheets.html records/reviews answer sheets and marks (admin-only).
+- exam-distribution.html assigns papers to approved centres and tracks release status.
+- student-online-exam.html lists published papers for the signed-in student's course, fetches questions without exposing answer keys, and submits one final answer sheet through a restricted RPC.
 - Timetable is connected, but hall ticket currently takes its subject schedule directly; automatic
   timetable-to-ticket population remains pending.
 - Existing course pages and source prospectus/fee documents need course-by-course reconciliation.
@@ -48,4 +50,4 @@ NEXT
 1. Back up the intended Supabase project.
 2. Review and execute the one MGGU_MASTER_SUPABASE_MIGRATION.sql in Supabase SQL Editor.
 3. Link approved centre Auth users to colleges.user_id and set profiles.role='college'.
-4. Test admin, student and centre roles and all database workflows. Student-side online exam submission and payment gateway remain future modules.
+4. Test admin, student and centre roles and all database workflows. Payment gateway remains a future module. Online exam flow is coded but must be tested only after applying the master SQL and publishing a test paper.
