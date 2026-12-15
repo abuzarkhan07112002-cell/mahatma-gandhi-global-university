@@ -1,5 +1,7 @@
--- MGGU academic record and document date fields (additive migration)
--- Run after confirming the MGGU project and taking a database backup.
+-- HISTORICAL MODULE FILE — DO NOT RUN SEPARATELY.
+-- Its contents are incorporated into MGGU_MASTER_SUPABASE_MIGRATION.sql.
+-- Run only the single reviewed master migration after backup and schema confirmation.
+
 begin;
 
 create table if not exists public.student_academic_records (
