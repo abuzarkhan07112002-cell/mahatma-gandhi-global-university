@@ -1,32 +1,37 @@
 # MGGU — Owner Final Steps (Hindi)
 
-यह सूची केवल उन कार्रवाइयों के लिए है जिनमें अकाउंट-मालिक की अनुमति या live Supabase / hosting access आवश्यक है। GitHub source-code changes और repository checks में जो काम सम्भव है, वह पहले पूरा किया जाएगा।
+यह सूची केवल उन कार्रवाइयों के लिए है जिनमें अकाउंट-मालिक की अनुमति या live Supabase / hosting access आवश्यक है। GitHub source-code review और repository checks अलग से किए जा रहे हैं।
 
-## अभी
-- जब तक अंतिम source-code validation और deployment status की पुष्टि न हो, कोई नई SQL file न चलाएँ।
-- कोई password, Supabase secret/service_role key, OTP या private student record चैट या GitHub में साझा न करें।
+## अभी आपकी तरफ़ से केवल एक काम
 
-## Live Supabase migration — अंतिम review के बाद
-1. Supabase Dashboard में सही project खोलें। Project URL को website के `app.js` में configured project URL से मिलाएँ।
-2. Database का backup/export लें।
-3. SQL Editor में केवल `MGGU_MASTER_SUPABASE_MIGRATION.sql` चलाएँ। पुरानी individual module migration files अलग-अलग न चलाएँ।
-4. यदि SQL में error आए, तो उसी error का screenshot/text साझा करें; उसमें email, phone, student data या secret token दिखाई दे तो पहले छिपाएँ।
-5. Success मिलने पर केवल test accounts से anon, admin, student और college roles की जाँच करें। वास्तविक विद्यार्थियों का data अभी न डालें।
+1. Supabase Dashboard में वही project खोलें जिसका URL website के `app.js` में है: `https://azefzfmhnjhxigwltgjc.supabase.co`।
+2. SQL Editor में repository की `MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql` फाइल का पूरा code चलाएँ। यह केवल schema/security inventory पढ़ता है; tables या student records में बदलाव नहीं करता।
+3. Result को CSV में export करके मुझे इसी chat में upload कर दें।
 
-## Student and centre login setup
-- Student self-signup is available on the Student Login page. Supabase Auth email confirmation must be configured, and the GitHub Pages `student-login.html` URL must be included in the Auth redirect allow-list.
-- For each approved centre, create the owner’s Auth account in Supabase Dashboard → Authentication → Users using the centre email. Then open Admin Dashboard → Approved Centre Login Linking and link that email to the centre. Use a separate login account, never a student account.
+**अभी `MGGU_MASTER_SUPABASE_MIGRATION.sql`, पुराने setup scripts या `MGGU-Database-Final-Patch-v1.sql` न चलाएँ।** मौजूदा Master SQL में पुराने records/constraints पर बदलाव हैं; पहले live schema से हर बदलाव का मिलान जरूरी है। पुरानी CSV snapshot अकेली live database की आज की स्थिति साबित नहीं करती।
 
-## Hosting / Domain
-1. GitHub Pages deployment के सफल होने की पुष्टि करें।
-2. Custom domain चाहिए तो domain provider के DNS records और GitHub Pages custom-domain settings account owner को configure करने होंगे।
-3. HTTPS सक्रिय होने और custom domain पर सभी pages खुलने की जाँच करें।
+## CSV मिलने के बाद मेरी तरफ़ से
+- Live schema, table columns, grants, RLS policies, triggers और functions का code से मिलान।
+- Existing data सुरक्षित रखते हुए आवश्यक SQL का final review।
+- Website modules के queries/RPC names और database columns का cross-check।
+- GitHub static validation दोबारा चलाना और जो source-code fixes सुरक्षित हों उन्हें repository में commit करना।
+- उसके बाद आपको केवल एक reviewed SQL script और बहुत छोटे test steps देना।
+
+## जब तक migration और tests पूरे नहीं होते
+- Real student data, live fee collection या official qualification documents जारी न करें।
+- कोई password, OTP, Supabase secret/service_role key या private student record चैट/GitHub में साझा न करें।
+- Database migration से पहले Supabase backup/export लें।
+
+## Student and centre login — migration के बाद
+- Student self-signup के लिए Supabase Auth email confirmation चालू होना चाहिए और GitHub Pages का `student-login.html` URL Auth redirect allow-list में होना चाहिए।
+- Approved centre के लिए अलग Auth user बनाकर Admin Dashboard → Approved Centre Login Linking से centre से link करना होगा। Student account को centre login न बनाएं।
+
+## Hosting / Domain — database test के बाद
+- GitHub Pages deployment सफल होने की पुष्टि करें।
+- Custom domain चाहिए तो domain provider के DNS records और GitHub Pages custom-domain settings account owner को configure करने होंगे।
+- HTTPS और custom domain पर सभी pages खुलने की जाँच करें।
 
 ## व्यवसायिक / कानूनी पुष्टि
 - Course names, duration और fees को अंतिम approved prospectus से मिलाना होगा।
 - संस्था की कानूनी स्थिति, programme approvals, affiliation और degree-awarding authority के current official orders सक्षम statutory authority से स्वतंत्र रूप से verify कराएँ। Website code या generated certificate इसका प्रमाण नहीं है।
-- Online payment gateway चाहिए तो payment provider account, merchant onboarding, webhook endpoint और production secrets owner को provider के साथ configure करने होंगे। अभी portal administrator-entered payment receipts record करता है; यह online payment gateway नहीं है।
-
-## सुरक्षा
-- Service-role key केवल server-side secret store में रखी जाए; कभी `app.js`, HTML, GitHub repository या public website में नहीं।
-- Migration और role/RLS/storage tests pass होने तक real student data, live fees या official qualification documents जारी न करें।
+- अभी portal administrator-entered payment receipts record करता है; online payment gateway/webhook implemented नहीं है।
