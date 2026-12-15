@@ -1270,6 +1270,14 @@ create trigger mggu_sync_legacy_invoice_fields_trg
 before insert or update on public.fee_invoices
 for each row execute function public.mggu_sync_legacy_invoice_fields();
 
+-- Repair legacy SECURITY DEFINER functions already present in this project.
+-- These functions were identified by the pre-migration audit with search_path=public.
+-- Put pg_catalog first before the final security verification.
+alter function public.mggu_handle_new_user()
+  set search_path = pg_catalog, public;
+alter function public.mggu_is_college()
+  set search_path = pg_catalog, public;
+
 -- Fail closed if required module tables are missing RLS or privileged functions
 -- were created without a controlled pg_catalog-first search_path.
 do $mggu_verify$
