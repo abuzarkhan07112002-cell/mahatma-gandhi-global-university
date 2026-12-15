@@ -848,6 +848,29 @@ grant select, insert, update, delete on public.exam_question_papers, public.exam
 
 
 
+-- Examination paper distribution to approved centres.
+create table if not exists public.exam_paper_distributions (
+  id uuid primary key default gen_random_uuid(),
+  paper_id uuid not null references public.exam_question_papers(id) on delete cascade,
+  college_id uuid not null references public.colleges(id) on delete cascade,
+  exam_date date,
+  delivery_note text,
+  status text not null default 'assigned' check (status in ('assigned','released','cancelled')),
+  assigned_by uuid references auth.users(id),
+  assigned_at timestamptz not null default now(),
+  unique (paper_id, college_id)
+);
+alter table public.exam_paper_distributions enable row level security;
+drop policy if exists mggu_exam_distribution_admin_all on public.exam_paper_distributions;
+create policy mggu_exam_distribution_admin_all on public.exam_paper_distributions
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_exam_distribution_centre_read on public.exam_paper_distributions;
+create policy mggu_exam_distribution_centre_read on public.exam_paper_distributions
+for select to authenticated using (exists (
+ select 1 from public.colleges c where c.id=college_id and c.user_id=auth.uid() and c.status='active'
+));
+grant select, insert, update, delete on public.exam_paper_distributions to authenticated;
+
 create sequence if not exists public.mggu_centre_code_seq start with 1;
 create or replace function public.mggu_approve_college_application(
   p_application_id uuid,
