@@ -8,9 +8,10 @@
 -- The legacy columns referenced below (e.g. student_id, issued_at, created_by,
 -- college_name, contact_person, phone, city, state, description, amount) may
 -- differ between installations. Do not assume the earlier CSV snapshot is current.
--- Consolidates the repository's existing additive modules into one ordered script.
--- BACK UP the Supabase database before running. Run only in the intended project.
--- This migration does not create Auth users or change existing student/admission tables.
+-- Consolidates the repository's module migrations into one ordered script.
+-- It creates new modules AND modifies selected existing tables, policies and records.
+-- BACK UP the Supabase database before running. Run only after exact live-schema review.
+-- This migration does not create Auth users.
 begin;
 -- MGGU additive registration module migration
 -- Adds only new registration module objects. Does not drop or alter existing tables/data.
