@@ -1094,7 +1094,6 @@ revoke all on function public.mggu_verify_college(text) from public;
 grant execute on function public.mggu_verify_college(text) to anon, authenticated;
 
 
-commit;
  then
      raise exception 'Invalid question identifier';
    end if;
