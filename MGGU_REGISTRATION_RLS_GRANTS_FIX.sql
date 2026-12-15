@@ -14,6 +14,11 @@ grant select, insert, update
 on table public.registration_certificate_requests
 to authenticated;
 
+-- The public request form submits without requiring a student login.
+grant insert
+on table public.registration_certificate_requests
+to anon;
+
 -- Reassert the admin-only row policies. Table grants alone do not bypass RLS.
 drop policy if exists mggu_registration_admin_all on public.registration_records;
 create policy mggu_registration_admin_all
