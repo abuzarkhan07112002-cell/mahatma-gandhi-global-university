@@ -22,6 +22,8 @@
 - College/franchise application, approval and centre-scoped records
 - Timetable, question papers, online MCQ exam submission, paper distribution, hall tickets and results
 - Public academic document verification
+- Student self-signup through Supabase Auth; admission approval links the same email to the student profile
+- Admin-only linking of approved centre records to separately created college Auth accounts
 
 ## Automated checks
 - PostgreSQL parser check for consolidated migration and read-only audit SQL
@@ -34,7 +36,8 @@
 - Existing Supabase schema reconciliation and reviewed master migration execution in the correct live project
 - Live role/RLS/storage testing for anon, admin, student and college roles
 - End-to-end workflows with test accounts
-- Auth account provisioning for students and centres through a secure admin-controlled process
+- Student signup requires Supabase Auth email confirmation / redirect allow-list configuration
+- Centre Auth user must first be created in Supabase Auth, then linked from the Admin Dashboard
 - Timetable-to-hall-ticket prefill is present; centre, room and seat details still require administrator verification
 - Course names, durations and fees reconciliation against the approved prospectus
 - Online payment gateway/webhook integration, if online payments are required
