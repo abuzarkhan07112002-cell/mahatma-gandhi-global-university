@@ -23,4 +23,4 @@ PRODUCTION LIMITS
 - Hosting/domain and live database verification remain separate deployment steps.
 
 VALIDATION
-- GitHub Actions workflow `.github/workflows/validate.yml` checks SQL syntax and local HTML href/src targets on pushes and pull requests. A workflow passing is a static check, not a live Supabase security or end-to-end test.
+- GitHub Actions workflow `.github/workflows/validate.yml` checks SQL syntax and local HTML href/src targets on pushes and pull requests. The first workflow run passed. This is a static check, not a live Supabase security or end-to-end test.
