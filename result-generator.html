@@ -1,45 +1,37 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Result & Marksheet Generator | MGGU</title><link rel="stylesheet" href="style.css">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Result & Marksheet Management | MGGU</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <style>
-.admin-nav-link{background:#f2c14e!important;color:#17324d!important;border-radius:5px;font-weight:800}
-.page-wrap{max-width:1180px;margin:28px auto;padding:0 18px}
-.panel{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #18334d0c}
-.panel h2,.panel h3{color:#123b63;margin:0 0 12px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label{display:block;font-weight:700;font-size:14px;margin:8px 0 5px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font:inherit;background:#fff}
-button,.btn{display:inline-block;border:0;border-radius:7px;padding:11px 16px;background:#0b568e;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;margin:5px 5px 5px 0}
-.btn-gold{background:#c48a16}.btn-light{background:#e9f1f8;color:#123b63}
-.notice{background:#fff6e8;border-left:4px solid #d39b28;padding:13px 15px;margin:16px 0;font-size:13px;line-height:1.6}
-.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px;border:1px solid #dce4ed;text-align:left;font-size:14px}
-th{background:#edf4fa;color:#123b63}
-.resource-links{background:#082e50;color:#fff;padding:25px 18px;margin-top:30px}
-.resource-links h3{margin:0 0 12px}.resource-links a{color:#d9efff;margin:5px 12px 5px 0;display:inline-block}
-.poster{background:linear-gradient(135deg,#06345f,#0c80a3);color:white;border-radius:16px;padding:32px;text-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.poster h1{font-size:clamp(28px,5vw,48px);margin:8px}.poster h2{font-size:clamp(20px,3vw,30px);color:#ffe08a}.poster p{font-size:18px;max-width:760px}
-.certificate{background:#fffdf6;border:9px double #b18a3b;padding:36px;text-align:center;min-height:520px;color:#23364a}
-.certificate h1{color:#123b63;font-family:Georgia,serif;font-size:30px}.certificate .student{font-size:28px;font-weight:bold;border-bottom:1px solid #b18a3b;display:inline-block;padding:8px 24px}
-@media(max-width:700px){.form-grid{grid-template-columns:1fr}.poster{padding:20px}.certificate{padding:18px}}
-@media print{nav,.no-print,button,.resource-links{display:none!important}body{background:#fff}.page-wrap{margin:0;max-width:none}.panel{box-shadow:none}.poster,.certificate{break-inside:avoid}}
-</style>
-</head><body><div class="mggu-brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>For Promotion Development Research &amp; Medical Education</p></div></div>
-<header><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Result & Marksheet Template</p></header>
-<nav><a href="admin.html">Admin Dashboard</a><a href="examination.html">Examination</a><a href="courses.html">Courses</a><a href="admin-login.html">Admin Login</a></nav>
-<main class="page-wrap"><div class="notice"><b>Template only:</b> This calculator creates a printable draft. It does not verify student identity, enrolment, marks, examination approval or authority to award a qualification. Do not issue it as an official result until records and authorization are verified.</div>
-<section class="panel"><h2>Student & Examination Details</h2><div class="form-grid">
-<div><label>Student Name</label><input id="student" placeholder="Full name"></div><div><label>Enrollment / Roll Number</label><input id="roll" placeholder="Number"></div>
-<div><label>Course / Programme</label><input id="course" placeholder="Course name"></div><div><label>Academic Session</label><input id="session" placeholder="2026–2027"></div>
-<div><label>Year / Semester</label><input id="semester" placeholder="Year / Semester"></div><div><label>Examination</label><input id="exam" placeholder="Annual / Semester Examination"></div>
+.page-wrap{max-width:1180px;margin:25px auto;padding:0 16px}.panel{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-weight:700;margin:8px 0 5px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5df;border-radius:7px;font:inherit}button{border:0;border-radius:7px;padding:10px 14px;background:#0b568e;color:white;font-weight:700;cursor:pointer;margin:4px}.secondary{background:#64748b}.notice{background:#fff6e8;border-left:4px solid #d39b28;padding:12px;margin:14px 0}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #dce4ed;text-align:left}th{background:#edf4fa}#message{font-weight:700;white-space:pre-wrap}@media(max-width:650px){.panel{padding:12px}}@media print{nav,.no-print,button{display:none!important}}
+</style></head><body>
+<header><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>Examination Result & Marksheet Management</p></header>
+<nav><a href="admin.html">Admin Dashboard</a><a href="admission-management.html">Admissions</a><a href="exam-results.html">Published Results</a><a href="student.html">Student Zone</a></nav>
+<main class="page-wrap">
+<div class="notice"><b>Admin-only module.</b> Results are stored in Supabase. Only records marked Published/Pass/Fail are visible to the linked student account. Verify approved enrolment, examination authority and marks before publishing. A printed page is not proof of legal authority to award a qualification.</div>
+<p id="message" role="status">Checking administrator access…</p>
+<section id="editor" class="panel" hidden>
+<h2>Create Result / Marksheet Record</h2>
+<div class="grid">
+<div><label>Student</label><select id="studentSelect"><option value="">Loading student records…</option></select></div>
+<div><label>Examination Name</label><input id="exam" placeholder="Annual / Semester Examination" required></div>
+<div><label>Course</label><input id="course" placeholder="Course / Programme" required></div>
+<div><label>Academic Session</label><input id="session" placeholder="2026–2027"></div>
+<div><label>Year / Semester</label><input id="semester" placeholder="Year / Semester"></div>
+<div><label>Examination Date</label><input id="examDate" type="date"></div>
+<div><label>Result Date</label><input id="resultDate" type="date"></div>
+<div><label>Result Status</label><select id="resultStatus"><option value="draft">Draft (not visible to student)</option><option value="published">Published</option><option value="withheld">Withheld</option></select></div>
+<div><label>Result Number (optional)</label><input id="resultNo" placeholder="Unique result number"></div>
+<div><label>Remarks</label><input id="remarks" placeholder="Optional remarks"></div>
 </div></section>
-<section class="panel"><h2>Subject-wise Marks</h2><div class="table-scroll"><table id="marksTable"><thead><tr><th>Subject</th><th>Max Marks</th><th>Pass Marks</th><th>Marks Obtained</th></tr></thead><tbody id="marksBody"></tbody></table></div><button onclick="addRow()">Add Subject</button><button class="btn-gold" onclick="calculate()">Calculate Result</button></section>
-<section class="panel"><h2>Result Preview</h2><div id="resultPreview" style="padding:18px;background:#fff;border:1px solid #dce4ed"><p>Enter student details and marks, then calculate.</p></div><button class="btn-gold" onclick="window.print()">Print / Save PDF</button></section></main>
+<section id="marksPanel" class="panel" hidden><h2>Subject-wise Marks</h2><div class="table-scroll"><table><thead><tr><th>Subject</th><th>Maximum</th><th>Pass Marks</th><th>Obtained</th><th></th></tr></thead><tbody id="marksBody"></tbody></table></div><button type="button" id="addSubject">+ Add Subject</button><button type="button" id="saveResult">Save Result</button><button type="button" class="secondary" onclick="location.href='exam-results.html'">View Results</button><div id="calculation" aria-live="polite"></div></section>
+</main>
 <script>
-function addRow(name='',max=100,pass=35,obt=''){const tr=document.createElement('tr');tr.innerHTML=`<td><input class="sub" placeholder="Subject name"></td><td><input class="max" type="number" min="1" value="${Number(max)}"></td><td><input class="pass" type="number" min="0" value="${Number(pass)}"></td><td><input class="obt" type="number" min="0" value="${obt===''?'':Number(obt)}" placeholder="Marks"></td>`;tr.querySelector('.sub').value=name;document.getElementById('marksBody').appendChild(tr)}
-function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
-function calculate(){const rows=[...document.querySelectorAll('#marksBody tr')];if(!rows.length){alert('Add at least one subject');return}
-let total=0,maxTotal=0,failed=false,body='';for(const r of rows){const name=r.querySelector('.sub').value||'Subject';const max=Number(r.querySelector('.max').value),pass=Number(r.querySelector('.pass').value),obt=Number(r.querySelector('.obt').value);if(!max||obt<0||obt>max||pass>max){alert('Please check marks and maximum/pass marks.');return}total+=obt;maxTotal+=max;if(obt<pass)failed=true;body+=`<tr><td>${esc(name)}</td><td>${max}</td><td>${pass}</td><td>${obt}</td></tr>`}
-const pct=maxTotal?total/maxTotal*100:0;let div='';if(failed)div='FAIL';else if(pct>=60)div='FIRST DIVISION';else if(pct>=45)div='SECOND DIVISION';else if(pct>=35)div='THIRD DIVISION';else div='FAIL';
-const get=id=>document.getElementById(id).value;document.getElementById('resultPreview').innerHTML=`<div style="text-align:center"><h2>MAHATMA GANDHI GLOBAL UNIVERSITY</h2><p>For Promotion Development Research &amp; Medical Education</p><p>RESULT / MARKS STATEMENT – DRAFT</p><h3>${esc(get('course'))}</h3></div><p><b>Student:</b> ${esc(get('student'))} &nbsp; <b>Roll No.:</b> ${esc(get('roll'))}</p><p><b>Session:</b> ${esc(get('session'))} &nbsp; <b>Year/Semester:</b> ${esc(get('semester'))} &nbsp; <b>Exam:</b> ${esc(get('exam'))}</p><table><thead><tr><th>Subject</th><th>Maximum</th><th>Pass</th><th>Obtained</th></tr></thead><tbody>${body}</tbody></table><h3>Total: ${total} / ${maxTotal}</h3><h3>Percentage: ${pct.toFixed(2)}%</h3><h3>Result: ${div}</h3><p><small>Draft only – pending academic verification and authorized approval.</small></p>`}
-addRow();addRow();addRow();
-</script>
-
-</body></html>
+const $=id=>document.getElementById(id);let admin=null;
+function addSubject(name='',max=100,pass=35,obt=''){const tr=document.createElement('tr');tr.innerHTML='<td><input class="sub" required placeholder="Subject"></td><td><input class="max" type="number" min="1" value="'+max+'"></td><td><input class="pass" type="number" min="0" value="'+pass+'"></td><td><input class="obt" type="number" min="0" placeholder="Obtained" value="'+obt+'"></td><td><button type="button" class="secondary remove">Remove</button></td>';tr.querySelector('.sub').value=name;tr.querySelector('.remove').onclick=()=>tr.remove();$('marksBody').appendChild(tr);}
+function getMarks(){const rows=[...$('marksBody').querySelectorAll('tr')];if(!rows.length)throw Error('Add at least one subject.');let total=0,maxTotal=0,failed=false;const subjects=rows.map((tr)=>{const subject=tr.querySelector('.sub').value.trim(),maximum=Number(tr.querySelector('.max').value),pass=Number(tr.querySelector('.pass').value),obtained=Number(tr.querySelector('.obt').value);if(!subject||!Number.isFinite(maximum)||maximum<=0||pass<0||pass>maximum||!Number.isFinite(obtained)||obtained<0||obtained>maximum)throw Error('Check subject names and marks. Obtained marks must be between 0 and maximum.');total+=obtained;maxTotal+=maximum;if(obtained<pass)failed=true;return {subject,maximum,pass,obtained};});return {subjects,total,maxTotal,failed,percentage:maxTotal?total/maxTotal*100:0};}
+(async()=>{try{admin=await MGGU.requireRole('admin');if(!admin)return;const {data,error}=await supabaseClient.from('student_profiles').select('id,student_no,roll_no,full_name,course_name,academic_status').order('full_name').limit(2000);if(error)throw error;$('studentSelect').replaceChildren(new Option('Select a student',''));(data||[]).forEach(s=>{const o=new Option([s.full_name,s.roll_no||s.student_no||s.id.slice(0,8),s.course_name].filter(Boolean).join(' — '),s.id);o.dataset.course=s.course_name||'';$('studentSelect').add(o);});$('editor').hidden=false;$('marksPanel').hidden=false;$('message').textContent='Administrator verified. Student records loaded: '+(data||[]).length+'.';addSubject();addSubject();addSubject();}catch(e){$('message').textContent='Could not initialize result management: '+(e.message||e);}})();
+$('studentSelect').addEventListener('change',e=>{if(!$('course').value)$('course').value=e.target.selectedOptions[0]?.dataset.course||'';});
+$('addSubject').onclick=()=>addSubject();
+$('saveResult').onclick=async()=>{const btn=$('saveResult');btn.disabled=true;try{const studentId=$('studentSelect').value;if(!studentId)throw Error('Select a student.');const exam=$('exam').value.trim(),course=$('course').value.trim();if(!exam||!course)throw Error('Enter examination name and course.');const m=getMarks();const status=$('resultStatus').value;const division=m.failed?'FAIL':m.percentage>=60?'FIRST DIVISION':m.percentage>=45?'SECOND DIVISION':m.percentage>=35?'THIRD DIVISION':'FAIL';const payload={student_profile_id:studentId,examination_name:exam,academic_session:$('session').value.trim()||null,course_name:course,semester_or_year:$('semester').value.trim()||null,exam_date:$('examDate').value||null,result_date:$('resultDate').value||null,subjects:m.subjects,maximum_marks:m.maxTotal,marks_obtained:m.total,result_status:status==='published'?(m.failed?'fail':'published'):status,division_or_grade:division,result_no:$('resultNo').value.trim()||null,remarks:$('remarks').value.trim()||null,created_by:admin.user_id,updated_by:admin.user_id};const {data,error}=await supabaseClient.from('student_exam_results').insert(payload).select('id,result_no,result_status,percentage').single();if(error)throw error;$('calculation').textContent='Saved successfully. Total '+m.total+'/'+m.maxTotal+' | '+m.percentage.toFixed(2)+'% | '+division+' | Status: '+data.result_status+' | Record: '+(data.result_no||data.id);$('message').textContent='Result saved to Supabase.';}catch(e){console.error(e);$('message').textContent='Save failed: '+(e.message||e);}finally{btn.disabled=false;}};
+</script></body></html>
