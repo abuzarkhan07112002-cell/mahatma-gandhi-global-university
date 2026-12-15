@@ -35,7 +35,12 @@ REMAINING BEFORE PRODUCTION
 
 LIMITATIONS
 - Online payment gateway/webhook is not implemented; payment receipts are entered by an administrator.
-- Hall tickets are currently generated manually.
+- Hall tickets can be prefilled from published course timetables; centre, room and seat details still require administrator review.
 - Website code does not establish statutory recognition or degree-awarding authority.
 - Do not enter real student data or collect actual fees until live security and workflow tests pass.
 - Never commit private student data, passwords or service_role keys.
+
+MIGRATION HARDENING
+- Legacy issued-document status values are normalized before the current status constraint is installed.
+- The master migration ends with fail-closed checks for RLS on module tables and pg_catalog-first search_path on SECURITY DEFINER functions.
+- The read-only audit query now includes table RLS flags, table grants, function definitions/privileges and auth/storage trigger metadata.
