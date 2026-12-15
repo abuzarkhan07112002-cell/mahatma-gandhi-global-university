@@ -1,5 +1,7 @@
--- MGGU private student photograph storage
--- Run once in Supabase SQL Editor.
+-- HISTORICAL MODULE FILE — DO NOT RUN SEPARATELY.
+-- Its contents are incorporated into MGGU_MASTER_SUPABASE_MIGRATION.sql.
+-- Run only the single reviewed master migration after backup and schema confirmation.
+
 begin;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
