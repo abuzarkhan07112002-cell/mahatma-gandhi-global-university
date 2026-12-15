@@ -1,50 +1,40 @@
 MGGU PROJECT - CURRENT HANDOVER STATUS
 Updated: 15 December 2026
 
-GitHub repository:
-https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
+Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
 Branch: main
-GitHub Pages target:
-https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-university/
+GitHub Pages: https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-university/
 
-CHANGES COMMITTED IN THIS WORK SESSION
-1. MGGU_MASTER_SUPABASE_MIGRATION.sql
-   - One outer BEGIN/COMMIT transaction.
-   - Registration records, renewal history and certificate request workflow.
-   - Admin admission approval RPC with existing student-account email linking.
-   - Student academic records and document request workflow.
-   - Private student photo storage bucket and owner-only storage policies.
-   - Student examination result ledger with student/admin RLS.
-   - Hall ticket table: admin creates/publishes; linked student reads own published tickets.
-   - Issued academic document ledger and limited public verification RPC.
-   - SQL is committed but has NOT been executed in Supabase.
+MASTER SQL UPDATED
+MGGU_MASTER_SUPABASE_MIGRATION.sql is the single consolidated additive migration. It has one outer BEGIN and one COMMIT. It has not been executed in Supabase and has not been validated against the live schema.
 
-2. result-generator.html and exam-results.html
-   - Admin enters subject-wise marks and stores result rows in Supabase.
-   - Students can view only their own published/pass/fail results.
+Included database modules:
+- Registration records, renewal history and registration certificate requests.
+- Admission approval and student account linking by matching existing student Auth email.
+- Student academic records, student document requests and private student photo storage.
+- Student examination result ledger and student/admin row-level security.
+- Examination hall tickets; admin creates/publishes, linked student reads own published tickets.
+- Issued academic documents and restricted public verification RPC.
+- College/franchise application intake, approved centre records and admin approval RPC that creates a centre code.
+- Fee invoice and receipt/payment ledger. Manual payment records only; no payment gateway integration.
+- Examination timetable, question paper, MCQ question and answer-sheet/evaluation tables.
 
-3. exam-hall-ticket.html
-   - Admin creates and publishes hall tickets from student records.
-   - Students can view and print only their own published tickets.
-   - Timetable data is entered on the hall ticket form; timetable module is not yet integrated.
+Important workflow boundaries:
+- College Auth accounts are not automatically created. Admin must create/invite the account in Supabase Auth, assign the existing profiles.role='college', then link colleges.user_id to the centre record. No password or secret is stored in GitHub.
+- College users currently have read-only centre fee-report access. Fee creation and receipt entry remain admin-only.
+- Payment gateway, webhook verification, online collection and automated refunds are not implemented.
+- Timetable, question bank and answer-sheet schemas are included, but their existing HTML screens are not yet fully connected.
+- Hall-ticket page currently accepts subject schedule details directly; automatic timetable-to-ticket selection is still pending.
+- Existing course pages and uploaded prospectus/fee documents require course-by-course reconciliation before published fees/eligibility are treated as final.
+- Do not claim university recognition or authority to award degrees until statutory documents and legal status are independently verified.
 
-4. diploma-certificate.html and verification.html
-   - Admin can save an issued-document record after matching a unique roll/student number.
-   - Public verification calls the database RPC and returns limited issued-document details.
-   - Certificate artwork remains a print-ready draft; it does not independently establish legal authority to award a qualification.
+Other committed pages:
+- Result entry and student/admin result view.
+- Hall-ticket creation/viewing.
+- Issued-document record creation and public verification.
+- Admin/student navigation links.
 
-5. admin.html and student.html
-   - Admin/student navigation includes the result and hall-ticket workflows.
-
-NOT YET COMPLETE / NOT VERIFIED
-- SQL has not been run in Supabase; no live database workflow has yet been confirmed.
-- Browser workflows have not been end-to-end tested using the real admin/student accounts.
-- College/franchise onboarding, college fee ledger/reporting, payment gateway, hall-ticket timetable integration, and several examination modules remain incomplete.
-- Existing course pages and source prospectus/fee PDFs still need programme-by-programme reconciliation before fees/eligibility are treated as final.
-- Public GitHub must contain only intended public project content, never private student records, passwords, or secret keys.
-- Do not claim university recognition or authority to award degrees until statutory/recognition documents are reviewed and legal status is verified.
-
-NEXT REQUIRED USER ACTION (ONLY AFTER REVIEW)
+Next:
 1. Back up the intended Supabase project.
-2. Review the single MGGU_MASTER_SUPABASE_MIGRATION.sql file and run it once in that project’s SQL Editor.
-3. Then test admin admission approval, result publishing, hall-ticket publishing, document issuance and public verification.
+2. Review and run this one master SQL file once in Supabase SQL Editor.
+3. Then run live tests for admin, student and centre roles.
