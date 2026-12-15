@@ -4,6 +4,9 @@ Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-uni
 Branch: main
 Website preview: https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-university/
 
+PROJECT STATUS
+- Detailed review and remaining verification items: PROJECT_STATUS_HINDI.md.
+
 SUPABASE
 - Browser client is configured in app.js with the project's publishable key.
 - Never place service_role/secret keys or passwords in browser files or this public repository.
