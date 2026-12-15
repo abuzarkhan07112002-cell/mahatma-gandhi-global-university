@@ -1,0 +1,50 @@
+MGGU PROJECT - CURRENT HANDOVER STATUS
+Updated: 15 December 2026
+
+GitHub repository:
+https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
+Branch: main
+GitHub Pages target:
+https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-university/
+
+CHANGES COMMITTED IN THIS WORK SESSION
+1. MGGU_MASTER_SUPABASE_MIGRATION.sql
+   - Consolidated additive SQL migration for registration, student academic records,
+     admission approval/student linking, student document requests, private student photos,
+     and student examination result ledger.
+   - One outer BEGIN/COMMIT wrapper.
+   - Not yet executed in Supabase.
+
+2. result-generator.html
+   - Admin-only result entry UI.
+   - Loads student profiles and writes subject-wise marks to student_exam_results.
+   - Computes totals, percentage and division before insert.
+
+3. exam-results.html
+   - Student/admin result listing.
+   - Students are filtered to their linked student profile and published/pass/fail results.
+   - Admin can view result ledger and subject details.
+
+4. admin.html
+   - Added links to result entry and published result ledger.
+
+5. student.html
+   - Added links to examination results and hall ticket page.
+
+IMPORTANT LIMITATIONS / REQUIRED BEFORE PRODUCTION
+- Supabase SQL has not been applied or tested against the live project.
+- Browser workflows have not been end-to-end tested with real admin/student accounts.
+- Hall ticket, timetable, college/franchise, college fee reporting, document issuance,
+  and public certificate verification still require database-backed implementation/testing.
+- Existing static course pages and source prospectus/fee documents must be reconciled
+  programme-by-programme before treating fees/course eligibility as final.
+- No private personal records should be uploaded to a public GitHub repository.
+- Do not claim university recognition or authority to award degrees without verified
+  statutory/recognition documents and appropriate legal review.
+
+NEXT CONSOLIDATED SETUP
+1. Back up the intended Supabase project.
+2. Review and run MGGU_MASTER_SUPABASE_MIGRATION.sql once in Supabase SQL Editor.
+3. Test admin admission approval and student profile linking.
+4. Test result entry as admin and published result visibility as student.
+5. Complete remaining database modules and deploy/retest GitHub Pages.
