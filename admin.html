@@ -45,6 +45,24 @@
   const logout=document.createElement('button'); logout.textContent='Sign out'; logout.className='mggu-btn';
   logout.onclick=async()=>{await supabaseClient.auth.signOut();location.href='admin-login.html';};
   document.getElementById('adminContent').prepend(logout);
+  const box=document.getElementById('adminColleges');
+  try {
+    const {data:apps,error:ae}=await supabaseClient.from('college_applications').select('id,application_no,institution_name,owner_name,mobile,email,district_state,status,submitted_at').order('submitted_at',{ascending:false}).limit(200);
+    if(ae) throw ae;
+    if(!apps?.length){box.textContent='No college applications found.';}
+    else apps.forEach(app=>{
+      const card=document.createElement('div');card.className='mggu-card';
+      const title=document.createElement('h4');title.textContent=app.institution_name+' — '+app.application_no;card.append(title);
+      const detail=document.createElement('p');detail.textContent='Owner: '+app.owner_name+' | Mobile: '+app.mobile+' | Email: '+(app.email||'—')+' | Location: '+app.district_state+' | Status: '+app.status;card.append(detail);
+      if(app.status!=='approved'&&app.status!=='rejected'){
+        const note=document.createElement('input');note.placeholder='Optional admin note';note.style.padding='9px';note.style.maxWidth='420px';card.append(note);
+        const approve=document.createElement('button');approve.className='mggu-btn';approve.textContent='Approve & Generate Centre Code';approve.onclick=async()=>{approve.disabled=true;try{const {data,error}=await supabaseClient.rpc('mggu_approve_college_application',{p_application_id:app.id,p_admin_note:note.value.trim()||null});if(error)throw error;detail.textContent+=' | Approved. Centre Code: '+data.college_code;approve.remove();}catch(e){detail.textContent+=' | Approval failed: '+e.message;approve.disabled=false;}};card.append(approve);
+        const reject=document.createElement('button');reject.className='mggu-btn';reject.textContent='Reject';reject.onclick=async()=>{reject.disabled=true;try{const {error}=await supabaseClient.from('college_applications').update({status:'rejected',admin_note:note.value.trim()||'Rejected by administrator.',reviewed_at:new Date().toISOString(),reviewed_by:profile.user_id}).eq('id',app.id);if(error)throw error;detail.textContent+=' | Rejected.';approve.remove();reject.remove();}catch(e){detail.textContent+=' | Rejection failed: '+e.message;reject.disabled=false;}};card.append(reject);
+      }
+      box.append(card);
+    });
+  } catch(e) { box.textContent='Could not load college applications: '+e.message; }
+
  } catch(e) { console.error(e); document.getElementById('adminGate').textContent='Admin verification failed. Please sign in again.'; }
 })();
 </script></div></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</body></html>
