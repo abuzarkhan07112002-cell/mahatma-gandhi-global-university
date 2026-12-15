@@ -2,19 +2,44 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 <style>
-.mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
-.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+*{box-sizing:border-box}
+body{background:#f3f6fa;color:#203246}
+.mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:18px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
+.mggu-brand img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
 .mggu-brand h1{font-size:clamp(20px,3vw,32px);margin:0 0 6px;line-height:1.2}
-.mggu-brand p{margin:3px;font-size:13px}.mggu-brand strong{display:block;margin-top:5px;color:#ffe08a}
-@media(max-width:650px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}}
-.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.mggu-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:16px;box-shadow:0 3px 12px #17334b10}
-.mggu-card h3{margin:0 0 10px;color:#0a426c}.mggu-card a{display:inline-block;margin:4px 5px 4px 0;color:#075b95}
-.mggu-btn{background:#0a568c;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:5px 4px 5px 0}
-.mggu-btn.gold{background:#c48a16}.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.mggu-form label{font-weight:700;font-size:14px}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #c9d6e2;border-radius:7px}
-.mggu-note{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px;margin:14px 0;font-size:13px}
-.mggu-table{width:100%;border-collapse:collapse}.mggu-table th,.mggu-table td{padding:9px;border:1px solid #d8e2eb;text-align:left}.mggu-table th{background:#eaf2f9}
+.mggu-brand strong{display:block;margin-top:5px;color:#ffe08a}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:10px}
+nav a{padding:9px 12px}
+.page-wrap{max-width:1180px;margin:28px auto;padding:0 18px}
+.page-heading{margin-bottom:18px}
+.page-heading h2{margin:0 0 6px;color:#103e63;font-size:27px}
+.page-heading p{margin:0;color:#5b6b7b}
+.mggu-note{background:#fff7e8;border-left:4px solid #d19a2a;border-radius:6px;padding:13px 15px;margin:15px 0;color:#554321;font-size:14px;line-height:1.5}
+.mggu-section{margin:22px 0}
+.mggu-section-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;color:#123f64;font-size:20px}
+.mggu-section-title small{font-size:12px;color:#68798a;font-weight:500}
+.mggu-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:20px;box-shadow:0 4px 16px #17334b0b;min-width:0}
+.mggu-card h3{margin:0 0 14px;color:#0a426c;font-size:18px}
+.mggu-card p{line-height:1.5}
+.mggu-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 18px}
+.mggu-form label{display:block;min-width:0;font-weight:650;font-size:13px;color:#33485c}
+.mggu-form input,.mggu-form select,.mggu-form textarea,.lookup-form input{display:block;width:100%;min-width:0;padding:11px 12px;margin-top:6px;border:1px solid #c9d6e2;border-radius:7px;background:#fff;color:#203246;font:inherit}
+.mggu-form input:focus,.mggu-form select:focus,.mggu-form textarea:focus,.lookup-form input:focus{outline:2px solid #9ac9ec;border-color:#287db4}
+.mggu-form .full{grid-column:1/-1}
+.mggu-btn{display:inline-flex;align-items:center;justify-content:center;background:#0a568c;color:white;border:0;border-radius:7px;padding:11px 17px;cursor:pointer;font-weight:650;margin:5px 4px 5px 0}
+.mggu-btn:hover{background:#08436e}
+.mggu-btn:disabled{opacity:.6;cursor:wait}
+.mggu-btn.gold{background:#b87912}
+.mggu-actions{grid-column:1/-1;padding-top:4px}
+.mggu-student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mggu-result{margin-top:14px;padding:12px;border-radius:7px;background:#f2f7fb;overflow-wrap:anywhere}
+.mggu-table-wrap{width:100%;overflow-x:auto;margin:10px 0 18px}
+.mggu-table{width:100%;min-width:720px;border-collapse:collapse;background:#fff}
+.mggu-table th,.mggu-table td{padding:10px 12px;border:1px solid #d8e2eb;text-align:left;vertical-align:top;font-size:13px}
+.mggu-table th{background:#eaf2f9;color:#173f60;white-space:nowrap}
+.mggu-empty{padding:15px;background:#f5f8fb;border-radius:7px;color:#637487}
+@media(max-width:800px){.mggu-form{grid-template-columns:repeat(2,minmax(0,1fr))}.page-wrap{margin:18px auto}}
+@media(max-width:560px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}.mggu-form,.mggu-student-grid{grid-template-columns:1fr}.mggu-form .full,.mggu-actions{grid-column:1}.mggu-card{padding:16px}.page-wrap{padding:0 12px}}
 @media print{nav,.no-print,button{display:none!important}}
 </style>
 </head><body><div class="mggu-brand">
@@ -22,15 +47,70 @@
 <div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
 
 
-<strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><h2>Registration Management</h2><p>University-admin registration, renewal, expiry history and approval-based certificate requests.</p>
-<div class="mggu-note">New registrations and renewals are managed by University Admin only. Students may check their own registration validity/history and submit a request for a registration certificate PDF. Certificate PDF is dispatched only after Admin approval; students cannot directly download it.</div>
-<div class="mggu-grid">
-<section class="mggu-card admin-only" hidden><h3>Admin – New Registration / Renewal</h3><p class="mggu-note">University registration certificate design uses the MGGU header and supplied reference wording when generated by Admin.</p><form id="regAdmin" class="mggu-form"><label>Registration Number<input required name="regNo"></label><label>Registration Holder / Student Name<input required name="name"></label><label>Roll Number<input name="roll"></label><label>Father Name<input name="father"></label><label>Mother Name<input name="mother"></label><label>Institute Name<input required name="institute"></label><label>Course / Programme<input required name="course"></label><label>Registration Date<input type="date" required name="date"></label><label>Valid From<input type="date" required name="from"></label><label>Valid Until<input type="date" required name="until"></label><label>Contact Number<input required name="mobile"></label><label>Status<select name="status"><option>Active</option><option>Inactive</option><option>Expired</option></select></label><button class="mggu-btn">Save Registration</button></form><p id="regSaveMsg"></p></section>
-<section class="mggu-card"><h3>Student – Registration Verification</h3><form id="regLookup"><label>Enter Your Registration Number<input required id="regLookupNo"></label><button class="mggu-btn">View My Status</button></form><div id="regDetails"></div></section>
-<section class="mggu-card"><h3>Student – Request Registration Certificate PDF</h3><form id="regRequest" class="mggu-form"><label>Registration Number<input required name="regNo"></label><label>Student Name<input required name="name"></label><label>Roll Number<input required name="roll"></label><label>Institute Name<input required name="institute"></label><label>Contact Number<input required name="mobile"></label><label>Reason / Request<textarea name="reason"></textarea></label><button class="mggu-btn">Submit PDF Request</button></form><p id="regReqMsg"></p></section>
-<section class="mggu-card admin-only" hidden><h3>Admin – Renewal / Expiry Report</h3><div id="regReport"></div></section>
-<section class="mggu-card admin-only" hidden><h3>Admin – Certificate PDF Requests</h3><div id="regRequests"></div><button class="mggu-btn" id="approveReq">Approve Selected Request</button><p id="approveMsg"></p></section>
+<strong>For Promotion Development Research &amp; Medical Education</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap">
+<header class="page-heading">
+<h2>Registration Management</h2>
+<p>Student registration, renewal, validity verification and registration certificate requests.</p>
+</header>
+<div class="mggu-note">University Admin manages new registrations and renewals. Students can verify registration validity and request a registration certificate. A certificate is issued only after authorised Admin review.</div>
+
+<section class="mggu-section admin-only" hidden>
+<h2 class="mggu-section-title">University Admin <small>New registration / renewal</small></h2>
+<div class="mggu-card">
+<h3>Registration Details</h3>
+<p>Enter the student's verified academic and identity details. Use the official student and roll numbers already assigned in Student Management.</p>
+<form id="regAdmin" class="mggu-form">
+<label>Registration Number<input required name="regNo" placeholder="e.g. MGGU-REG-2026-0001"></label>
+<label>Registration Holder / Student Name<input required name="name" placeholder="Full name as per records"></label>
+<label>Roll Number<input name="roll" placeholder="University roll number"></label>
+<label>Father Name<input name="father" placeholder="Father's full name"></label>
+<label>Mother Name<input name="mother" placeholder="Mother's full name"></label>
+<label>Institute Name<input required name="institute" placeholder="College / study centre name"></label>
+<label>Course / Programme<input required name="course" placeholder="Course name"></label>
+<label>Registration Date<input type="date" required name="date"></label>
+<label>Valid From<input type="date" required name="from"></label>
+<label>Valid Until<input type="date" required name="until"></label>
+<label>Contact Number<input required name="mobile" type="tel" placeholder="Student contact number"></label>
+<label>Status<select name="status"><option>Active</option><option>Inactive</option><option>Expired</option></select></label>
+<div class="mggu-actions"><button class="mggu-btn" type="submit">Save Registration</button><span id="regSaveMsg" role="status" aria-live="polite"></span></div>
+</form>
 </div>
+</section>
+
+<section class="mggu-section">
+<h2 class="mggu-section-title">Student Services</h2>
+<div class="mggu-student-grid">
+<div class="mggu-card">
+<h3>Verify Registration</h3>
+<p>Check whether a registration number is active and view its validity end date.</p>
+<form id="regLookup" class="lookup-form">
+<label>Registration Number<input required id="regLookupNo" placeholder="Enter your registration number"></label>
+<button class="mggu-btn" type="submit">View Registration Status</button>
+</form>
+<div id="regDetails" class="mggu-result" aria-live="polite"></div>
+</div>
+<div class="mggu-card">
+<h3>Request Registration Certificate PDF</h3>
+<p>Submit a request to the University office. The certificate is not issued automatically.</p>
+<form id="regRequest" class="mggu-form" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<label>Registration Number<input required name="regNo" placeholder="Registration number"></label>
+<label>Student Name<input required name="name" placeholder="Full name"></label>
+<label>Roll Number<input required name="roll" placeholder="Roll number"></label>
+<label>Institute Name<input required name="institute" placeholder="College / study centre"></label>
+<label>Contact Number<input required name="mobile" type="tel" placeholder="Mobile number"></label>
+<label>Reason / Request<textarea name="reason" rows="2" placeholder="Optional details"></textarea></label>
+<div class="mggu-actions"><button class="mggu-btn" type="submit">Submit Certificate Request</button><span id="regReqMsg" role="status" aria-live="polite"></span></div>
+</form>
+</div>
+</div>
+</section>
+
+<section class="mggu-section admin-only" hidden>
+<div class="mggu-card"><h2 class="mggu-section-title">Registration &amp; Expiry Report</h2><div id="regReport"></div></div>
+</section>
+<section class="mggu-section admin-only" hidden>
+<div class="mggu-card"><h2 class="mggu-section-title">Registration Certificate Requests</h2><div id="regRequests"></div><button class="mggu-btn" id="approveReq" type="button">Approve Selected Request</button><p id="approveMsg" role="status" aria-live="polite"></p></div>
+</section>
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
