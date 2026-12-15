@@ -2,6 +2,7 @@
 -- Consolidates the repository's existing additive modules into one ordered script.
 -- BACK UP the Supabase database before running. Run only in the intended project.
 -- This migration does not create Auth users or change existing student/admission tables.
+begin;
 -- MGGU additive registration module migration
 -- Adds only new registration module objects. Does not drop or alter existing tables/data.
 -- Apply only after taking a database backup and confirming this is the intended MGGU project.
