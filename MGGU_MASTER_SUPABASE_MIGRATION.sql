@@ -533,4 +533,63 @@ for select to authenticated using (
 grant select, insert, update, delete on public.exam_hall_tickets to authenticated;
 
 
+
+
+-- MGGU issued academic documents and limited public verification.
+create table if not exists public.issued_documents (
+  id uuid primary key default gen_random_uuid(),
+  document_no text not null unique,
+  document_type text not null check (document_type in ('Degree Certificate','Diploma Certificate','Course Completion Certificate','Provisional Certificate','Marksheet','ID Card','Registration Certificate')),
+  student_profile_id uuid not null references public.student_profiles(id) on delete restrict,
+  student_name text not null,
+  course_name text not null,
+  passing_year integer check (passing_year is null or passing_year between 1900 and 2200),
+  issue_date date not null default current_date,
+  status text not null default 'draft' check (status in ('draft','issued','cancelled')),
+  remarks text,
+  issued_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists mggu_issued_documents_student_idx
+  on public.issued_documents(student_profile_id, issue_date desc);
+alter table public.issued_documents enable row level security;
+drop policy if exists mggu_issued_documents_admin_all on public.issued_documents;
+create policy mggu_issued_documents_admin_all on public.issued_documents
+for all to authenticated using (public.mggu_is_admin()) with check (public.mggu_is_admin());
+drop policy if exists mggu_issued_documents_student_read on public.issued_documents;
+create policy mggu_issued_documents_student_read on public.issued_documents
+for select to authenticated using (
+  student_profile_id in (
+    select s.id from public.student_profiles s where s.user_id = auth.uid()
+  )
+);
+grant select, insert, update, delete on public.issued_documents to authenticated;
+
+create or replace function public.mggu_verify_document(p_document_no text)
+returns table (
+  document_no text,
+  document_type text,
+  student_name text,
+  course_name text,
+  passing_year integer,
+  issue_date date,
+  status text
+)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $function$
+  select d.document_no, d.document_type, d.student_name, d.course_name,
+         d.passing_year, d.issue_date, d.status
+  from public.issued_documents d
+  where upper(d.document_no) = upper(trim(p_document_no))
+    and d.status = 'issued'
+  limit 1;
+$function$;
+revoke all on function public.mggu_verify_document(text) from public;
+grant execute on function public.mggu_verify_document(text) to anon, authenticated;
+
+
 commit;
