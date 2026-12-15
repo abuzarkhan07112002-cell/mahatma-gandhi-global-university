@@ -845,6 +845,53 @@ for select to authenticated using (exists (
 ));
 grant select, insert, update, delete on public.exam_question_papers, public.exam_questions, public.exam_answer_sheets to authenticated;
 
+-- Student examination APIs: question keys are never exposed to student sessions.
+create or replace function public.mggu_get_student_exam_papers()
+returns table (id uuid, paper_title text, examination_name text, course_name text, subject_name text, academic_session text, duration_minutes integer, total_marks numeric)
+language sql stable security definer set search_path=pg_catalog,public as $function$
+ select p.id,p.paper_title,p.examination_name,p.course_name,p.subject_name,p.academic_session,p.duration_minutes,p.total_marks
+ from public.exam_question_papers p
+ where p.status='published' and exists (
+  select 1 from public.student_profiles s
+  where s.user_id=auth.uid() and s.course_name=p.course_name
+ );
+$function$;
+create or replace function public.mggu_get_student_exam_questions(p_paper_id uuid)
+returns table (id uuid, question_text text, option_a text, option_b text, option_c text, option_d text, marks numeric, question_order integer)
+language sql stable security definer set search_path=pg_catalog,public as $function$
+ select q.id,q.question_text,q.option_a,q.option_b,q.option_c,q.option_d,q.marks,q.question_order
+ from public.exam_questions q join public.exam_question_papers p on p.id=q.paper_id
+ where p.id=p_paper_id and p.status='published' and exists (
+  select 1 from public.student_profiles s where s.user_id=auth.uid() and s.course_name=p.course_name
+ );
+$function$;
+create or replace function public.mggu_submit_student_exam(p_paper_id uuid,p_answers jsonb)
+returns uuid language plpgsql security definer set search_path=pg_catalog,public as $function$
+declare v_student uuid; v_result uuid;
+begin
+ select s.id into v_student from public.student_profiles s
+ join public.exam_question_papers p on p.course_name=s.course_name
+ where s.user_id=auth.uid() and s.user_id is not null and p.id=p_paper_id and p.status='published'
+ limit 1;
+ if v_student is null then raise exception 'No eligible student profile or published paper'; end if;
+ if jsonb_typeof(p_answers)<>'object' then raise exception 'Answers must be a JSON object'; end if;
+ insert into public.exam_answer_sheets(paper_id,student_profile_id,answers,status,submitted_at)
+ values(p_paper_id,v_student,p_answers,'submitted',now())
+ on conflict(paper_id,student_profile_id) do update set answers=excluded.answers,status='submitted',submitted_at=now(),marks_obtained=null,evaluated_by=null,evaluated_at=null
+ where public.exam_answer_sheets.status='draft'
+ returning id into v_result;
+ if v_result is null then raise exception 'An answer sheet has already been submitted for this paper'; end if;
+ return v_result;
+end;
+$function$;
+revoke all on function public.mggu_get_student_exam_papers() from public;
+revoke all on function public.mggu_get_student_exam_questions(uuid) from public;
+revoke all on function public.mggu_submit_student_exam(uuid,jsonb) from public;
+grant execute on function public.mggu_get_student_exam_papers() to authenticated;
+grant execute on function public.mggu_get_student_exam_questions(uuid) to authenticated;
+grant execute on function public.mggu_submit_student_exam(uuid,jsonb) to authenticated;
+
+
 
 
 
