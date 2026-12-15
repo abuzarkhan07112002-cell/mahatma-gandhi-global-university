@@ -888,4 +888,31 @@ revoke all on function public.mggu_approve_college_application(uuid,text) from p
 grant execute on function public.mggu_approve_college_application(uuid,text) to authenticated;
 
 
+
+
+create or replace function public.mggu_verify_college(p_reference text)
+returns table (
+  reference_no text,
+  institution_name text,
+  status text,
+  district_state text
+)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $function$
+  select a.application_no, a.institution_name, a.status, a.district_state
+  from public.college_applications a
+  where upper(a.application_no) = upper(trim(p_reference))
+  union all
+  select c.college_code, c.institution_name, c.status, c.district_state
+  from public.colleges c
+  where upper(c.college_code) = upper(trim(p_reference))
+  limit 1;
+$function$;
+revoke all on function public.mggu_verify_college(text) from public;
+grant execute on function public.mggu_verify_college(text) to anon, authenticated;
+
+
 commit;
