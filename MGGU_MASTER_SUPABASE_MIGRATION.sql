@@ -5,6 +5,12 @@
 -- and performs UPDATE statements to normalize legacy records.
 -- It must NOT be run until MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql has been
 -- run against the exact live project, its output reviewed, and a backup taken.
+-- LIVE SCHEMA PREFLIGHT HOLD (16 DEC 2026):
+-- A fresh live schema audit confirms the referenced legacy columns and RLS are present,
+-- but does NOT reveal row counts/status distributions. Before running this script,
+-- run MGGU_MIGRATION_PREFLIGHT_READONLY.sql and review its aggregate output.
+-- Do not run if any unexpected_status count is non-zero or if unexpected backfills
+-- could overwrite meaningful legacy data. The Master SQL includes UPDATE statements.
 -- The legacy columns referenced below (e.g. student_id, issued_at, created_by,
 -- college_name, contact_person, phone, city, state, description, amount) may
 -- differ between installations. Do not assume the earlier CSV snapshot is current.
