@@ -17,6 +17,21 @@ Branch: main
 
 These are source-code observations. They do not prove that the live database currently contains matching objects or that runtime requests succeed.
 
+## Live database update — 16 December 2026
+
+The owner reports that the consolidated Master SQL was run in the intended Supabase project. The SQL Editor screenshot showed “Success. No rows returned” at the final COMMIT. Follow-up Table Editor screenshots show the new module tables, including registration_records, registration_renewal_history, student_academic_records, student_document_requests, student_exam_results, exam_hall_tickets, exam_question_papers, exam_questions, fee_payments and college_applications. The student_profiles table visibly contains two records.
+
+This is evidence that the SQL execution completed and the listed tables are visible; it is not a substitute for runtime verification of each RPC, policy, storage rule, Auth role or user workflow. Do not rerun the Master SQL. Preserve the existing student/document/exam records.
+
+## Next verification
+- Test admin login and verify admin-only dashboard access.
+- Test a student login and confirm only that student's profile, document requests, results and hall ticket are visible.
+- Test college login and centre-specific admission/fee access.
+- Test public admission and college application submission.
+- Test document/registration verification and photo storage access.
+- Check browser console/network errors on the deployed GitHub Pages site.
+- Do not use real student data, collect live fees or issue official qualification documents until these checks pass.
+
 ## Critical database compatibility finding
 
 The consolidated `MGGU_MASTER_SUPABASE_MIGRATION.sql` is not purely additive. It:
