@@ -34,13 +34,7 @@ This is evidence that the SQL execution completed and the listed tables are visi
 
 ## Critical database compatibility finding
 
-The consolidated `MGGU_MASTER_SUPABASE_MIGRATION.sql` is not purely additive. It:
-- Drops and recreates selected RLS policies and constraints.
-- Alters existing `issued_documents`, `colleges`, and `fee_invoices` tables.
-- Updates legacy data and maps older status values.
-- Assumes legacy columns such as `student_id`, `issued_at`, `created_by`, `college_name`, `contact_person`, `phone`, `city`, `state`, `description`, and `amount` exist in the target installation.
-
-Therefore the Master SQL is on HOLD. Do not run it until the read-only audit from the exact live Supabase project has been reviewed and a backup is available.
+The consolidated `MGGU_MASTER_SUPABASE_MIGRATION.sql` is not purely additive. It drops/recreates selected policies and constraints, alters selected legacy tables and includes UPDATE statements. The owner has since reported successful execution in the intended project and shared screenshots of the SQL Editor success state and created module tables. Therefore the previous pre-execution HOLD is historical and should not be treated as the current instruction. Do NOT rerun the Master SQL. Runtime testing of the live Auth roles, RLS, RPCs, storage and user workflows remains outstanding.
 
 ## Work completed in this review
 - Added a live-schema compatibility warning at the top of the Master SQL and corrected its scope description.
@@ -58,7 +52,7 @@ Therefore the Master SQL is on HOLD. Do not run it until the read-only audit fro
 - End-to-end tests against the deployed GitHub Pages site and Supabase project.
 - Custom domain, HTTPS, email redirect configuration, and online payment gateway.
 
-## Owner action required
-Follow `OWNER_FINAL_STEPS_HINDI.md`. The only immediate action is to run `MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql` in the exact live Supabase project, export the result, redact any secrets/private data, and upload the CSV for review.
+## Runtime test boundary
+The repository and GitHub Actions can be inspected remotely, and static validation has passed. The current browsing environment could not load the GitHub Pages deployment, and no authorized interactive browser session or Supabase admin connector is available here. Consequently no claim is made that an actual Admin login, private dashboard query, or live database mutation has been tested. To complete those authenticated checks, an authorized owner-operated browser session is required; never send passwords, OTPs, database credentials or secret keys in chat.
 
 Do not use real student data, collect live fees, or issue official qualification documents until the database migration and role/RLS/storage tests are complete. Website code and generated templates do not establish statutory recognition or degree-awarding authority.
