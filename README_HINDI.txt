@@ -13,8 +13,8 @@ SUPABASE
 - One consolidated migration is maintained at MGGU_MASTER_SUPABASE_MIGRATION.sql.
 - A read-only one-shot audit query is at MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql.
 - The owner supplied a 399-object schema audit CSV. It shows legacy fee_invoices, colleges and issued_documents structures already exist.
-- HOLD: the master migration contains legacy data/constraint changes and has NOT been approved for execution against the current live schema. Do not run it until the latest read-only live schema audit is compared and a reviewed migration is issued.
-- Owner's only immediate action is documented in OWNER_FINAL_STEPS_HINDI.md: run MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql (read-only) and upload the CSV result for review.
+- LIVE UPDATE (16 Dec 2026): owner reports the consolidated Master SQL was run successfully; SQL Editor showed “Success. No rows returned” at COMMIT, and the owner’s Table Editor screenshots show the new module tables. Do not rerun the Master SQL. Runtime Auth/RLS/storage/workflow tests are still pending.
+- Next verification: test admin, student and college logins plus admission, fees, documents, examination and storage workflows on the deployed site. See PROJECT_STATUS_HINDI.md.
 - Do not run any older individual migration files separately.
 
 PRODUCTION LIMITS
