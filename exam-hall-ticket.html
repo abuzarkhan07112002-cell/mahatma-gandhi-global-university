@@ -36,6 +36,7 @@ function el(tag,text){const n=document.createElement(tag);n.textContent=text??''
 function renderTicket(t,studentName){
  const box=el('article');box.className='ticket';
  const h=el('h2','MAHATMA GANDHI GLOBAL VIDYAPEETH');box.append(h);
+ box.append(el('div','(As Per Ministry of Health & F.W. Govt. of India)'));box.append(el('div','Vide No. R14015/25/96-U&H (R) (Pt.) Dt.25/11/2003, And No.V.25011/276/2009-HR, Dt.05/05/2010'));
  box.append(el('h3','EXAMINATION HALL TICKET'));
  const top=el('p','Ticket No.: '+t.ticket_no+'    |    Status: '+String(t.status).toUpperCase());box.append(top);
  const table=el('table');const rows=[['Student Name',studentName||'—'],['Course',t.course_name],['Roll Number',t.roll_no||'—'],['Examination',t.examination_name],['Academic Session',t.academic_session||'—'],['Exam Dates',[t.exam_start_date,t.exam_end_date].filter(Boolean).join(' to ')||'—'],['Examination Centre',t.exam_centre],['Centre Address',t.centre_address||'—'],['Room / Seat',[t.room_no,t.seat_no].filter(Boolean).join(' / ')||'—']];
