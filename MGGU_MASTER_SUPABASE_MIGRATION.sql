@@ -212,11 +212,10 @@ begin
   for update;
 
   if not found then raise exception 'Admission application not found'; end if;
-  if v_admission.status = 'rejected' then
+  if lower(coalesce(v_admission.status,'')) = 'rejected' then
     raise exception 'A rejected application cannot be approved';
   end if;
 
-  -- Link the applicant to an existing student-auth account when the enquiry was submitted before login.
   v_linked_user_id := v_admission.applicant_user_id;
   if v_linked_user_id is null and nullif(trim(v_admission.email), '') is not null then
     select u.id into v_linked_user_id
@@ -228,13 +227,51 @@ begin
     limit 1;
   end if;
 
-  -- Reuse an existing linked student on repeat approval.
+  -- First reuse a profile already linked to this application.
   select * into v_student
   from public.student_profiles
   where admission_id = p_admission_id
-  limit 1;
+  limit 1
+  for update;
 
-  if not found then
+  -- If this student account already has a profile, link that same row instead
+  -- of inserting a second row with the same unique user_id.
+  if not found and v_linked_user_id is not null then
+    select * into v_student
+    from public.student_profiles
+    where user_id = v_linked_user_id
+    limit 1
+    for update;
+
+    if found then
+      if v_student.admission_id is not null
+         and v_student.admission_id <> p_admission_id then
+        -- The same login/email is already used by a different applicant.
+        -- Never overwrite or transfer that existing student's admission.
+        -- Create a separate profile for this application without attaching
+        -- the other student's auth user; an admin can link the correct login later.
+        v_linked_user_id := null;
+        v_student := null;
+      else
+        update public.student_profiles
+        set admission_id = p_admission_id,
+            full_name = coalesce(nullif(trim(full_name),''), v_admission.full_name),
+            father_name = coalesce(nullif(trim(father_name),''), v_admission.father_name),
+            mother_name = coalesce(nullif(trim(mother_name),''), v_admission.mother_name),
+            dob = coalesce(dob, v_admission.date_of_birth),
+            mobile = coalesce(nullif(trim(mobile),''), v_admission.mobile),
+            email = coalesce(nullif(trim(email),''), v_admission.email),
+            course_id = coalesce(course_id, v_admission.course_id),
+            course_name = coalesce(nullif(trim(course_name),''), v_admission.course_name),
+            college_id = coalesce(college_id, v_admission.college_id)
+        where id = v_student.id
+        returning * into v_student;
+      end if;
+    end if;
+  end if;
+
+  -- Create a new profile only when no reusable profile exists.
+  if v_student.id is null then
     v_student_no := 'MGGU-STU-' || to_char(current_date, 'YYYY') || '-' ||
       lpad(nextval('public.mggu_student_no_seq')::text, 6, '0');
     v_roll_no := 'MGGU-' || to_char(current_date, 'YYYY') || '-' ||
@@ -268,7 +305,8 @@ begin
     'student_no', v_student.student_no,
     'roll_no', v_student.roll_no,
     'user_linked', v_student.user_id is not null,
-    'academic_status', v_student.academic_status
+    'academic_status', v_student.academic_status,
+    'profile_reused', v_student.admission_id = p_admission_id
   );
 end;
 $function$;
