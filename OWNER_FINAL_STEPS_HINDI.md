@@ -87,3 +87,10 @@ GitHub source-code के सुधार और static validation अलग स
 - Added a location-pin address footer to the main site pages and student/admin/verification/document pages: **Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024**.
 - Demo preview retains permanent **DEMO ONLY — NOT VALID** watermark and disclaimer. No demo record becomes an official qualification.
 - Source changes saved in GitHub. A new workflow run was not returned for the latest commit in this check; do not mark deployment or full browser print testing as passed yet.
+
+
+## Supplied signatory signatures uploaded — 18 December 2026
+- Owner supplied signature images for Dr Amol Kharale (Registrar) and Dr Manish Jain (Vice Chancellor). Both were cleaned to transparent-background blue vector SVG artwork and committed under `assets/signatures/`.
+- Applied the two supplied signature assets to `student-issued-documents.html` and `demo-records.html`. Printed identity labels remain Dr Manish Jain — Vice Chancellor and Dr Amol Kharale — Registrar.
+- Demo document watermark `DEMO ONLY — NOT VALID` and its warning remain intact.
+- The institution-approved central Gandhi/MGGV stamp artwork has not yet been supplied; its placeholder remains. The live student page is an issuance record/print view, not a completed formal diploma/degree PDF generator. Do not claim all award document templates are finished until the actual certificate generation templates are identified, updated and tested.
