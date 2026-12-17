@@ -23,8 +23,8 @@ create table if not exists public.external_registration_submissions (
   created_by uuid references auth.users(id),
   updated_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
- );
+  updated_at timestamptz not null default now()
+);
 
 alter table public.external_registration_submissions
   drop constraint if exists external_approval_date_required;
