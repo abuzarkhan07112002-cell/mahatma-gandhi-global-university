@@ -94,3 +94,12 @@ GitHub source-code के सुधार और static validation अलग स
 - Applied the two supplied signature assets to `student-issued-documents.html` and `demo-records.html`. Printed identity labels remain Dr Manish Jain — Vice Chancellor and Dr Amol Kharale — Registrar.
 - Demo document watermark `DEMO ONLY — NOT VALID` and its warning remain intact.
 - The institution-approved central Gandhi/MGGV stamp artwork has not yet been supplied; its placeholder remains. The live student page is an issuance record/print view, not a completed formal diploma/degree PDF generator. Do not claim all award document templates are finished until the actual certificate generation templates are identified, updated and tested.
+
+
+## Central Document Studio corrections — 18 December 2026
+- Live database schema audit confirmed that `student_exam_results` has no `published` boolean column; publication is represented by `result_status` values `pass` / `fail`. The Document Studio now queries only those final statuses and sorts newest result first. No query references a non-existent `published` field.
+- Result-validation trigger now normalizes admin-selected `published` to `pass` or `fail` from subject-wise pass marks. Live migration applied successfully; no existing student result was changed.
+- Document issuance RPC now binds a Marksheet to the exact selected result ID and a Hall Ticket to the exact selected published ticket ID, preventing an older/different exam record from being issued by mistake. Registration issuance also checks holder name and roll number where available.
+- Public Verification now auto-detects a document number by trying registration lookup and then issued-document lookup when no document type is selected. Previously, auto-detect could stop after a registration miss and fail to check an academic document.
+- GitHub source files updated: `document-studio.html`, `verification.html`, `MGGU_CENTRAL_DOCUMENT_STUDIO.sql`, and `MGGU_RESULT_VALIDATION_AND_PERCENTAGE.sql`. Live SQL patches applied to the connected MGGU Supabase project.
+- Static validation and GitHub Pages deployment must finish for the latest commit before calling these changes live. Authenticated end-to-end PDF issue/download and external verification still require a permitted admin/student test session; no real student documents have been issued by these code changes.
