@@ -28,7 +28,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from pglast import parse_sql
-          for name in ("MGGU_MASTER_SUPABASE_MIGRATION.sql", "MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql"):
+          for name in ("MGGU_MASTER_SUPABASE_MIGRATION.sql", "MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql", "MGGU_EXTERNAL_REGISTRATION_APPROVAL_MIGRATION.sql"):
               parse_sql(Path(name).read_text(encoding="utf-8"))
               print(f"SQL syntax parsed: {name}")
           PY
