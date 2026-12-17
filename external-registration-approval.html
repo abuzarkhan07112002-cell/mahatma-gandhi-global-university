@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>External Registration Approval Tracker | MGGU</title><link rel="stylesheet" href="style.css">
+<style>
+.wrap{max-width:1180px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #d8e2ec;border-radius:12px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{font-weight:650;font-size:14px}input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:10px;margin-top:5px;border:1px solid #cbd6e1;border-radius:7px}button{background:#0a568c;color:#fff;border:0;border-radius:7px;padding:10px 14px;margin:5px;cursor:pointer}.muted{font-size:13px;color:#526477}.notice{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:950px}th,td{padding:9px;border:1px solid #d8e2ec;text-align:left}th{background:#eaf2f9}
+</style></head><body>
+<header style="background:linear-gradient(120deg,#06284d,#0b5a92);color:white;text-align:center;padding:18px"><h1>MAHATMA GANDHI GLOBAL VIDYAPEETH</h1><p>External Corporation Registration — Submission &amp; Approval Tracker</p></header>
+<nav><a href="admin.html">Admin Dashboard</a><a href="college.html">College Portal</a><a href="registration.html">Registration</a><a href="verification.html">Document Verification</a></nav>
+<main class="wrap"><p id="gate" class="card">Checking administrator access…</p><section id="workspace" hidden>
+<div class="notice"><b>Important:</b> This module prepares and tracks records submitted to an external Corporation. “Approved” status may be selected only after receiving and checking the Corporation’s actual approval. This system does not create, imitate or issue a Corporation certificate.</div>
+<section class="card"><h2>Prepare / Update Submission</h2><form id="submissionForm" class="grid">
+<label>Application Number<input name="application_no" required maxlength="80"></label>
+<label>Corporation Name<input name="corporation_name" required value="Government Small Industries Development Corporation"></label>
+<label>College Registration Number<input name="college_registration_no" required maxlength="100"></label>
+<label>College Roll Number<input name="college_roll_no" required maxlength="100"></label>
+<label>Student / Applicant Name<input name="student_name" required maxlength="180"></label>
+<label>Course / Programme<input name="course_name" maxlength="180"></label>
+<label>Institution / College Name<input name="institution_name" required maxlength="180"></label>
+<label>Submission Date<input name="submitted_at" type="date"></label>
+<label>External Reference / Acknowledgement No.<input name="external_reference_no" maxlength="120"></label>
+<label>External Status<select name="external_status"><option value="draft">Draft</option><option value="prepared">Prepared for submission</option><option value="submitted">Submitted to Corporation</option><option value="under_review">Under review</option><option value="needs_correction">Correction requested</option><option value="approved">Approved by Corporation</option><option value="rejected">Rejected by Corporation</option></select></label>
+<label>Corporation Certificate Number (after approval)<input name="external_certificate_no" maxlength="120"></label>
+<label>Actual Approval Date<input name="external_approval_date" type="date"></label>
+<label>Private Storage Path of received certificate<input name="external_certificate_storage_path" maxlength="500" placeholder="e.g. private-documents/corporation/approved-file.pdf"></label>
+<label style="grid-column:1/-1">Internal Admin Notes<textarea name="admin_notes" rows="3" maxlength="2000"></textarea></label>
+<div style="grid-column:1/-1"><button type="submit">Save Submission Record</button><button type="button" id="reset">Clear Form</button><span id="formStatus" role="status"></span></div>
+</form><p class="muted">For an approved record, enter the actual Corporation certificate number and approval date. Store the received certificate in a private, access-controlled storage bucket and record its storage path here.</p></section>
+<section class="card"><h2>Submission Register</h2><button type="button" id="refresh">Refresh Records</button><span id="listStatus" role="status"></span><div class="table-wrap"><table><thead><tr><th>Application</th><th>Applicant</th><th>Registration / Roll</th><th>Corporation</th><th>Status</th><th>External Reference</th><th>Approval Date</th><th>Action</th></tr></thead><tbody id="records"></tbody></table></div></section>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script>
+(async()=>{const gate=document.getElementById('gate'),workspace=document.getElementById('workspace'),form=document.getElementById('submissionForm'),status=document.getElementById('formStatus'),listStatus=document.getElementById('listStatus'),tbody=document.getElementById('records');let admin=null,editingId=null;
+const val=(v)=>v||'';
+function field(tr,v){const td=document.createElement('td');td.textContent=val(v)||'—';tr.append(td);return td}
+function setForm(r){for(const el of form.elements){if(el.name)el.value=r?.[el.name]??(el.name==='corporation_name'?'Government Small Industries Development Corporation':'')}editingId=r?.id||null;status.textContent=editingId?'Editing existing submission.':'New submission.'}
+async function load(){tbody.replaceChildren();listStatus.textContent='Loading…';const {data,error}=await supabaseClient.from('external_registration_submissions').select('*').order('created_at',{ascending:false}).limit(500);if(error)throw error;(data||[]).forEach(r=>{const tr=document.createElement('tr');field(tr,r.application_no);field(tr,r.student_name);field(tr,r.college_registration_no+' / '+r.college_roll_no);field(tr,r.corporation_name);field(tr,r.external_status);field(tr,r.external_reference_no);field(tr,r.external_approval_date);const td=document.createElement('td'),b=document.createElement('button');b.textContent='Edit';b.onclick=()=>{setForm(r);form.scrollIntoView({behavior:'smooth'})};td.append(b);tr.append(td);tbody.append(tr)});listStatus.textContent='Records: '+(data||[]).length}
+form.addEventListener('submit',async e=>{e.preventDefault();status.textContent='Saving…';const d=Object.fromEntries(new FormData(form));if(d.external_status==='approved'&&(!d.external_approval_date||!d.external_certificate_no)){status.textContent='Approval date and actual Corporation certificate number are required for Approved status.';return;}if(d.external_status==='submitted'&&!d.submitted_at)d.submitted_at=new Date().toISOString().slice(0,10);d.updated_by=admin.user_id;if(!editingId)d.created_by=admin.user_id;try{const q=editingId?supabaseClient.from('external_registration_submissions').update(d).eq('id',editingId):supabaseClient.from('external_registration_submissions').insert(d);const {error}=await q;if(error)throw error;status.textContent='Submission record saved.';setForm(null);await load()}catch(err){status.textContent='Save failed: '+err.message}});
+document.getElementById('refresh').onclick=()=>load().catch(e=>listStatus.textContent=e.message);document.getElementById('reset').onclick=()=>setForm(null);
+try{admin=await MGGU.requireRole('admin');if(!admin)return;gate.textContent='Administrator verified.';workspace.hidden=false;await load()}catch(e){gate.textContent='Admin access failed: '+e.message}
+})();
+</script></body></html>
