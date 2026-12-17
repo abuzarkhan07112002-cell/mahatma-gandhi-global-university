@@ -23,11 +23,11 @@
 
 <strong>PROMOTION • DEVELOPMENT • RESEARCH • MEDICAL EDUCATION</strong></div></div><nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><h2>Certificate Verification</h2><p>Verify an issued registration or academic document using its unique document number.</p>
 <div class="mggu-note">Public verification displays only limited details returned by the official record: document number, document type, student name, programme, passing year, issue date and status. Registration lookup displays the registration number, validity end date and status. No certificate download or private student details are exposed.</div>
-<section class="mggu-card"><h3>Verify Diploma / Degree / Certificate / Registration</h3><form id="verifyForm" class="mggu-form"><label>Document Type<select name="type"><option>Diploma Certificate</option><option>Degree Certificate</option><option>Course Completion Certificate</option><option>Provisional Certificate</option><option>Marksheet</option><option>ID Card</option><option>Registration Certificate</option><option>Migration Certificate</option><option>No Objection Certificate</option><option>Bonafide Certificate</option><option>Character Certificate</option><option>Academic Verification Letter</option><option>Internship Certificate</option><option>Hall Ticket</option><option>Transcript</option><option>Verification Certificate</option></select></label><label>Registration / Certificate Number<input required name="number"></label><label>Student Name (optional)<input name="student"></label><button class="mggu-btn">Verify Document</button></form><div id="verifyResult"></div></section>
+<section class="mggu-card"><h3>Verify Diploma / Degree / Certificate / Registration</h3><form id="verifyForm" class="mggu-form"><label>Document Type<select name="type"><option value="">Auto-detect document type</option><option>Diploma Certificate</option><option>Degree Certificate</option><option>Course Completion Certificate</option><option>Provisional Certificate</option><option>Marksheet</option><option>ID Card</option><option>Registration Certificate</option><option>Migration Certificate</option><option>No Objection Certificate</option><option>Bonafide Certificate</option><option>Character Certificate</option><option>Academic Verification Letter</option><option>Internship Certificate</option><option>Hall Ticket</option><option>Transcript</option><option>Verification Certificate</option></select></label><label>Registration / Certificate Number<input required name="number"></label><label>Student Name (optional)<input name="student"></label><button class="mggu-btn">Verify Document</button></form><div id="verifyResult"></div></section>
 <div class="mggu-note">Demo lookups are separately labelled DEMO ONLY and NOT VALID. They are isolated from real student and qualification records.</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <script>
-const codeParam=new URLSearchParams(location.search).get('number');if(codeParam){const form=document.getElementById('verifyForm');form.elements.number.value=codeParam;form.elements.type.value='Academic Verification Letter';}
+const codeParam=new URLSearchParams(location.search).get('number');if(codeParam){const form=document.getElementById('verifyForm');form.elements.number.value=codeParam;}
 document.getElementById('verifyForm').onsubmit=async e=>{
  e.preventDefault();
  const form=e.currentTarget,d=Object.fromEntries(new FormData(form)),out=document.getElementById('verifyResult');
@@ -35,7 +35,7 @@ document.getElementById('verifyForm').onsubmit=async e=>{
  try{
   if(!window.supabaseClient)throw new Error('Verification service is unavailable.');
   const number=d.number.trim();
-  if(d.type==='Registration Certificate'){
+  if(d.type==='Registration Certificate'||!d.type){
    const {data,error}=await supabaseClient.rpc('mggu_public_registration_lookup',{p_reg_no:number});
    if(error)throw error;
    const x=data&&data[0];
@@ -50,7 +50,7 @@ document.getElementById('verifyForm').onsubmit=async e=>{
    if(error)throw error;
    const x=data&&data[0];
    if(x){
-    if(x.document_type!==d.type){out.textContent='The document number exists, but its recorded document type does not match your selection.';return;}
+    if(d.type&&x.document_type!==d.type){out.textContent='The document number exists, but its recorded document type does not match your selection.';return;}
     if(d.student&&String(x.student_name||'').toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Document number found, but the supplied student name does not match.';return;}
     const box=document.createElement('section');box.className='mggu-card';
     const h=document.createElement('h3');h.textContent='VERIFIED DOCUMENT RECORD';box.append(h);
@@ -62,7 +62,7 @@ document.getElementById('verifyForm').onsubmit=async e=>{
   if(demoError)throw demoError;
   const sample=demo&&demo[0];
   if(!sample){out.textContent='No matching record found.';return;}
-  if(sample.document_type!==d.type){out.textContent='A demo record exists, but its document type does not match your selection.';return;}
+  if(d.type&&sample.document_type!==d.type){out.textContent='A demo record exists, but its document type does not match your selection.';return;}
   if(d.student&&String(sample.student_name||'').toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Demo record found, but the supplied student name does not match.';return;}
   const box=document.createElement('section');box.className='mggu-card';box.style.border='3px solid #b91c1c';box.style.background='#fff7f7';
   const h=document.createElement('h3');h.textContent='DEMO RECORD — NOT VALID';box.append(h);
