@@ -60,3 +60,20 @@ Latest commit: `c562b69cbce21d24de278ca33379adbd50cca9d8`
 - Added public demo verification fallback with explicit `DEMO ONLY — NOT VALID` output. Demo verification function tested for sample diploma, degree and verification documents.
 - Verified row counts and table grants: 5 students, 20 documents; anon cannot SELECT demo tables; authenticated SELECT is still subject to admin-only RLS; public verification RPC can only return demo-labelled records.
 - Setup SQL is versioned at `MGGU_DEMO_RECORDS_SETUP.sql`. No demo Auth users were created.
+
+
+## Updated document signature layout — 18 December 2026
+- Owner-provided blue signature artwork for Dr Manish Jain (Vice Chancellor) and Dr Amol Kharale (Registrar) is stored in `assets/signatures/` as SVG assets with transparent backgrounds.
+- The supplied signatures are linked in the student issued-document print view, demo document preview, degree/diploma/certificate draft preview and printable result/marksheet detail view.
+- The institutional Gandhi/MGGV stamp remains a clearly marked placeholder pending the approved stamp artwork. It is not represented as a final official seal.
+- The demo preview continues to carry its permanent `DEMO ONLY — NOT VALID` watermark.
+- The latest GitHub Actions validation run 50158068327 completed successfully: SQL parser, shared JS, inline JS and local link/asset checks all passed. This is static validation, not browser E2E or deployment proof.
+- Website address footer was added to the homepage, about/contact pages, admission, student/admin dashboards, verification, demo and student issued-document pages. Address: Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024.
+
+## Still required before calling the website production-ready
+1. Approved Gandhi/MGGV institutional stamp artwork and authorization for use.
+2. Actual browser testing of admin/student/college sessions, role isolation, admission, result publication, document issuance, and print-to-PDF output.
+3. Supabase Auth email confirmation/redirect allow-list check, plus private storage cross-user isolation test.
+4. Domain DNS and HTTPS check for `mahatmagandhiglobalvidhyapeeth.in` in GoDaddy/GitHub Pages owner settings.
+5. Course and fee reconciliation against the final approved prospectus; legal/approval verification remains independent of website development.
+6. Online payment gateway/webhook is not implemented; current fee workflow records admin-entered receipts only.
