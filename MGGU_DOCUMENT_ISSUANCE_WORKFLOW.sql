@@ -8,7 +8,7 @@ RETURNS TABLE (
   issued_date date,document_valid_until date
 )
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path TO 'pg_catalog','public'
 AS $function$
 DECLARE
