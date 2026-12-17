@@ -48,3 +48,8 @@ Latest commit: `c562b69cbce21d24de278ca33379adbd50cca9d8`
 - Timetable-to-hall-ticket prefill exists, but centre/room/seat details require administrator verification.
 - Website code, branding, or generated certificates do not establish statutory recognition or degree-awarding authority.
 - No passwords, OTPs, service_role keys or private student records should be shared in chat or committed to GitHub.
+
+## Live security patch — 18 December 2026
+- Audited public SECURITY DEFINER verification functions. `mggu_verify_college` previously returned college-application rows regardless of approval status.
+- Applied a live migration so public lookup returns only active records from `public.colleges`; `PUBLIC` direct EXECUTE was revoked and intended `anon` / `authenticated` execute grants retained.
+- Source SQL: `MGGU_PUBLIC_COLLEGE_VERIFICATION_HARDENING.sql`. Post-migration function definition and execute privileges were verified.
