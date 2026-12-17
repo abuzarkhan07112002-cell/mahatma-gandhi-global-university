@@ -26,6 +26,9 @@ A source review found that the Master SQL's original `mggu_approve_admission` fu
 
 This is evidence that the SQL execution completed and the listed tables are visible; it is not a substitute for runtime verification of each RPC, policy, storage rule, Auth role or user workflow. Do not rerun the Master SQL. Preserve the existing student/document/exam records.
 
+## Production security blocker — live privilege hardening
+The live schema audit used to prepare the project found TRUNCATE, REFERENCES and TRIGGER table privileges granted to `anon` and `authenticated` on 14 public tables. TRUNCATE can bypass row-level security. The repository contains `MGGU_LIVE_PRIVILEGE_HARDENING.sql`, which revokes only these three unnecessary privileges and includes a verification query. Current repository evidence does not prove that this script has been executed on the live project. Treat it as a production blocker: run it in the correct Supabase SQL Editor and confirm the verification query returns zero rows before using real student data or collecting fees.
+
 ## Next verification
 - Test admin login and verify admin-only dashboard access.
 - Test a student login and confirm only that student's profile, document requests, results and hall ticket are visible.
