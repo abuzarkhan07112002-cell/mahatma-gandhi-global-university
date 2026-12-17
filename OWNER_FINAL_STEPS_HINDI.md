@@ -73,3 +73,8 @@ GitHub source-code के सुधार और static validation अलग स
 - Added `student-issued-documents.html` to let students see and print their own issued-document issuance records, and linked it from Student Dashboard. Student request history is explicitly filtered by current user; ID card print view now appears only after issuance (request status completed).
 - No real document was issued and no real student result was modified during testing. Existing live result remains draft; current approved document request remains approved until the admin checks prerequisites and deliberately issues it.
 - End-to-end browser login testing still requires an owner-controlled authenticated admin and student session; static CI and database-trigger tests do not replace that.
+
+## Stamp + two authorized signatory layout — 18 December 2026
+- Added separate placeholder positions in the student issued-document print view and demo preview for (a) approved Mahatma Gandhi portrait/emblem/stamp artwork, (b) Authorized Signatory 1, and (c) Authorized Signatory 2.
+- These are intentionally placeholders only. No Gandhi seal, institutional seal, handwritten signature or authority has been fabricated or applied. The demo page retains its permanent DEMO ONLY / NOT VALID watermark.
+- To complete the artwork, the owner must provide the approved stamp/emblem image and both signatory image files, plus the exact printed names and designations for each signatory and confirmation that each signer has authorized use. Only then can the image assets be placed into the template. The current issued-document page remains an issuance record, not an official award certificate.
