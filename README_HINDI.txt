@@ -14,6 +14,7 @@ SUPABASE
 - A read-only one-shot audit query is at MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql.
 - The owner supplied a 399-object schema audit CSV. It shows legacy fee_invoices, colleges and issued_documents structures already exist.
 - LIVE UPDATE (16 Dec 2026): owner reports the consolidated Master SQL was run successfully; SQL Editor showed “Success. No rows returned” at COMMIT, and the owner’s Table Editor screenshots show the new module tables. Do not rerun the Master SQL. Runtime Auth/RLS/storage/workflow tests are still pending.
+- FOLLOW-UP FIX (17 Dec 2026): the Master SQL source now includes the shared-login-safe `mggu_approve_admission` function. The already-executed live database is NOT changed by editing this repository file. To update the live database, run only `MGGU_FIX_SHARED_LOGIN_ADMISSION_APPROVAL.sql` in the correct Supabase SQL Editor after reviewing it; do not rerun the Master SQL. This patch changes the approval function only and preserves existing student rows.
 - Next verification: test admin, student and college logins plus admission, fees, documents, examination and storage workflows on the deployed site. See PROJECT_STATUS_HINDI.md.
 - Do not run any older individual migration files separately.
 
