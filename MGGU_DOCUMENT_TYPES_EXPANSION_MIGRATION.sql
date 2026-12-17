@@ -1,16 +1,26 @@
 -- MGGU ACADEMIC DOCUMENT TYPE EXPANSION
--- Additive compatibility change: expands the allowed document_type values.
+-- Controlled compatibility change: replaces only the known document_type
+-- constraint created by the MGGU master migration. Any unknown constraint
+-- causes a safe stop so an operator can inspect it before changing the schema.
 -- Does not issue documents or change existing document records.
 begin;
 do $mggu$
 declare c record;
 begin
   for c in
-    select conname from pg_constraint
+    select conname, pg_get_constraintdef(oid) as definition
+    from pg_constraint
     where conrelid='public.issued_documents'::regclass
       and contype='c'
       and pg_get_constraintdef(oid) ilike '%document_type%'
   loop
+    if c.conname not in (
+      'issued_documents_document_type_check',
+      'mggu_issued_documents_type_check'
+    ) then
+      raise exception 'Unrecognized issued_documents document_type constraint: %. Definition: %',
+        c.conname, c.definition;
+    end if;
     execute format('alter table public.issued_documents drop constraint %I',c.conname);
   end loop;
 end
