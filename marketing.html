@@ -22,8 +22,8 @@ th{background:#edf4fa;color:#123b63}
 @media print{nav,.no-print,button,.resource-links{display:none!important}body{background:#fff}.page-wrap{margin:0;max-width:none}.panel{box-shadow:none}.poster,.certificate{break-inside:avoid}}
 </style>
 </head><body>
-<header><img src="assets/mggu-emblem.png" alt="MGGU Logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle"><div class="logo">MGGU</div><h1>MAHATMA GANDHI GLOBAL VIDYAPEETH</h1>
-<div class="mggu-ministry-lines" style="font-size:12px;line-height:1.45;margin:5px auto;color:inherit;font-weight:600"></div><p>Marketing & Promotion Studio</p></header>
+<header><img src="assets/mggu-emblem.png" alt="MGGU Logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle"><div class="logo">MGGU</div><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1>
+<div class="mggu-ministry-lines" style="font-size:10px;line-height:1.35;margin:5px auto;color:inherit;font-weight:600"><div>As Per Ministry of Health &amp; F.W. Govt of India</div><small>File Nos. R14015/25/96-U&amp;H(R)(Pt.) dated 25/11/2003 and V.25011/276/2009-HR dated 05/05/2010</small><small style="display:block;font-weight:400">These references do not establish UGC recognition, university status, affiliation, statutory approval or degree-awarding authority.</small></div><p>Marketing & Promotion Studio</p></header>
 <nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="admission.html">Admission</a><a href="registration.html">Registration</a><a href="marketing.html">Marketing</a><a href="admin-login.html" class="admin-nav-link">Admin Login</a><a href="gallery.html">Gallery</a></nav>
 <main class="page-wrap">
 <div class="notice"><b>Ready-to-fill marketing templates:</b> Enter only the campaign/course details. Use “Print / Save PDF” to save the designed poster as PDF.</div>
@@ -42,7 +42,7 @@ th{background:#edf4fa;color:#123b63}
 </div>
 <p class="no-print"><button onclick="makePoster()">Generate Poster</button><button class="btn-gold" onclick="window.print()">Print / Save PDF</button><button class="btn-light" onclick="downloadPosterText()">Download Campaign Text</button></p>
 </section>
-<section class="panel"><h2>Live Poster Preview</h2><div class="poster" id="poster"><div style="font-weight:800;letter-spacing:2px">MGGU</div><h2>ADMISSIONS OPEN</h2><h1>MAHATMA GANDHI GLOBAL VIDYAPEETH</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><p>Enter campaign details and click Generate Poster.</p></div></section>
+<section class="panel"><h2>Live Poster Preview</h2><div class="poster" id="poster"><div style="font-weight:800;letter-spacing:2px">MGGU</div><h2>ADMISSIONS OPEN</h2><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><p>Enter campaign details and click Generate Poster.</p></div></section>
 <section class="panel"><h2>Ready Marketing Formats</h2><ul><li>Admission Open Banner</li><li>Course-wise Admission Poster</li><li>New Batch Starting Poster</li><li>Admission Last Date Reminder</li><li>WhatsApp / Social Media Poster (print or save as PDF)</li><li>Course Information and Fee Catalogue: use Courses page and browser Print → Save as PDF.</li></ul></section>
 </main>
 
@@ -51,7 +51,7 @@ th{background:#edf4fa;color:#123b63}
 function val(id){return document.getElementById(id).value.trim()}
 function makePoster(){
 const type=val('posterType'),course=val('course'),session=val('session'),dur=val('duration'),elig=val('eligibility'),start=val('startDate'),last=val('lastDate'),phone=val('phone'),web=val('website'),extra=val('extra');
-document.getElementById('poster').innerHTML=`<div style="font-weight:900;letter-spacing:3px;font-size:24px">MGGU</div><h2>${type}</h2><h1>MAHATMA GANDHI GLOBAL VIDYAPEETH</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><h2>${course||'COURSE NAME'}</h2><p>${session?'Academic Session: '+session:''}</p><p>${dur?'Duration: '+dur:''} ${elig?' | Eligibility: '+elig:''}</p><p>${start?'Admissions From: '+start:''} ${last?' | Last Date: '+last:''}</p><p style="font-size:22px;font-weight:bold">${extra||'APPLY NOW'}</p><p>${phone?'Contact: '+phone:''}</p><p>${web}</p><small>For programme information and eligibility details, contact the admissions office.</small>`;
+document.getElementById('poster').innerHTML=`<div style="font-weight:900;letter-spacing:3px;font-size:24px">MGGU</div><h2>${type}</h2><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><h2>${course||'COURSE NAME'}</h2><p>${session?'Academic Session: '+session:''}</p><p>${dur?'Duration: '+dur:''} ${elig?' | Eligibility: '+elig:''}</p><p>${start?'Admissions From: '+start:''} ${last?' | Last Date: '+last:''}</p><p style="font-size:22px;font-weight:bold">${extra||'APPLY NOW'}</p><p>${phone?'Contact: '+phone:''}</p><p>${web}</p><small>For programme information and eligibility details, contact the admissions office.</small>`;
 }
 function downloadPosterText(){const text=document.getElementById('poster').innerText;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='MGGU-campaign.txt';a.click();URL.revokeObjectURL(a.href)}
 </script></body></html>
