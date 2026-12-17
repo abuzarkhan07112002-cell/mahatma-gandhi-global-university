@@ -30,29 +30,44 @@
 document.getElementById('verifyForm').onsubmit=async e=>{
  e.preventDefault();
  const form=e.currentTarget,d=Object.fromEntries(new FormData(form)),out=document.getElementById('verifyResult');
- out.textContent='Checking issued record…';
+ out.textContent='Checking record…';
  try{
   if(!window.supabaseClient)throw new Error('Verification service is unavailable.');
+  const number=d.number.trim();
   if(d.type==='Registration Certificate'){
-   const {data,error}=await supabaseClient.rpc('mggu_public_registration_lookup',{p_reg_no:d.number.trim()});
+   const {data,error}=await supabaseClient.rpc('mggu_public_registration_lookup',{p_reg_no:number});
    if(error)throw error;
    const x=data&&data[0];
-   if(!x){out.textContent='No registration record found for this number.';return;}
-   const box=document.createElement('section');box.className='mggu-card';
-   const h=document.createElement('h3');h.textContent='REGISTRATION RECORD';box.append(h);
-   [['Registration Number',x.registration_no],['Valid Until',x.valid_until],['Status',String(x.status||'').toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
-   out.replaceChildren(box);return;
+   if(x){
+    const box=document.createElement('section');box.className='mggu-card';
+    const h=document.createElement('h3');h.textContent='REGISTRATION RECORD';box.append(h);
+    [['Registration Number',x.registration_no],['Valid Until',x.valid_until],['Status',String(x.status||'').toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
+    out.replaceChildren(box);return;
+   }
+  }else{
+   const {data,error}=await supabaseClient.rpc('mggu_verify_document',{p_document_no:number});
+   if(error)throw error;
+   const x=data&&data[0];
+   if(x){
+    if(x.document_type!==d.type){out.textContent='The document number exists, but its recorded document type does not match your selection.';return;}
+    if(d.student&&String(x.student_name||'').toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Document number found, but the supplied student name does not match.';return;}
+    const box=document.createElement('section');box.className='mggu-card';
+    const h=document.createElement('h3');h.textContent='VERIFIED DOCUMENT RECORD';box.append(h);
+    [['Document Number',x.document_no],['Document Type',x.document_type],['Student Name',x.student_name],['Programme',x.course_name],['Passing Year',x.passing_year||'—'],['Issue Date',x.issue_date],['Status',String(x.status).toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
+    out.replaceChildren(box);return;
+   }
   }
-  const {data,error}=await supabaseClient.rpc('mggu_verify_document',{p_document_no:d.number.trim()});
-  if(error)throw error;
-  const x=data&&data[0];
-  if(!x){out.textContent='No issued document found for this number.';return;}
-  if(x.document_type!==d.type){out.textContent='The document number exists, but its recorded document type does not match your selection.';return;}
-  if(d.student&&x.student_name.toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Document number found, but the supplied student name does not match.';return;}
-  const box=document.createElement('section');box.className='mggu-card';
-  const h=document.createElement('h3');h.textContent='VERIFIED DOCUMENT RECORD';box.append(h);
-  [['Document Number',x.document_no],['Document Type',x.document_type],['Student Name',x.student_name],['Programme',x.course_name],['Passing Year',x.passing_year||'—'],['Issue Date',x.issue_date],['Status',String(x.status).toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
+  const {data:demo,error:demoError}=await supabaseClient.rpc('mggu_verify_demo_document',{p_document_no:number});
+  if(demoError)throw demoError;
+  const sample=demo&&demo[0];
+  if(!sample){out.textContent='No matching record found.';return;}
+  if(sample.document_type!==d.type){out.textContent='A demo record exists, but its document type does not match your selection.';return;}
+  if(d.student&&String(sample.student_name||'').toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Demo record found, but the supplied student name does not match.';return;}
+  const box=document.createElement('section');box.className='mggu-card';box.style.border='3px solid #b91c1c';box.style.background='#fff7f7';
+  const h=document.createElement('h3');h.textContent='DEMO RECORD — NOT VALID';box.append(h);
+  const warning=document.createElement('p');warning.textContent='TRAINING DATA ONLY. This is not an official registration, diploma, degree, certificate or academic result.';warning.style.fontWeight='800';warning.style.color='#991b1b';box.append(warning);
+  [['Document Number',sample.document_no],['Document Type',sample.document_type],['Demo Student',sample.student_name],['Sample Programme',sample.course_name],['Sample Roll Number',sample.roll_no],['Sample Date',sample.issue_date],['Verification Status','DEMO ONLY — NOT VALID']].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
   out.replaceChildren(box);
- }catch(err){out.textContent='Verification could not be completed: '+(err.message||err)+'. Confirm that the master SQL migration has been applied.';}
+ }catch(err){out.textContent='Verification could not be completed: '+(err.message||err);}
 };
 </script></main><footer>© 2026 MAHATMA GANDHI GLOBAL UNIVERSITY. All rights reserved.</footer></body></html>
