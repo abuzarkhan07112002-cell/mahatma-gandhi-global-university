@@ -28,9 +28,12 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from pglast import parse_sql
-          for name in ("MGGU_MASTER_SUPABASE_MIGRATION.sql", "MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql", "MGGU_EXTERNAL_REGISTRATION_APPROVAL_MIGRATION.sql", "MGGU_DOCUMENT_TYPES_EXPANSION_MIGRATION.sql"):
-              parse_sql(Path(name).read_text(encoding="utf-8"))
-              print(f"SQL syntax parsed: {name}")
+          files = sorted(Path(".").glob("MGGU_*.sql"))
+          if not files:
+              raise SystemExit("No MGGU SQL files found")
+          for path in files:
+              parse_sql(path.read_text(encoding="utf-8"))
+              print(f"SQL syntax parsed: {path}")
           PY
       - name: Check inline JavaScript syntax
         run: python tools/check_inline_js.py
