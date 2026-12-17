@@ -45,3 +45,11 @@ GitHub source-code के सुधार और static validation अलग स
 - `CNAME` repository में custom domain `mahatmagandhiglobalvidhyapeeth.in` पर सेट है; बाहरी HTTPS/domain endpoint इस जाँच में उपलब्ध नहीं हुआ, इसलिए DNS और certificate को verified नहीं माना गया।
 
 - 18 December 2026: function-by-function review found that the public `mggu_verify_college` RPC could return unapproved application rows. Live patch now returns only `public.colleges` records with `status = 'active'`; direct `PUBLIC` EXECUTE was revoked while `anon` and `authenticated` access was retained for public verification. Source record: `MGGU_PUBLIC_COLLEGE_VERIFICATION_HARDENING.sql`. Live function definition and role grants were checked after migration.
+
+## Demo records and document test centre — 18 December 2026
+- Created a separate demo-only schema in the existing MGGU project: 5 sample registrations and 20 demo documents (5 registration certificates, 3 diploma samples, 2 degree samples, 5 marksheets, 5 verification certificates).
+- Demo records are isolated in `mggu_demo_students` / `mggu_demo_documents`; they are not real admissions, real student profiles, real issued documents or qualification records. Every record is constrained to status `DEMO ONLY` and public lookup returns `DEMO ONLY — NOT VALID`.
+- Admin dashboard now links to `demo-records.html`, where admins can view all samples and print sample previews with permanent visible DEMO / NOT VALID watermarks.
+- Public `verification.html` can check demo numbers and explicitly labels matches as non-valid demo data. Sample degree/diploma layouts must never be used as official credentials.
+- Live verification: 5 demo students, 20 documents; 3 diploma, 2 degree, 5 verification samples; anon table SELECT denied, authenticated SELECT granted subject to admin RLS, public verification RPC enabled. `DEMO-DEG-003`, `DEMO-DIP-001` and `DEMO-VER-004` returned `DEMO ONLY — NOT VALID`.
+- Source setup: `MGGU_DEMO_RECORDS_SETUP.sql`. No Auth accounts/passwords were created for the demo names.
