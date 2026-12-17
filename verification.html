@@ -45,7 +45,9 @@ document.getElementById('verifyForm').onsubmit=async e=>{
     [['Registration Number',x.registration_no],['Valid Until',x.valid_until],['Status',String(x.status||'').toUpperCase()]].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
     out.replaceChildren(box);return;
    }
-  }else{
+   if(d.type==='Registration Certificate'){out.textContent='No matching registration record found.';return;}
+  }
+  if(d.type!=='Registration Certificate'){
    const {data,error}=await supabaseClient.rpc('mggu_verify_document',{p_document_no:number});
    if(error)throw error;
    const x=data&&data[0];
