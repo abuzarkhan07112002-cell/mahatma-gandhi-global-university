@@ -27,7 +27,7 @@
 <div class="mggu-note">Demo lookups are separately labelled DEMO ONLY and NOT VALID. They are isolated from real student and qualification records.</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <script>
-const codeParam=new URLSearchParams(location.search).get('code');if(codeParam){const form=document.getElementById('verifyForm');form.elements.number.value=codeParam;form.elements.type.value='Academic Verification Letter';}
+const codeParam=new URLSearchParams(location.search).get('number');if(codeParam){const form=document.getElementById('verifyForm');form.elements.number.value=codeParam;form.elements.type.value='Academic Verification Letter';}
 document.getElementById('verifyForm').onsubmit=async e=>{
  e.preventDefault();
  const form=e.currentTarget,d=Object.fromEntries(new FormData(form)),out=document.getElementById('verifyResult');
