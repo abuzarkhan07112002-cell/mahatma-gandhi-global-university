@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo Registration & Documents | MGGU</title><link rel="stylesheet" href="style.css">
+<style>
+.page-wrap{max-width:1200px;margin:24px auto;padding:0 16px}.notice{background:#fff4e5;border-left:5px solid #b45309;padding:14px;margin:16px 0;font-weight:700}
+.panel{background:#fff;border:1px solid #d8e2ec;border-radius:12px;padding:18px;margin:16px 0}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{padding:9px;border:1px solid #d8e2ec;text-align:left}th{background:#edf4fa}.btn{background:#0b568e;color:#fff;border:0;border-radius:6px;padding:9px 13px;cursor:pointer;margin:3px}.demo-doc{display:none;position:relative;overflow:hidden;min-height:650px;margin:22px auto;padding:48px;border:8px double #b38a35;background:#fffdf5;text-align:center;color:#17324d}
+.demo-doc:before{content:"DEMO ONLY • NOT VALID";position:absolute;top:42%;left:0;right:0;font-size:clamp(34px,7vw,76px);font-weight:900;color:rgba(180,40,40,.16);transform:rotate(-25deg);pointer-events:none;white-space:nowrap}
+.demo-doc>*{position:relative}.demo-doc h1{font-family:Georgia,serif}.demo-doc .doc-name{font-size:30px;font-weight:800;margin:26px}.demo-doc .meta{margin:20px auto;line-height:2}.demo-doc .warning{border:3px solid #b91c1c;color:#991b1b;font-size:20px;font-weight:900;padding:12px;margin:25px 0}
+@media print{body *{visibility:hidden!important}.demo-doc,.demo-doc *{visibility:visible!important}.demo-doc{display:block!important;position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none}}
+</style></head><body><header><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><p>DEMO REGISTRATION & DOCUMENT TEST CENTRE</p></header>
+<nav><a href="admin.html">Admin Dashboard</a><a href="verification.html">Public Verification</a></nav>
+<main class="page-wrap"><h2>Demo Registrations & Document Generator</h2>
+<div class="notice">TRAINING / SOFTWARE TEST DATA ONLY — NOT REAL STUDENTS, NOT VALID QUALIFICATIONS, NOT OFFICIAL DOCUMENTS. Every preview carries a permanent DEMO watermark. Do not use for admission, employment, licensing or legal verification.</div>
+<p id="message">Checking administrator access…</p>
+<section class="panel"><h3>Five Demo Registrations</h3><p>These records are separate from the real admission and student tables. No real student account or login is created.</p><div class="table-scroll"><table><thead><tr><th>Demo ID</th><th>Student</th><th>Programme (sample)</th><th>Registration</th><th>Roll No.</th><th>Documents</th></tr></thead><tbody id="students"></tbody></table></div></section>
+<section class="panel"><h3>Demo Documents (20 records)</h3><p>Registration certificates, diploma samples, degree samples, marksheets and verification certificates can be previewed and printed as watermarked test layouts.</p><div class="table-scroll"><table><thead><tr><th>Document Number</th><th>Type</th><th>Student</th><th>Programme</th><th>Status</th><th>Action</th></tr></thead><tbody id="documents"></tbody></table></div></section>
+<section id="preview" class="demo-doc"><h1>MAHATMA GANDHI GLOBAL UNIVERSITY</h1><h2 id="docType">SAMPLE DOCUMENT</h2><div class="warning">DEMO ONLY — NOT VALID — NOT AN OFFICIAL QUALIFICATION</div><p>This sample is generated solely to test the website's document preview and verification workflow.</p><div class="doc-name" id="docName"></div><p>Father's Name: <b id="docFather"></b></p><h2 id="docCourse"></h2><div class="meta">Registration No.: <b id="docReg"></b><br>Roll No.: <b id="docRoll"></b><br>Document No.: <b id="docNo"></b><br>Sample Issue Date: <b id="docDate"></b><br>Sample Result: <b>DEMO PASS</b></div><div class="warning">NOT VALID FOR ANY PURPOSE</div><p>Software demonstration only. No academic credit, statutory recognition, affiliation or degree-awarding authority is represented or conferred by this sample.</p><p style="margin-top:48px">SYSTEM GENERATED DEMO PREVIEW — NO SIGNATURE / NO SEAL</p></section>
+<div class="no-print"><button class="btn" id="printDoc" type="button" disabled>Print / Save Demo PDF</button></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<script>
+const $=id=>document.getElementById(id);let selectedDoc=null;
+function cell(tr,value){const td=document.createElement('td');td.textContent=value??'—';tr.append(td);return td;}
+(async()=>{try{
+ const admin=await MGGU.requireRole('admin');if(!admin)return;
+ $('message').textContent='Admin verified. Loading isolated demo data…';
+ const {data:students,error:se}=await supabaseClient.from('mggu_demo_students').select('*').order('demo_code');if(se)throw se;
+ const {data:docs,error:de}=await supabaseClient.from('mggu_demo_documents').select('id,document_no,document_type,issue_date,status,mggu_demo_students(demo_code,student_name,father_name,course_name,registration_no,roll_no)').order('document_no');if(de)throw de;
+ const byId=new Map((students||[]).map(s=>[s.id,s]));
+ (students||[]).forEach(s=>{const tr=document.createElement('tr');cell(tr,s.demo_code);cell(tr,s.student_name);cell(tr,s.course_name);cell(tr,s.registration_no);cell(tr,s.roll_no);cell(tr,(docs||[]).filter(d=>d.mggu_demo_students?.registration_no===s.registration_no).length+' demo docs');$('students').append(tr);});
+ (docs||[]).forEach(d=>{const s=d.mggu_demo_students||{};const tr=document.createElement('tr');cell(tr,d.document_no);cell(tr,d.document_type);cell(tr,s.student_name);cell(tr,s.course_name);cell(tr,'DEMO ONLY');const action=cell(tr,'');const btn=document.createElement('button');btn.className='btn';btn.textContent='Preview';btn.onclick=()=>showDoc(d,s);action.append(btn);$('documents').append(tr);});
+ $('message').textContent='Loaded '+students.length+' demo registrations and '+docs.length+' watermarked demo documents. These are not live student/qualification records.';
+ $('printDoc').disabled=false;
+ }catch(e){$('message').textContent='Could not load demo records: '+(e.message||e);}})();
+function showDoc(d,s){selectedDoc=d;$('docType').textContent=d.document_type.toUpperCase();$('docName').textContent=s.student_name||'Demo Student';$('docFather').textContent=s.father_name||'—';$('docCourse').textContent=s.course_name||'Sample programme';$('docReg').textContent=s.registration_no||'—';$('docRoll').textContent=s.roll_no||'—';$('docNo').textContent=d.document_no;$('docDate').textContent=d.issue_date;$('preview').style.display='block';$('preview').scrollIntoView({behavior:'smooth'});}
+$('printDoc').onclick=()=>{if(!$('preview').style.display||$('preview').style.display==='none'){alert('Choose a document Preview first.');return;}window.print();};
+</script></body></html>
