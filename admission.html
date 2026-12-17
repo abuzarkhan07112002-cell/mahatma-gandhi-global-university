@@ -5,77 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admission Enquiry - MAHATMA GANDHI GLOBAL VIDYAPEETH</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+      .admission-important{margin:24px 0 14px;padding:12px 14px;background:#fff8e9;border-left:4px solid #b87912;border-radius:6px;font-size:12px;line-height:1.5;color:#493b24}
+      .admission-consent{display:flex;align-items:flex-start;gap:9px;margin:12px 0 18px;font-size:13px;line-height:1.45;color:#263445}
+      .admission-consent input{width:auto;min-width:17px;margin:2px 0 0}
+    </style>
 </head>
 <body>
-
 <header><img src="assets/mggu-emblem.png" alt="MGGU Logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle">
     <h1>MAHATMA GANDHI GLOBAL VIDYAPEETH</h1>
 <div class="mggu-ministry-lines" style="font-size:12px;line-height:1.45;margin:5px auto;color:inherit;font-weight:600"></div>
     <p>Online Admission Portal</p>
 </header>
-
 <nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About Us</a>
-    <a href="courses.html">Courses</a>
-    <a href="admission.html">Admission</a>
-    
-    <a href="student.html">Student Zone</a>
-    <a href="college.html">College / Franchise</a>
-    <a href="examination.html">Examination</a>
-    <a href="verification.html">Certificate Verification</a>
-    <a href="registration.html">Registration</a>
-    <a href="marketing.html">Marketing</a>
-    <a href="contact.html">Contact Us</a>
-    <a href="admin-login.html" class="admin-nav-link">Admin Login</a><a href="gallery.html">Gallery</a></nav>
-
+    <a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Courses</a><a href="admission.html">Admission</a>
+    <a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="verification.html">Certificate Verification</a><a href="registration.html">Registration</a><a href="marketing.html">Marketing</a><a href="contact.html">Contact Us</a><a href="admin-login.html" class="admin-nav-link">Admin Login</a><a href="gallery.html">Gallery</a>
+</nav>
 <main>
     <h2>Online Admission Form</h2>
-    <p>Fill in your details carefully.</p><p>Already have a student login? <a href="student-login.html">Sign in</a>. New students can <a href="student-login.html">create a student account</a> first and use the same email in this enquiry.</p>
-
-   
+    <p>Fill in your details carefully.</p>
+    <p>Already have a student login? <a href="student-login.html">Sign in</a>. New students can <a href="student-login.html">create a student account</a> first and use the same email in this enquiry.</p>
 <form id="admissionForm">
-
-    <label>Student Full Name *</label>
-    <input type="text" id="full_name" required>
-
-    <label>Mobile Number *</label>
-    <input type="tel" id="mobile" required>
-
-    <label>Email Address</label>
-    <input type="email" id="email">
-
+    <label>Student Full Name *</label><input type="text" id="full_name" required>
+    <label>Mobile Number *</label><input type="tel" id="mobile" required>
+    <label>Email Address</label><input type="email" id="email">
     <label>Select Course *</label>
-<input type="text" id="course" list="courseList" placeholder="Search and select course" required>
-<datalist id="courseList">
-    <option value="Certificate in Medical Laboratory Technology">
-    <option value="Diploma in Medical Laboratory Technology">
-    <option value="Diploma in Physiotherapy">
-    <option value="Diploma in Nursing Assistant">
-    <option value="Diploma in Operation Theatre Technology">
-    <option value="Diploma in X-Ray Technology">
-    <option value="Diploma in ECG Technology">
-    <option value="Diploma in Dialysis Technology">
-</datalist>
-    <label>Qualification</label>
-    <input type="text" id="qualification">
+    <input type="text" id="course" list="courseList" placeholder="Search and select course" required>
+    <datalist id="courseList">
+      <option value="Certificate in Medical Laboratory Technology">
+      <option value="Diploma in Medical Laboratory Technology">
+      <option value="Diploma in Physiotherapy">
+      <option value="Diploma in Nursing Assistant">
+      <option value="Diploma in Operation Theatre Technology">
+      <option value="Diploma in X-Ray Technology">
+      <option value="Diploma in ECG Technology">
+      <option value="Diploma in Dialysis Technology">
+    </datalist>
+    <label>Qualification</label><input type="text" id="qualification">
+    <label>City / District</label><input type="text" id="city_district">
+    <label>Additional Details</label><textarea id="message" rows="4"></textarea>
 
-    <label>City / District</label>
-    <input type="text" id="city_district">
-
-    <label>Additional Details</label>
-    <textarea id="message" rows="4"></textarea>
-
-    <button type="submit">Submit Enquiry</button>
-
-    <p id="formMessage"></p>
-
+    <section class="admission-important" aria-labelledby="admission-important-title">
+      <h3 id="admission-important-title" style="font-size:14px;margin:0 0 6px;color:#493b24">Important Information</h3>
+      <p>This website provides programme information and student-service facilities. Before applying, paying fees, or relying on any qualification, independently confirm the institution’s current legal status, programme approvals, affiliation and degree-awarding authority from the competent statutory authorities and current official orders. Submission of this enquiry does not confirm admission, enrolment, programme approval or eligibility for any qualification. The office will review the enquiry and contact the applicant.</p>
+    </section>
+    <label class="admission-consent"><input type="checkbox" id="importantInfoConsent" required><span>I have read and understood the Important Information above. I understand that submitting this form is only an enquiry/application and is not an admission confirmation.</span></label>
+    <button type="submit">Submit Admission Enquiry</button>
+    <p id="formMessage" role="status" aria-live="polite"></p>
 </form>
-
 <script>
 document.getElementById("admissionForm").addEventListener("submit", async function(event) {
   event.preventDefault();
   const form=this, msg=document.getElementById('formMessage'), btn=form.querySelector('button[type="submit"]');
+  if(!document.getElementById('importantInfoConsent').checked){msg.textContent='Please read and accept the Important Information before submitting.';return;}
   btn.disabled=true; msg.textContent='Submitting application enquiry…';
   try {
     if(!window.supabaseClient) throw new Error('Database connection is unavailable.');
@@ -90,16 +72,9 @@ document.getElementById("admissionForm").addEventListener("submit", async functi
   finally { btn.disabled=false; }
 });
 </script>
-
 </main>
-
-<footer>
-    
-</footer>
+<footer></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
-
-
-
 </body>
 </html>
