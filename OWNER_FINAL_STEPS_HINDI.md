@@ -37,7 +37,9 @@ GitHub source-code के सुधार और static validation अलग स
 
 ## अतिरिक्त live security hardening — 18 December 2026
 - Verified MGGU project में trigger/event-only SECURITY DEFINER functions के direct EXECUTE grants `PUBLIC`, `anon`, और `authenticated` से revoke किए गए: `mggu_handle_new_user`, `mggu_log_registration_renewal`, `mggu_protect_student_profile_fields`, `rls_auto_enable`।
-- Post-change verification में चारों functions पर `anon_exec=false` और `auth_exec=false` मिला।
+- Post-change verification में चारों trigger/event functions पर `anon_exec=false` और `auth_exec=false` मिला।
+- अतिरिक्त audit में `mggu_is_college()` केवल signed-in role-check helper पाया गया; इसका `PUBLIC` और `anon` EXECUTE grant revoke किया। Verification: `anon_exec=false`, `authenticated_exec=false`।
 - Source-control record: `MGGU_LIVE_TRIGGER_FUNCTION_HARDENING.sql`। यह change live database पर पहले ही लागू है; इसे चलाने के लिए owner से कोई कदम अपेक्षित नहीं।
 - Supabase Security Advisor में अभी intentional public verification RPCs (`mggu_public_registration_lookup`, `mggu_verify_college`, `mggu_verify_document`) और role-checked authenticated SECURITY DEFINER RPCs की warnings बची हैं। इनका EXECUTE blanket revoke करने से सार्वजनिक verification और portal workflows टूट सकते हैं; इन्हें बिना function-by-function policy review के नहीं हटाया गया।
 - Leaked-password protection अभी disabled है; इसे Auth provider settings में project owner के dashboard से enable करना शेष है।
+- `CNAME` repository में custom domain `mahatmagandhiglobalvidhyapeeth.in` पर सेट है; बाहरी HTTPS/domain endpoint इस जाँच में उपलब्ध नहीं हुआ, इसलिए DNS और certificate को verified नहीं माना गया।
