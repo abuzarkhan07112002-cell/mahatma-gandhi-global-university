@@ -21,6 +21,9 @@ These are source-code observations. They do not prove that the live database cur
 
 The owner reports that the consolidated Master SQL was run in the intended Supabase project. The SQL Editor screenshot showed “Success. No rows returned” at the final COMMIT. Follow-up Table Editor screenshots show the new module tables, including registration_records, registration_renewal_history, student_academic_records, student_document_requests, student_exam_results, exam_hall_tickets, exam_question_papers, exam_questions, fee_payments and college_applications. The student_profiles table visibly contains two records.
 
+### Follow-up source fix — 17 December 2026
+A source review found that the Master SQL's original `mggu_approve_admission` function did not safely handle an existing student login/profile already linked to another admission. It could attempt a duplicate `student_profiles.user_id` insert and fail approval. The Master SQL source has now been updated to match the safer shared-login implementation. This repository edit does not change the live database. For the already-migrated live project, apply only `MGGU_FIX_SHARED_LOGIN_ADMISSION_APPROVAL.sql` in the intended Supabase SQL Editor; do not rerun the Master SQL. The patch preserves existing student rows and avoids transferring a login already attached to a different admission.
+
 This is evidence that the SQL execution completed and the listed tables are visible; it is not a substitute for runtime verification of each RPC, policy, storage rule, Auth role or user workflow. Do not rerun the Master SQL. Preserve the existing student/document/exam records.
 
 ## Next verification
