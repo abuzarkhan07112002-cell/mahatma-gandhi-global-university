@@ -53,3 +53,10 @@ Latest commit: `c562b69cbce21d24de278ca33379adbd50cca9d8`
 - Audited public SECURITY DEFINER verification functions. `mggu_verify_college` previously returned college-application rows regardless of approval status.
 - Applied a live migration so public lookup returns only active records from `public.colleges`; `PUBLIC` direct EXECUTE was revoked and intended `anon` / `authenticated` execute grants retained.
 - Source SQL: `MGGU_PUBLIC_COLLEGE_VERIFICATION_HARDENING.sql`. Post-migration function definition and execute privileges were verified.
+
+## Demo registration/document test module — 18 December 2026
+- Added isolated demo tables and seeded 5 synthetic registrations plus 20 sample documents. No records were added to the live admission, student, registration or issued-document tables.
+- Added admin-only `demo-records.html` linked from the admin dashboard; it lists demo registrations/documents and prints clearly watermarked sample layouts.
+- Added public demo verification fallback with explicit `DEMO ONLY — NOT VALID` output. Demo verification function tested for sample diploma, degree and verification documents.
+- Verified row counts and table grants: 5 students, 20 documents; anon cannot SELECT demo tables; authenticated SELECT is still subject to admin-only RLS; public verification RPC can only return demo-labelled records.
+- Setup SQL is versioned at `MGGU_DEMO_RECORDS_SETUP.sql`. No demo Auth users were created.
