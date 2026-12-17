@@ -34,3 +34,10 @@ GitHub source-code के सुधार और static validation अलग स
 
 ## Production gate
 ऊपर के live Auth/RLS/storage/end-to-end tests और कानूनी/कोर्स जाँच पूरी होने तक real student data, live fee collection या official qualification documents का उपयोग न करें।
+
+## अतिरिक्त live security hardening — 18 December 2026
+- Verified MGGU project में trigger/event-only SECURITY DEFINER functions के direct EXECUTE grants `PUBLIC`, `anon`, और `authenticated` से revoke किए गए: `mggu_handle_new_user`, `mggu_log_registration_renewal`, `mggu_protect_student_profile_fields`, `rls_auto_enable`।
+- Post-change verification में चारों functions पर `anon_exec=false` और `auth_exec=false` मिला।
+- Source-control record: `MGGU_LIVE_TRIGGER_FUNCTION_HARDENING.sql`। यह change live database पर पहले ही लागू है; इसे चलाने के लिए owner से कोई कदम अपेक्षित नहीं।
+- Supabase Security Advisor में अभी intentional public verification RPCs (`mggu_public_registration_lookup`, `mggu_verify_college`, `mggu_verify_document`) और role-checked authenticated SECURITY DEFINER RPCs की warnings बची हैं। इनका EXECUTE blanket revoke करने से सार्वजनिक verification और portal workflows टूट सकते हैं; इन्हें बिना function-by-function policy review के नहीं हटाया गया।
+- Leaked-password protection अभी disabled है; इसे Auth provider settings में project owner के dashboard से enable करना शेष है।
