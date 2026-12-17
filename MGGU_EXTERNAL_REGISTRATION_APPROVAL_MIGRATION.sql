@@ -24,8 +24,12 @@ create table if not exists public.external_registration_submissions (
   updated_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint external_approval_date_required check (
-    external_status <> 'approved' or external_approval_date is not null
+  constraint external_approval_evidence_required check (
+    external_status <> 'approved' or (
+      external_approval_date is not null
+      and nullif(btrim(external_certificate_no), '') is not null
+      and nullif(btrim(external_certificate_storage_path), '') is not null
+    )
   )
 );
 
