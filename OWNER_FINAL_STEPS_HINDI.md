@@ -78,3 +78,12 @@ GitHub source-code के सुधार और static validation अलग स
 - Added separate placeholder positions in the student issued-document print view and demo preview for (a) approved Mahatma Gandhi portrait/emblem/stamp artwork, (b) Authorized Signatory 1, and (c) Authorized Signatory 2.
 - These are intentionally placeholders only. No Gandhi seal, institutional seal, handwritten signature or authority has been fabricated or applied. The demo page retains its permanent DEMO ONLY / NOT VALID watermark.
 - To complete the artwork, the owner must provide the approved stamp/emblem image and both signatory image files, plus the exact printed names and designations for each signatory and confirmation that each signer has authorized use. Only then can the image assets be placed into the template. The current issued-document page remains an issuance record, not an official award certificate.
+
+
+## Approved MGGV document layout + website address footer — 18 December 2026
+- Owner confirmed the Hindi name spelling **महात्मा गांधी ग्लोबल विद्यापीठ** and the blue monochrome Gandhi emblem layout with two flanking signatory positions.
+- Updated the student issued-document print view and demo document preview to show the MGGV blue-seal placeholder and the printed signatory identities: Dr Manish Jain — Vice Chancellor; Dr Amol Kharale — Registrar.
+- The signatory lines remain blank until the two office-holders provide their own handwritten signature artwork and authorize its use. No generated/fabricated signature is used as an actual signature. The central stamp remains an artwork placeholder pending the institution-approved seal/emblem image.
+- Added a location-pin address footer to the main site pages and student/admin/verification/document pages: **Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024**.
+- Demo preview retains permanent **DEMO ONLY — NOT VALID** watermark and disclaimer. No demo record becomes an official qualification.
+- Source changes saved in GitHub. A new workflow run was not returned for the latest commit in this check; do not mark deployment or full browser print testing as passed yet.
