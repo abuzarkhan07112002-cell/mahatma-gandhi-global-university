@@ -31,12 +31,12 @@ BEGIN
     IF v_subject_count=0 OR v_subject_max<>NEW.maximum_marks OR v_subject_obtained<>NEW.marks_obtained THEN
       RAISE EXCEPTION 'Subject totals must match the overall maximum and obtained marks.';
     END IF;
-    IF NEW.result_status='pass' AND v_has_failed THEN
+    IF NEW.result_status='published' THEN
+      NEW.result_status := CASE WHEN v_has_failed THEN 'fail' ELSE 'pass' END;
+    ELSIF NEW.result_status='pass' AND v_has_failed THEN
       RAISE EXCEPTION 'Result status cannot be Pass when a subject is below its pass marks.';
     ELSIF NEW.result_status='fail' AND NOT v_has_failed THEN
       RAISE EXCEPTION 'Result status cannot be Fail when all subjects meet pass marks.';
-    ELSIF NEW.result_status='published' AND v_has_failed THEN
-      RAISE EXCEPTION 'A failed subject must produce a Fail result, not Published.';
     END IF;
   END IF;
   NEW.updated_at:=now();
