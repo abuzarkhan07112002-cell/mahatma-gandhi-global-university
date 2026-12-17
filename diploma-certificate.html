@@ -26,7 +26,7 @@
 <section id="certWorkspace" class="mggu-card" hidden><h3>Certificate / Degree / Diploma Details</h3><form id="certForm" class="mggu-form">
 <label>Document Type<select name="type"><option>DEGREE CERTIFICATE</option><option>DIPLOMA CERTIFICATE</option><option>COURSE COMPLETION CERTIFICATE</option><option>PROVISIONAL CERTIFICATE</option></select></label>
 <label>Student Name<input required name="name"></label><label>Father Name<input name="father"></label><label>Mother Name<input name="mother"></label><label>Course / Programme<input required name="course"></label><label>Registration Number<input required name="reg"></label><label>Roll Number<input name="roll"></label><label>Admission From<input type="date" name="from"></label><label>Passing Date<input type="date" name="to"></label><label>Passing Year<input name="year"></label><label>Division / Result<input name="division"></label><label>Document Serial Number<input name="serial"></label>
-<button type="button" id="fetchReg" class="mggu-btn gold">Fetch Registration Record</button><button class="mggu-btn">Generate Document Preview</button><button type="button" id="issueDocument" class="mggu-btn gold">Save Draft for Approval</button><button type="button" class="mggu-btn gold" onclick="window.print()">Print / Save PDF</button></form><p id="certMsg" aria-live="polite"></p></section>
+<button type="button" id="fetchReg" class="mggu-btn gold">Fetch Registration Record</button><button class="mggu-btn">Generate Document Preview</button><button type="button" id="issueDocument" class="mggu-btn gold">Save Draft for Approval</button><button type="button" id="approveDocument" class="mggu-btn">Approve &amp; Issue Document</button><button type="button" class="mggu-btn gold" onclick="window.print()">Print / Save PDF</button></form><p id="certMsg" aria-live="polite"></p></section>
 <section id="docPreview" class="mggu-card" hidden style="background:#fffdf5;border:8px double #b38a35;padding:28px;text-align:center">
 <img src="assets/mggu-emblem.png" alt="MGGU logo" style="width:60px;height:60px;object-fit:contain">
 <h1 style="font-family:Georgia;color:#092d50">MAHATMA GANDHI GLOBAL VIDYAPEETH</h1>
@@ -78,6 +78,22 @@ document.getElementById('certForm').onsubmit=e=>{
  for(let k in map)document.getElementById(map[k]).textContent=d[k]||'—';
  document.getElementById('docPreview').scrollIntoView({behavior:'smooth'});
 };
+document.getElementById('approveDocument').addEventListener('click',async()=>{
+ const msg=document.getElementById('certMsg'),btn=document.getElementById('approveDocument');btn.disabled=true;
+ try{
+  const admin=await MGGU.requireRole('admin');if(!admin)return;
+  const no=document.getElementById('certForm').elements['serial'].value.trim();
+  if(!no)throw new Error('Enter the saved draft document serial number.');
+  if(!window.confirm('Issue this document now? Confirm that the qualification, issuer authority, student records and all required approvals have been independently verified.'))return;
+  const {data:row,error:findError}=await supabaseClient.from('issued_documents').select('id,status').eq('document_no',no).single();
+  if(findError)throw findError;
+  if(row.status!=='draft')throw new Error('Only a draft document can be issued.');
+  const {error:updateError}=await supabaseClient.from('issued_documents').update({status:'issued',issue_date:new Date().toISOString().slice(0,10),issued_by:admin.user_id,remarks:'Approved and issued by authorized administrator after final verification.'}).eq('id',row.id).eq('status','draft');
+  if(updateError)throw updateError;
+  msg.textContent='Document marked as issued. Public verification will now return this record. Ensure the final approved PDF, authorized signature and institutional seal are applied through the approved process.';
+ }catch(e){msg.textContent='Could not issue document: '+(e.message||e);}
+ finally{btn.disabled=false;}
+});
 document.getElementById('issueDocument').addEventListener('click',async()=>{
  const msg=document.getElementById('certMsg'),btn=document.getElementById('issueDocument');btn.disabled=true;
  try{
