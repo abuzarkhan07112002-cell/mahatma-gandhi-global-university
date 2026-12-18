@@ -81,7 +81,7 @@ function showMgguCourseInfo(){
 }
 mgguCourseInput.addEventListener('change',showMgguCourseInfo);
 mgguCourseInput.addEventListener('input',showMgguCourseInfo);
-loadMgguCourses();
+window.addEventListener('DOMContentLoaded',loadMgguCourses,{once:true});
 document.getElementById("admissionForm").addEventListener("submit", async function(event) {
   event.preventDefault();
   const form=this, msg=document.getElementById('formMessage'), btn=form.querySelector('button[type="submit"]');
