@@ -1,8 +1,8 @@
 MGGU WEBSITE — PROJECT GUIDE (17 DECEMBER 2026)
 
-Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
+Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-Vidyapeeth
 Branch: main
-GitHub Pages preview: https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-university/
+GitHub Pages preview: https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-Vidyapeeth/
 Custom domain configured in repository: mahatmagandhiglobalvidhyapeeth.in
 
 PROJECT STATUS
@@ -43,5 +43,5 @@ SAFETY
 
 BRANDING UPDATE — 18 DECEMBER 2026
 - Visible name is Mahatma Gandhi Global Vidyapeeth.
-- The old University-worded raster emblem was removed. Portal pages now use assets/mggv-emblem.svg.
+- The old Vidyapeeth-worded raster emblem was removed. Portal pages now use assets/mggv-emblem.svg.
 - The GitHub repository slug remains unchanged to avoid breaking existing Pages URLs and integrations.
