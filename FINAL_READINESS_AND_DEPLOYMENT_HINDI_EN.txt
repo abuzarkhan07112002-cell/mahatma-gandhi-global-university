@@ -46,3 +46,12 @@ BRANDING UPDATE — 18 DECEMBER 2026
 - Old full University name was not found in the 51 HTML page sources.
 - Replaced the old University-worded emblem with assets/mggv-emblem.svg and removed the obsolete raster asset.
 - Existing repository slug and custom domain were preserved to avoid breaking published URLs.
+
+
+LIVE AUDIT & BRANDING RELEASE — 18 DECEMBER 2026
+- Approved display name: Mahatma Gandhi Global Vidyapeeth.
+- 50 HTML pages scanned; no old full English/Hindi institution name remains in page source.
+- Old University-worded emblem asset removed; all page references now use assets/mggv-emblem.svg.
+- Existing Supabase project is ACTIVE_HEALTHY; 34/34 public tables have RLS enabled, 65 public policies are present, and no critical advisor finding was returned.
+- GitHub validation run 50241153975 and Pages deployment run 50241152438 succeeded on branding commit e3a3a3577e8e381f457fa353fe3b98d1edb83fb8.
+- Remaining production gates: owner-session Auth/RLS/storage and full browser E2E tests, Auth email/redirect settings, custom-domain DNS/HTTPS verification, final approved course/fee reconciliation, independent legal recognition/approval verification, and owner-approved central institutional stamp artwork. Leaked-password protection remains disabled. Online payment gateway/webhook is not implemented.
