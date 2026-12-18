@@ -103,3 +103,12 @@ GitHub source-code के सुधार और static validation अलग स
 - Public Verification now auto-detects a document number by trying registration lookup and then issued-document lookup when no document type is selected. Previously, auto-detect could stop after a registration miss and fail to check an academic document.
 - GitHub source files updated: `document-studio.html`, `verification.html`, `MGGU_CENTRAL_DOCUMENT_STUDIO.sql`, and `MGGU_RESULT_VALIDATION_AND_PERCENTAGE.sql`. Live SQL patches applied to the connected MGGU Supabase project.
 - Static validation and GitHub Pages deployment must finish for the latest commit before calling these changes live. Authenticated end-to-end PDF issue/download and external verification still require a permitted admin/student test session; no real student documents have been issued by these code changes.
+
+
+## अंतिम read-only audit — 18 December 2026
+- Existing Supabase project `mggu-university-system` `ACTIVE_HEALTHY` है। 34/34 public tables पर RLS enabled और 65 public policies मौजूद हैं; कोई critical advisor finding नहीं मिली। इस audit में कोई SQL/data परिवर्तन नहीं किया गया।
+- Security warnings में public verification RPCs और authenticated SECURITY DEFINER RPCs शामिल हैं। जाँचे गए admin actions में `auth.uid()` और admin-role checks हैं; public verification functions सीमित verification fields लौटाते हैं। Leaked-password protection अभी disabled है और owner को Supabase Auth settings में enable करना होगा।
+- Performance warnings (RLS init-plan, multiple permissive policies, duplicate index और unindexed foreign keys) मौजूद हैं; इन्हें बिना regression-tested migration के नहीं बदला गया।
+- 50 HTML pages में पुराने English/Hindi full institution name की कोई occurrence नहीं मिली। सभी पुराने logo references नए `assets/mggv-emblem.svg` पर बदले गए और पुराना University-worded PNG हटाया गया।
+- Branding commit `e3a3a3577e8e381f457fa353fe3b98d1edb83fb8` पर project validation run `50241153975` और Pages deployment run `50241152438` सफल रहे। CNAME सुरक्षित रखा गया; custom-domain DNS/HTTPS अभी अलग से verify करना है।
+- अभी भी production gate: owner-controlled Admin/Student/College login व RLS isolation tests, admission-to-profile, fees, exam/result/hall-ticket और document issue/download का browser E2E test, Auth email/redirect settings, private storage cross-user test, approved course/fee prospectus reconciliation, legal/recognition verification और approved institutional stamp artwork। Online payment gateway/webhook मौजूद नहीं है।
