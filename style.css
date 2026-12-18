@@ -623,7 +623,7 @@ header p {
 button:disabled { opacity:.65; cursor:not-allowed; }
 
 
-/* FIX: centered, responsive university title on Home and About pages only */
+/* FIX: centered, responsive Vidyapeeth title on Home and About pages only */
 body.mggu-main-header-page > header {
     display: flex;
     flex-direction: column;
