@@ -109,3 +109,20 @@ Latest branding commit: `e3a3a3577e8e381f457fa353fe3b98d1edb83fb8`
 - These results confirm automated source checks and Pages deployment only. They do not constitute full live browser, account-role, Supabase workflow, custom-domain HTTPS, or legal/approval testing.
 - Full live end-to-end testing remains pending; Production Ready status must remain **No / Not yet** until the production gates listed above are independently completed.
 - Homepage header was corrected to remove unverified Ministry of Health & Family Welfare and government order references. Do not restore those claims without reviewed documentary authorization.
+
+
+## विस्तृत लाइव ऑडिट और सुरक्षित सुधार — 18 दिसम्बर 2026
+- पिछली queued जाँचों की पुष्टि: commit `a7202c74753ef247ead82d96350194541e91aeaa` पर GitHub Actions validation run `50392112212` **success** और Pages deployment run `50392111056` **success**।
+- Homepage से अप्रमाणित Ministry of Health & Family Welfare / सरकारी आदेश-संबंधी दावे हटाए गए। इन्हें प्रमाणित सरकारी अनुमति की समीक्षा के बिना वापस न जोड़ें।
+- Student Login browser-tab title को MGGV किया गया।
+- Supabase live audit में project `ACTIVE_HEALTHY`; 551 courses, 4 admissions, 4 student profiles; 2 profiles unlinked पाए गए। Colleges 0, fee invoices/payments 0, exam timetables/question papers/hall tickets 0, issued documents 0 मिले।
+- एक गंभीर account-linking logic defect मिला: admission approval function `applicant_user_id` को Student role जाँचे बिना स्वीकार कर सकती थी। इसे नई migration `20261218213115_guard_admission_student_account_role` से ठीक किया गया। अब केवल `profiles.role='student'` वाले Auth account को student profile से link किया जा सकता है; invalid Admin/College account id को छोड़कर verified student email match खोजा जाता है।
+- Migration के बाद read-only verification: Student-role guard मौजूद; anon को function EXECUTE नहीं; authenticated को EXECUTE है। Course/admission/student-profile counts अपरिवर्तित रहे (551/4/4)। कोई course, admission, profile या payment record बदला/मिटाया नहीं गया।
+- नया source patch `MGGU_GUARD_ADMISSION_STUDENT_ACCOUNT_ROLE.sql` जोड़ा गया। Master SQL source में भी यही guard शामिल किया गया है, लेकिन Master SQL को दोबारा चलाना नहीं है।
+- Supabase Security Advisor में critical findings 0 हैं। Warning-level SECURITY DEFINER function exposure review, duplicate index और multiple permissive policy performance warnings अभी review backlog में हैं। Auth leaked-password protection को project owner settings में enable/verify करना बाकी है।
+- Data audit में एक existing student profile Admin-role account से linked मिला और 2 profiles unlinked हैं। इन records को बिना identity verification/owner approval के बदलना सुरक्षित नहीं; इन्हें manual reconciliation के लिए pending रखा गया है।
+- Live browser E2E परीक्षण अभी पूरा नहीं हुआ: dedicated test Student/College accounts, browser session testing और role-isolation evidence उपलब्ध नहीं है। College, invoice, payment, timetable, question-paper, hall-ticket और issued-document tables में live records शून्य हैं, इसलिए इनके वास्तविक workflows को सफल घोषित नहीं किया जा सकता।
+- Custom-domain HTTPS इस environment से independently verify नहीं हो सका; DNS/network lookup उपलब्ध नहीं था। GitHub Pages workflow deployment success को custom-domain certificate proof न मानें।
+- Online payment gateway/webhook अभी implemented नहीं है; वर्तमान fee receipt flow admin-entered payment है।
+- Production Ready: **नहीं**। जब तक role-isolation, account-link reconciliation, browser E2E, Auth security settings, custom-domain HTTPS, prospectus fee reconciliation और कानूनी/approval verification पूर्ण न हों, इसे production-ready न बताएं।
+- सुरक्षा: Master SQL दोबारा न चलाएँ; real student data/fees/official qualification documents का production use तब तक न करें जब तक संबंधित live और legal gates pass न हों।
