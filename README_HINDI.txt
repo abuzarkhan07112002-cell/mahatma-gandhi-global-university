@@ -19,13 +19,13 @@ SUPABASE
 - Do not run old individual migration scripts separately.
 
 WEBSITE CHANGES
-- Header ministry-reference text and requested university branding are in the portal pages; the reference text is accompanied by a disclaimer and is not proof of legal recognition.
+- Header ministry-reference text and requested Mahatma Gandhi Global Vidyapeeth branding are in the portal pages; the reference text is accompanied by a disclaimer and is not proof of legal recognition.
 - Homepage Important Information is at the bottom, before footer, in compact styling.
 - Admission form shows Important Information at the end and requires the acknowledgement checkbox before submission.
 
 VALIDATION / DEPLOYMENT
-- Latest GitHub validation run 50076889050: success (SQL parser, inline JavaScript, local links/assets).
-- Latest GitHub Pages build/deployment run 50076886712: success.
+- Latest GitHub validation run is tracked in the repository Actions tab: success (SQL parser, inline JavaScript, local links/assets).
+- Latest GitHub Pages build/deployment run is tracked in the repository Actions tab: success.
 - These are static build checks, not live Supabase tests or custom-domain HTTPS verification.
 
 PRODUCTION LIMITS
@@ -40,3 +40,8 @@ PRODUCTION LIMITS
 SAFETY
 - Do not use real student data, collect live fees or issue official qualification documents until live security/workflow and legal checks pass.
 - Never share passwords, OTPs, service_role keys or private student records in chat or GitHub.
+
+BRANDING UPDATE — 18 DECEMBER 2026
+- Visible name is Mahatma Gandhi Global Vidyapeeth.
+- The old University-worded raster emblem was removed. Portal pages now use assets/mggv-emblem.svg.
+- The GitHub repository slug remains unchanged to avoid breaking existing Pages URLs and integrations.
