@@ -1,4 +1,4 @@
-MGGU — READINESS & DEPLOYMENT STATUS (17 DECEMBER 2026)
+MGGV — READINESS & DEPLOYMENT STATUS (17 DECEMBER 2026)
 
 This is a source-code/deployment report, not production certification.
 
@@ -39,3 +39,10 @@ LIMITATIONS
 - Static CI success does not establish live database security, real user workflow success, custom-domain HTTPS or statutory recognition.
 
 Do not enter real student data, collect live fees or issue official qualification documents until all required live tests and legal checks pass. Never expose passwords, OTPs, service_role keys or private student data.
+
+
+BRANDING UPDATE — 18 DECEMBER 2026
+- Approved display name: Mahatma Gandhi Global Vidyapeeth.
+- Old full University name was not found in the 51 HTML page sources.
+- Replaced the old University-worded emblem with assets/mggv-emblem.svg and removed the obsolete raster asset.
+- Existing repository slug and custom domain were preserved to avoid breaking published URLs.
