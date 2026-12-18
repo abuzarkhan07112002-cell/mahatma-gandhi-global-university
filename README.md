@@ -17,7 +17,7 @@ The admission enquiry form reads published programmes from the Supabase `public.
 ## Portals and modules
 
 - Public programme catalogue and admission enquiry
-- Admin authentication and dashboard
+- Admin authentication, dashboard and course/fee catalogue manager
 - Student login, profile, document requests, issued documents, results, online examination and hall tickets
 - College/centre registration, login, admissions and fee reports
 - Question paper management, answer sheets, timetable and result generation
