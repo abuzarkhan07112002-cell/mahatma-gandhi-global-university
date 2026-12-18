@@ -852,3 +852,31 @@ body.mggu-main-header-page > header .mggu-ministry-lines {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Header hierarchy correction: Ministry references precede the promotion line */
+body.mggu-main-header-page > header .mggu-ministry-lines {
+  order: initial;
+  margin: 9px 0 0;
+  gap: 4px;
+  color: #fff5dc;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+body.mggu-main-header-page > header .mggu-title > strong {
+  display: block;
+  margin-top: 9px;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: .35px;
+}
+body.mggu-main-header-page > header .mggu-title p {
+  color: #f4d58a;
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  body.mggu-main-header-page > header .mggu-ministry-lines {font-size:12px;line-height:1.45}
+  body.mggu-main-header-page > header .mggu-title > strong {font-size:13px}
+}
