@@ -81,17 +81,17 @@ nav a{padding:9px 12px}
 <h2>Registration Management</h2>
 <p>Student registration, renewal, validity verification and registration certificate requests.</p>
 </div>
-<div class="mggu-note">University Admin manages new registrations and renewals. Students can verify registration validity and request a registration certificate. A certificate is issued only after authorised Admin review.</div>
+<div class="mggu-note">Vidyapeeth Admin manages new registrations and renewals. Students can verify registration validity and request a registration certificate. A certificate is issued only after authorised Admin review.</div>
 
 <section class="mggu-section admin-only" hidden>
-<h2 class="mggu-section-title">University Admin <small>New registration / renewal</small></h2>
+<h2 class="mggu-section-title">Vidyapeeth Admin <small>New registration / renewal</small></h2>
 <div class="mggu-card">
 <h3>Registration Details</h3>
 <p>Enter the student's verified academic and identity details. Use the official student and roll numbers already assigned in Student Management.</p>
 <form id="regAdmin" class="mggu-form">
 <label>Registration Number<input required name="regNo" placeholder="e.g. MGGU-REG-2026-0001"></label>
 <label>Registration Holder / Student Name<input required name="name" placeholder="Full name as per records"></label>
-<label>Roll Number<input name="roll" placeholder="University roll number"></label>
+<label>Roll Number<input name="roll" placeholder="Vidyapeeth roll number"></label>
 <label>Father Name<input name="father" placeholder="Father's full name"></label>
 <label>Mother Name<input name="mother" placeholder="Mother's full name"></label>
 <label>Institute Name<input required name="institute" placeholder="College / study centre name"></label>
@@ -120,7 +120,7 @@ nav a{padding:9px 12px}
 </div>
 <div class="mggu-card">
 <h3>Request Registration Certificate PDF</h3>
-<p>Submit a request to the University office. The certificate is not issued automatically.</p>
+<p>Submit a request to the Vidyapeeth office. The certificate is not issued automatically.</p>
 <form id="regRequest" class="mggu-form" style="grid-template-columns:repeat(2,minmax(0,1fr))">
 <label>Registration Number<input required name="regNo" placeholder="Registration number"></label>
 <label>Student Name<input required name="name" placeholder="Full name"></label>
@@ -156,7 +156,7 @@ nav a{padding:9px 12px}
  async function init(){
   try{
    const {data:{user},error}=await db().auth.getUser(); if(error)throw error;
-   if(user){const {data:p,error:pe}=await db().from('profiles').select('user_id,full_name,role').eq('user_id',user.id).maybeSingle();if(pe)throw pe;if(p?.role==='admin'){adminProfile=p;document.querySelectorAll('.admin-only').forEach(x=>x.hidden=false);try{await loadAdmin();}catch(loadErr){console.warn('Registration admin data could not load:',loadErr.message);const note=document.createElement('p');note.className='mggu-note';note.textContent='Admin verified. Registration database setup is pending: '+loadErr.message;document.querySelector('.page-wrap').prepend(note);}}else{const note=document.createElement('p');note.className='mggu-note';note.textContent='Please sign in with your University Admin account to access registration management.';document.querySelector('.page-wrap').prepend(note);}}
+   if(user){const {data:p,error:pe}=await db().from('profiles').select('user_id,full_name,role').eq('user_id',user.id).maybeSingle();if(pe)throw pe;if(p?.role==='admin'){adminProfile=p;document.querySelectorAll('.admin-only').forEach(x=>x.hidden=false);try{await loadAdmin();}catch(loadErr){console.warn('Registration admin data could not load:',loadErr.message);const note=document.createElement('p');note.className='mggu-note';note.textContent='Admin verified. Registration database setup is pending: '+loadErr.message;document.querySelector('.page-wrap').prepend(note);}}else{const note=document.createElement('p');note.className='mggu-note';note.textContent='Please sign in with your Vidyapeeth Admin account to access registration management.';document.querySelector('.page-wrap').prepend(note);}}
   }catch(e){console.warn('Admin panel unavailable:',e.message)}
  }
  $('regLookup').addEventListener('submit',async e=>{e.preventDefault();const no=$('regLookupNo').value.trim(),out=$('regDetails');out.textContent='Checking…';try{const {data,error}=await db().rpc('mggu_public_registration_lookup',{p_reg_no:no});if(error)throw error;const x=Array.isArray(data)?data[0]:data;if(!x){out.textContent='Registration record not found.';return;}out.innerHTML=`<p>Registration: ${esc(x.registration_no)}<br>Valid until: ${esc(x.valid_until)}<br>Status: <b>${esc(x.status)}</b><br><small>For personal details, contact the issuing office.</small></p>`;}catch(err){out.textContent='Verification unavailable: '+err.message;}});
