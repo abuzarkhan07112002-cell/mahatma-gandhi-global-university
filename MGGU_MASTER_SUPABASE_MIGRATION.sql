@@ -217,6 +217,13 @@ begin
   end if;
 
   v_linked_user_id := v_admission.applicant_user_id;
+  -- Never attach an Admin or College login to a student record.
+  if v_linked_user_id is not null and not exists (
+    select 1 from public.profiles p
+    where p.user_id = v_linked_user_id and lower(p.role) = 'student'
+  ) then
+    v_linked_user_id := null;
+  end if;
   if v_linked_user_id is null and nullif(trim(v_admission.email), '') is not null then
     select u.id into v_linked_user_id
     from auth.users u
@@ -272,9 +279,9 @@ begin
 
   -- Create a new profile only when no reusable profile exists.
   if v_student.id is null then
-    v_student_no := 'MGGU-STU-' || to_char(current_date, 'YYYY') || '-' ||
+    v_student_no := 'MGGV-STU-' || to_char(current_date, 'YYYY') || '-' ||
       lpad(nextval('public.mggu_student_no_seq')::text, 6, '0');
-    v_roll_no := 'MGGU-' || to_char(current_date, 'YYYY') || '-' ||
+    v_roll_no := 'MGGV-' || to_char(current_date, 'YYYY') || '-' ||
       lpad(nextval('public.mggu_roll_no_seq')::text, 6, '0');
 
     insert into public.student_profiles (
