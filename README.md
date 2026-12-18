@@ -1,4 +1,4 @@
-# Mahatma Gandhi Global Vidyapeeth
+# Mahatma Gandhi Global University
 Official Website and Online Student Portal
 
 Public website: https://mahatmagandhiglobalvidhyapeeth.in
