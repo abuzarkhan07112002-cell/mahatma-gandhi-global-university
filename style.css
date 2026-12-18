@@ -755,3 +755,100 @@ body.mggu-main-header-page .mggu-ministry-lines {
   body.mggu-main-header-page .mggu-title { width: 100%; text-align: center; }
   body.mggu-main-header-page .mggu-ministry-lines { overflow-wrap: anywhere; }
 }
+
+
+/* FINAL HOMEPAGE HEADER OVERRIDES — preserve all page sections and navigation */
+body.mggu-main-header-page > header {
+  min-height: 0;
+  padding: 22px 24px 24px;
+  overflow: visible;
+}
+body.mggu-main-header-page > header .mggu-title-lockup {
+  width: 100%;
+  max-width: 1240px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+body.mggu-main-header-page > header .mggu-emblem {
+  display: block;
+  width: 158px;
+  height: 158px;
+  min-width: 158px;
+  flex: 0 0 158px;
+  object-fit: contain;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.28));
+}
+body.mggu-main-header-page > header .mggu-title {
+  width: auto;
+  max-width: 940px;
+  flex: 0 1 auto;
+  text-align: left;
+}
+body.mggu-main-header-page > header .mggu-title h1 {
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  font-size: clamp(25px, 2.7vw, 36px);
+  line-height: 1.18;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+body.mggu-main-header-page > header .mggu-title p {
+  width: auto;
+  margin: 7px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 1.2px;
+}
+body.mggu-main-header-page > header .mggu-title > strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: .25px;
+}
+body.mggu-main-header-page > header .mggu-ministry-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  color: #fff4d5;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  body.mggu-main-header-page > header { padding: 18px 14px; }
+  body.mggu-main-header-page > header .mggu-title-lockup {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  body.mggu-main-header-page > header .mggu-emblem {
+    width: 142px;
+    height: 142px;
+    min-width: 142px;
+    flex-basis: 142px;
+  }
+  body.mggu-main-header-page > header .mggu-title {
+    width: 100%;
+    text-align: center;
+  }
+  body.mggu-main-header-page > header .mggu-title h1 {
+    font-size: clamp(22px, 5vw, 30px);
+  }
+  body.mggu-main-header-page > header .mggu-ministry-lines {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
