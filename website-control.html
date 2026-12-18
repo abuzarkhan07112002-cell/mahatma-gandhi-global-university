@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Control Centre | MGGV</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<style>
+.cms-wrap{max-width:1180px;margin:28px auto;padding:0 16px}.cms-head{background:#082f55;color:#fff;padding:22px;border-radius:14px}.cms-head h1{margin:0}.cms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:18px 0}.cms-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:18px;box-shadow:0 3px 12px #17334b10}.cms-card h2{font-size:19px;color:#0a426c;margin-top:0}.cms-card label{display:block;font-weight:650;margin:12px 0}.cms-card input,.cms-card textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9d6e2;border-radius:7px;margin-top:5px}.cms-card textarea{min-height:76px}.cms-btn{background:#0a568c;color:white;border:0;border-radius:7px;padding:11px 16px;cursor:pointer}.cms-btn.secondary{background:#c48a16}.cms-note{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px;margin:14px 0}.cms-links a{display:inline-block;margin:6px 10px 6px 0}.cms-status{font-weight:650}
+</style></head><body>
+<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:14px"><img src="assets/mggv-emblem.svg" alt="MGGV emblem" style="width:52px;height:52px;object-fit:contain"><div><h1>Mahatma Gandhi Global Vidyapeeth</h1><p>Super Admin Website Control Centre</p></div></div></header>
+<nav><a href="admin.html">Admin Dashboard</a><a href="index.html">View Website</a><a href="courses.html">Courses</a></nav>
+<main class="cms-wrap"><div id="cmsGate" class="cms-note">Administrator session verifying…</div>
+<div id="cmsContent" hidden>
+<section class="cms-head"><h1>Website Control Centre</h1><p>Update public website identity and key content without editing HTML or JavaScript.</p></section>
+<div class="cms-note">Changes are saved to the secured website settings database. Only an account with the Admin role can save them. Course, student, examination and issued qualification records are not modified here.</div>
+<form id="cmsForm"><div class="cms-grid">
+<section class="cms-card"><h2>Branding & Identity</h2>
+<label>Website / Vidyapeeth Name<input name="site_name" maxlength="120" required></label>
+<label>Short Name / Acronym<input name="short_name" maxlength="20"></label>
+<label>Tagline<input name="tagline" maxlength="180"></label>
+<label>Mission Line<input name="mission_line" maxlength="220"></label>
+<label>Logo Image URL<input name="logo_url" maxlength="500" placeholder="assets/mggv-emblem.svg"></label>
+<label>Primary Colour<input name="primary_color" type="color"></label><label>Accent Colour<input name="accent_color" type="color"></label></section>
+<section class="cms-card"><h2>Homepage Content</h2>
+<label>Homepage Main Heading<input name="hero_title" maxlength="180"></label>
+<label>Homepage Description<textarea name="hero_text" maxlength="1200"></textarea></label>
+<label>About Section Text<textarea name="about_text" maxlength="3000"></textarea></section>
+<section class="cms-card"><h2>Contact & Address</h2>
+<label>Official Address<textarea name="address" maxlength="500"></textarea></label>
+<label>Contact Phone<input name="phone" maxlength="40"></label>
+<label>Contact Email<input name="email" type="email" maxlength="254"></label></section>
+</div><button class="cms-btn" type="submit">Save Website Changes</button><button class="cms-btn secondary" type="button" id="reloadBtn">Reload Saved Settings</button><p id="cmsStatus" class="cms-status" role="status"></p></form>
+<div class="cms-grid">
+<section class="cms-card cms-links"><h2>Manage Other Website Sections</h2><a href="course-management.html">Courses & programme names</a><a href="fees.html">Fees</a><a href="marketing.html">Banners & posters</a><a href="about.html">About page</a><a href="gallery.html">Gallery</a><a href="contact-enquiries.html">Contact enquiries</a></section>
+<section class="cms-card cms-links"><h2>Academic Documents & Templates</h2><a href="diploma-certificate.html">Degree / Diploma / Certificate</a><a href="document-studio.html">Document Studio</a><a href="result-generator.html">Marksheets & Results</a><a href="verification.html">Verification</a><p class="cms-note">Legal status, awarding authority, approval wording and authorized signatures must not be changed without verified authorization.</p></section>
+</div></div></main>
+<script>
+(async()=>{
+ const gate=document.getElementById('cmsGate'),panel=document.getElementById('cmsContent'),form=document.getElementById('cmsForm'),status=document.getElementById('cmsStatus');
+ try{
+  const profile=await MGGU.requireRole('admin');if(!profile)return;
+  gate.textContent='Admin verified: '+(profile.full_name||'Administrator');panel.hidden=false;
+  const fields=['site_name','short_name','tagline','mission_line','logo_url','primary_color','accent_color','hero_title','hero_text','about_text','address','phone','email'];
+  async function load(){status.textContent='Loading saved settings…';const {data,error}=await supabaseClient.from('site_settings').select('settings').eq('id',true).single();if(error)throw error;const s=data.settings||{};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=s[k]??'';});status.textContent='Saved settings loaded.';}
+  await load();
+  document.getElementById('reloadBtn').onclick=()=>load().catch(e=>status.textContent='Load failed: '+e.message);
+  form.addEventListener('submit',async e=>{e.preventDefault();const save=form.querySelector('button[type=submit]');save.disabled=true;status.textContent='Saving…';try{const settings={};fields.forEach(k=>settings[k]=String(form.elements.namedItem(k).value||'').trim());const {error}=await supabaseClient.from('site_settings').upsert({id:true,settings,updated_at:new Date().toISOString(),updated_by:profile.user_id},{onConflict:'id'});if(error)throw error;status.textContent='Website settings saved. Refresh the public website to see changes.';}catch(err){status.textContent='Save failed: '+err.message;}finally{save.disabled=false;}});
+ }catch(e){gate.textContent='Admin verification failed. Please sign in again.';console.error(e);}
+})();
+</script></body></html>
