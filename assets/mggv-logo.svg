@@ -1,35 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="title desc">
-<title id="title">Mahatma Gandhi Global Vidyapeeth MGGV emblem</title><desc id="desc">Navy and gold circular emblem with Mahatma Gandhi, laurel branches, globe and open book.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+<title id="title">Mahatma Gandhi Global Vidyapeeth MGGV emblem</title>
+<desc id="desc">Original navy and gold circular educational emblem with a clear stylized portrait of Mahatma Gandhi, open book and globe, institution name in Hindi and MGGV initials.</desc>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1a5"/><stop offset=".32" stop-color="#d99a18"/><stop offset=".62" stop-color="#ffdf62"/><stop offset="1" stop-color="#a96c08"/></linearGradient>
- <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173a70"/><stop offset="1" stop-color="#061a3b"/></linearGradient>
- <path id="arc" d="M 90,300 A 210,210 0 0 1 510,300"/>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1b8"/><stop offset=".48" stop-color="#d9a63b"/><stop offset="1" stop-color="#a66d13"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173b70"/><stop offset="1" stop-color="#061a38"/></linearGradient>
+ <path id="topArc" d="M 105,405 A 295,295 0 0 1 695,405"/>
+ <clipPath id="centerClip"><circle cx="400" cy="382" r="218"/></clipPath>
 </defs>
-<circle cx="300" cy="300" r="292" fill="url(#gold)"/><circle cx="300" cy="300" r="280" fill="url(#navy)" stroke="#fff0a4" stroke-width="3"/>
-<circle cx="300" cy="300" r="229" fill="none" stroke="url(#gold)" stroke-width="8"/>
-<text fill="#fff" font-family="Noto Sans Devanagari, Mangal, sans-serif" font-size="35" font-weight="700" letter-spacing="1"><textPath href="#arc" startOffset="50%" text-anchor="middle">महात्मा गांधी ग्लोबल विद्यापीठ</textPath></text>
-<circle cx="300" cy="292" r="178" fill="#fffdf4" stroke="url(#gold)" stroke-width="10"/>
-<g stroke="#d99b18" stroke-width="7" stroke-linecap="round"><path d="M300 100v38M245 110l14 34M355 110l-14 34M198 145l25 30M402 145l-25 30M165 195l35 19M435 195l-35 19"/></g>
-<!-- Gandhi-inspired line portrait -->
-<g fill="none" stroke="#09264e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
- <path d="M220 265c-8-48 13-91 57-105 42-14 91 4 104 48 10 31 2 73-14 96-15 22-37 35-68 34-40-1-68-27-79-73z" fill="#fffaf0"/>
- <path d="M235 218c25-22 65-31 101-18 17 6 31 18 43 32"/>
- <path d="M225 231c18-18 44-22 64-8l-2 35c-17 12-42 8-58-5zM306 226c18-17 45-17 61 0l-4 34c-17 10-43 6-58-7z"/>
- <path d="M289 239h18M288 270c10 8 22 8 32 0M296 279c-7 14-5 24 8 29M275 309c18 14 46 14 65-1"/>
- <path d="M225 235c-18-4-26 13-19 32 6 17 18 25 30 19M398 230c18-3 25 13 18 31-6 16-16 23-27 19"/>
- <path d="M224 331c-38 18-65 55-74 112M394 331c40 19 64 54 73 112M224 336c23 33 54 49 76 55M394 336c-22 32-52 49-75 55"/>
+<circle cx="400" cy="400" r="390" fill="url(#gold)"/>
+<circle cx="400" cy="400" r="372" fill="url(#navy)" stroke="#fff0b2" stroke-width="5"/>
+<circle cx="400" cy="400" r="302" fill="none" stroke="url(#gold)" stroke-width="9"/>
+<text fill="#fff8e8" font-family="Noto Sans Devanagari, Mangal, sans-serif" font-size="49" font-weight="700" letter-spacing=".5"><textPath href="#topArc" startOffset="50%" text-anchor="middle">महात्मा गांधी ग्लोबल विद्यापीठ</textPath></text>
+<circle cx="400" cy="390" r="250" fill="#fffaf0" stroke="url(#gold)" stroke-width="10"/>
+<g clip-path="url(#centerClip)">
+ <g stroke="#d5a23a" stroke-width="8" stroke-linecap="round" opacity=".95">
+  <path d="M400 130v45 M330 145l18 45 M470 145l-18 45 M270 180l30 42 M530 180l-30 42 M225 235l43 25 M575 235l-43 25"/>
+ </g>
+ <g fill="none" stroke="#102b50" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M292 340 Q270 240 345 205 Q400 177 455 205 Q530 240 508 340 Q497 395 465 420 Q400 462 335 420 Q303 393 292 340Z" fill="#f0dfbd"/>
+  <path d="M326 255 Q365 215 400 232 Q445 215 476 260" />
+  <path d="M300 302 Q330 276 374 294 L371 337 Q336 352 306 330Z M426 294 Q470 276 500 302 L494 330 Q464 352 429 337Z"/>
+  <path d="M371 310 Q400 298 429 310 M400 315 Q386 350 400 357 Q416 355 407 344"/>
+  <path d="M366 380 Q400 402 434 380 M380 394 Q400 410 420 394"/>
+  <path d="M294 310 Q267 292 264 326 Q265 360 300 365 M506 310 Q533 292 536 326 Q535 360 500 365"/>
+  <path d="M315 430 Q265 455 244 535 L556 535 Q535 455 485 430 Q400 480 315 430Z" fill="#f4eee1"/>
+ </g>
+ <g fill="none" stroke="#c48b22" stroke-width="9">
+  <path d="M300 565a100 100 0 0 1 200 0 M400 465v100 M320 510h160 M345 480q40 40 0 85 M455 480q-40 40 0 85"/>
+ </g>
 </g>
-<!-- laurel branches -->
-<g fill="url(#gold)" stroke="#b77a10" stroke-width="2">
- <path d="M100 440Q55 330 112 220Q103 315 139 405Z"/><path d="M500 440Q545 330 488 220Q497 315 461 405Z"/>
+<!-- balanced laurel branches -->
+<g fill="url(#gold)" stroke="#a97518" stroke-width="3">
+ <path d="M150 650 Q82 520 140 335 Q130 500 190 620Z M650 650 Q718 520 660 335 Q670 500 610 620Z"/>
+ <ellipse cx="127" cy="555" rx="17" ry="42" transform="rotate(-35 127 555)"/><ellipse cx="112" cy="493" rx="16" ry="38" transform="rotate(-28 112 493)"/><ellipse cx="115" cy="430" rx="15" ry="36" transform="rotate(-18 115 430)"/><ellipse cx="135" cy="375" rx="14" ry="32" transform="rotate(-8 135 375)"/>
+ <ellipse cx="673" cy="555" rx="17" ry="42" transform="rotate(35 673 555)"/><ellipse cx="688" cy="493" rx="16" ry="38" transform="rotate(28 688 493)"/><ellipse cx="685" cy="430" rx="15" ry="36" transform="rotate(18 685 430)"/><ellipse cx="665" cy="375" rx="14" ry="32" transform="rotate(8 665 375)"/>
 </g>
-<g fill="url(#gold)" stroke="#b77a10" stroke-width="1.5">
- <ellipse cx="92" cy="376" rx="14" ry="34" transform="rotate(-35 92 376)"/><ellipse cx="84" cy="330" rx="13" ry="31" transform="rotate(-28 84 330)"/><ellipse cx="91" cy="284" rx="12" ry="29" transform="rotate(-18 91 284)"/><ellipse cx="108" cy="244" rx="11" ry="27" transform="rotate(-8 108 244)"/>
- <ellipse cx="508" cy="376" rx="14" ry="34" transform="rotate(35 508 376)"/><ellipse cx="516" cy="330" rx="13" ry="31" transform="rotate(28 516 330)"/><ellipse cx="509" cy="284" rx="12" ry="29" transform="rotate(18 509 284)"/><ellipse cx="492" cy="244" rx="11" ry="27" transform="rotate(8 492 244)"/>
-</g>
-<!-- globe and book -->
-<g fill="none" stroke="#c78a12" stroke-width="8"><path d="M215 427a85 85 0 0 1 170 0"/><path d="M300 345v92M230 383h140M245 360c20 25 20 54 0 79M355 360c-20 25-20 54 0 79"/></g>
-<path d="M105 440q95-26 195 24 100-50 195-24v80q-95-26-195 25-100-51-195-25z" fill="#fff" stroke="url(#gold)" stroke-width="9"/>
-<path d="M300 464v80M120 457q80-10 160 26M480 457q-80-10-160 26" fill="none" stroke="#09264e" stroke-width="6"/>
-<text x="300" y="574" text-anchor="middle" font-family="Georgia,serif" font-size="54" font-weight="bold" fill="#fff" letter-spacing="8">MGGV</text>
+<!-- open book -->
+<path d="M170 600 Q290 565 400 630 Q510 565 630 600 L630 700 Q510 670 400 735 Q290 670 170 700Z" fill="#fffaf0" stroke="url(#gold)" stroke-width="13"/>
+<path d="M400 630v105 M190 620q105-25 190 28 M610 620q-105-25-190 28" fill="none" stroke="#17365f" stroke-width="7"/>
+<text x="400" y="780" text-anchor="middle" fill="#fff5dc" font-family="Georgia,serif" font-size="60" font-weight="bold" letter-spacing="12">MGGV</text>
 </svg>
