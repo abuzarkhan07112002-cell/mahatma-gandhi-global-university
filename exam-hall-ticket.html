@@ -48,9 +48,9 @@ function renderTicket(t,studentName){
 }
 function parseSubjects(){return $('subjects').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const a=line.split('|').map(v=>v.trim());return {subject:a[0]||'',date:a[1]||'',time:a[2]||''};});}
 async function loadTickets(isAdmin){
- let q=supabaseClient.from('exam_hall_tickets').select('id,ticket_no,student_profile_id,examination_name,academic_session,course_name,roll_no,exam_start_date,exam_end_date,exam_centre,centre_address,room_no,seat_no,subjects,instructions,status,created_at').order('created_at',{ascending:false}).limit(500);
+ let q=supabaseClient.from('exam_hall_tickets').select('id,ticket_no,student_profile_id,examination_name,academic_session,course_name,roll_no,exam_start_date,exam_end_date,exam_centre,centre_address,room_no,seat_no,subjects,instructions,status,created_at').order('created_at',{ascending:false}).limit(1000);
  let labels={};
- if(isAdmin){const {data:students,error}=await supabaseClient.from('student_profiles').select('id,full_name,student_no,roll_no,course_name').order('full_name').limit(2000);if(error)throw error;(students||[]).forEach(s=>labels[s.id]=s);const select=$('student');select.replaceChildren(new Option('Select student',''));(students||[]).forEach(s=>{const o=new Option([s.full_name,s.roll_no||s.student_no||'',s.course_name||''].filter(Boolean).join(' — '),s.id);o.dataset.name=s.full_name;o.dataset.roll=s.roll_no||s.student_no||'';o.dataset.course=s.course_name||'';select.add(o);});}
+ if(isAdmin){const {data:students,error}=await supabaseClient.from('student_profiles').select('id,full_name,student_no,roll_no,course_name').order('full_name').limit(1000);if(error)throw error;(students||[]).forEach(s=>labels[s.id]=s);const select=$('student');select.replaceChildren(new Option('Select student',''));(students||[]).forEach(s=>{const o=new Option([s.full_name,s.roll_no||s.student_no||'',s.course_name||''].filter(Boolean).join(' — '),s.id);o.dataset.name=s.full_name;o.dataset.roll=s.roll_no||s.student_no||'';o.dataset.course=s.course_name||'';select.add(o);});}
  else {const {data:sp,error}=await supabaseClient.from('student_profiles').select('id,full_name').eq('user_id',authUser.id).maybeSingle();if(error)throw error;if(!sp)throw Error('Student profile is not linked to this login. Please contact the administrator.');labels[sp.id]=sp;q=q.eq('student_profile_id',sp.id);}
  const {data,error}=await q;if(error)throw error;const root=$('tickets');root.replaceChildren();if(!data?.length){root.append(el('p','No hall tickets found.'));return;}
  data.forEach(t=>{const s=labels[t.student_profile_id];const wrap=el('section');if(isAdmin)wrap.append(el('h4',(s?.full_name||'Student')+' — '+t.ticket_no));wrap.append(renderTicket(t,s?.full_name));root.append(wrap);});
@@ -69,7 +69,7 @@ $('loadTimetable').addEventListener('click',async()=>{
   const course=opt.dataset.course||'';if(!course)throw Error('Selected student has no course name.');
   const {data,error}=await supabaseClient.from('exam_timetables')
    .select('examination_name,academic_session,course_name,subject_name,paper_code,exam_date,start_time,end_time,exam_centre')
-   .eq('course_name',course).eq('status','published').order('exam_date').order('start_time').limit(500);
+   .eq('course_name',course).eq('status','published').order('exam_date').order('start_time').limit(1000);
   if(error)throw error;
   if(!data?.length)throw Error('No published timetable found for this course.');
   const examName=$('exam').value.trim();
