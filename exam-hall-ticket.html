@@ -5,7 +5,7 @@
 <style>
 .wrap{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #d8e2ec;border-radius:12px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-weight:700;margin:8px 0}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5df;border-radius:7px;font:inherit;margin-top:5px}button{background:#0b568e;color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer;margin:5px}.note{background:#fff6e8;padding:12px;border-left:4px solid #c48a16}.ticket{border:7px double #173d60;padding:24px;margin:18px 0;background:#fff}.ticket h2,.ticket h3{text-align:center}.ticket table{width:100%;border-collapse:collapse;margin-top:14px}.ticket td,.ticket th{border:1px solid #9aaaba;padding:8px;text-align:left}.muted{color:#526273}#message{font-weight:700;white-space:pre-wrap}@media print{nav,.no-print,header,footer{display:none!important}body{background:#fff}.wrap{margin:0;max-width:none}.ticket{break-inside:avoid}}
 </style></head><body>
-<header><h1>Mahatma Gandhi Global University</h1>
+<header><h1>Mahatma Gandhi Global Vidyapeeth</h1>
 <p>Examination Hall Ticket</p></header>
 <nav><a href="index.html">Home</a><a href="student.html">Student Zone</a><a href="admin.html">Admin Dashboard</a><a href="examination.html">Examination</a></nav>
 <main class="wrap"><h2>Hall Ticket Management</h2><p id="message">Checking account…</p>
@@ -35,7 +35,7 @@ const $=id=>document.getElementById(id);let profile=null,authUser=null;
 function el(tag,text){const n=document.createElement(tag);n.textContent=text??'';return n;}
 function renderTicket(t,studentName){
  const box=el('article');box.className='ticket';
- const h=el('h2','Mahatma Gandhi Global University');box.append(h);
+ const h=el('h2','Mahatma Gandhi Global Vidyapeeth');box.append(h);
  box.append(el('h3','EXAMINATION HALL TICKET'));
  const top=el('p','Ticket No.: '+t.ticket_no+'    |    Status: '+String(t.status).toUpperCase());box.append(top);
  const table=el('table');const rows=[['Student Name',studentName||'—'],['Course',t.course_name],['Roll Number',t.roll_no||'—'],['Examination',t.examination_name],['Academic Session',t.academic_session||'—'],['Exam Dates',[t.exam_start_date,t.exam_end_date].filter(Boolean).join(' to ')||'—'],['Examination Centre',t.exam_centre],['Centre Address',t.centre_address||'—'],['Room / Seat',[t.room_no,t.seat_no].filter(Boolean).join(' / ')||'—']];
@@ -90,4 +90,4 @@ $('loadTimetable').addEventListener('click',async()=>{
  finally{btn.disabled=false;}
 });
 $('ticketForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('save');btn.disabled=true;try{if(profile?.role!=='admin')throw Error('Administrator access required.');const studentId=$('student').value;if(!studentId)throw Error('Select a student.');if($('end').value&&$('start').value>$('end').value)throw Error('Exam end date cannot be before start date.');const subjects=parseSubjects();const payload={ticket_no:$('ticketNo').value.trim(),student_profile_id:studentId,examination_name:$('exam').value.trim(),academic_session:$('session').value.trim()||null,course_name:$('course').value.trim(),roll_no:$('roll').value.trim()||null,exam_start_date:$('start').value||null,exam_end_date:$('end').value||null,exam_centre:$('centre').value.trim(),centre_address:$('address').value.trim()||null,room_no:$('room').value.trim()||null,seat_no:$('seat').value.trim()||null,subjects,instructions:$('instructions').value.trim()||null,status:'published',generated_by:authUser.id};const {error}=await supabaseClient.from('exam_hall_tickets').insert(payload);if(error)throw error;$('message').textContent='Hall ticket saved and published.';$('ticketForm').reset();await loadTickets(true);}catch(err){$('message').textContent='Could not save hall ticket: '+(err.message||err);}finally{btn.disabled=false;}});
-</script><footer>© 2026 Mahatma Gandhi Global University. All rights reserved.</footer></body></html>
+</script><footer>© 2026 Mahatma Gandhi Global Vidyapeeth. All rights reserved.</footer></body></html>
