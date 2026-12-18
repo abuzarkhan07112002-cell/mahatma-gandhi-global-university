@@ -24,9 +24,9 @@ These are source-code observations; they do not prove that every live workflow i
 - Updated page content across the main portal pages.
 
 ## Automated validation and deployment
-Latest commit: `c562b69cbce21d24de278ca33379adbd50cca9d8`
-- GitHub Actions project validation run 50076889050: success. SQL parsing, inline JavaScript syntax, and local HTML links/assets checks passed.
-- GitHub Pages build/deployment run 50076886712: success. Build, artifact upload and Pages deploy steps passed.
+Latest branding commit: `e3a3a3577e8e381f457fa353fe3b98d1edb83fb8`
+- GitHub Actions project validation run 50241153975: success. SQL parsing, inline JavaScript syntax, and local HTML links/assets checks passed.
+- GitHub Pages build/deployment run 50241152438: success. Build, artifact upload and Pages deploy steps passed.
 - Static checks do not test live Supabase behaviour, mobile browser layout, external destinations, custom-domain HTTPS, or legal approval.
 
 ## Remaining before production
@@ -80,8 +80,23 @@ Latest commit: `c562b69cbce21d24de278ca33379adbd50cca9d8`
 
 
 ## Branding correction — 18 December 2026
-- Audited all 51 HTML pages: no occurrence of the old full English or Hindi institution name remains in page source.
+- Audited all 50 HTML pages: no occurrence of the old full English or Hindi institution name remains in page source.
 - Replaced every HTML reference to the old University-worded emblem with `assets/mggv-emblem.svg`.
 - Removed the obsolete `assets/mggu-emblem.png` raster asset, which visibly contained “UNIVERSITY” and the old MGGU monogram.
 - Updated the README and kept the existing repository slug and custom domain unchanged so published URLs are not broken.
 - The new SVG emblem uses the exact display name “Mahatma Gandhi Global Vidyapeeth” and the MGGV monogram.
+
+
+## Live Supabase read-only audit — 18 December 2026
+- Connected to the existing `mggu-university-system` project; status is `ACTIVE_HEALTHY`. No new project or database was created, and no live SQL was changed during this audit.
+- Public schema: 34 tables, all 34 have RLS enabled; 65 public RLS policies are present. The private student-photo bucket exists. Supabase health checks completed with no critical advisor findings.
+- Migration history currently shows 14 applied migrations. Do not rerun the Master SQL or the focused live patches.
+- Security Advisor still reports intended public verification RPCs and authenticated SECURITY DEFINER RPCs. The public functions reviewed return limited verification fields (registration status/expiry, active centre details, issued-document details, or DEMO ONLY data); selected administrative RPCs explicitly check `auth.uid()` and the admin role. Leaked-password protection is still disabled and requires owner-side Auth settings.
+- Performance advisor warnings remain: RLS init-plan re-evaluation, multiple permissive policies, one duplicate index, and unindexed foreign keys. These were not changed because broad policy/index edits need a separately reviewed migration and regression tests.
+
+## Final branding and release check — 18 December 2026
+- All 50 HTML pages were scanned; the old full English and Hindi institution names were not found in page source.
+- All page references to the old raster emblem were replaced with `assets/mggv-emblem.svg`; the obsolete `assets/mggu-emblem.png` was removed. The SVG carries the exact English name and MGGV monogram.
+- README and project status now use Mahatma Gandhi Global Vidyapeeth. Existing repository slug and CNAME were deliberately preserved to avoid breaking URLs.
+- Validation run `50241153975` and GitHub Pages deployment run `50241152438` both succeeded on branding commit `e3a3a3577e8e381f457fa353fe3b98d1edb83fb8`.
+- Production readiness is not 100%: owner-controlled login/RLS/storage and end-to-end browser tests, Auth email/redirect settings, DNS/HTTPS verification, final approved course/fee reconciliation, legal recognition checks, and approved central stamp artwork remain pending. Online payment gateway/webhook is not implemented.
