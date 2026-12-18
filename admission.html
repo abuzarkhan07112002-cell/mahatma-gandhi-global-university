@@ -41,6 +41,7 @@
       <option value="Diploma in ECG Technology">
       <option value="Diploma in Dialysis Technology">
     </datalist>
+    <p id="courseInfo" class="admission-important" aria-live="polite">Select a course to view its duration, eligibility and available fee information.</p>
     <label>Qualification</label><input type="text" id="qualification">
     <label>City / District</label><input type="text" id="city_district">
     <label>Additional Details</label><textarea id="message" rows="4"></textarea>
@@ -54,6 +55,33 @@
     <p id="formMessage" role="status" aria-live="polite"></p>
 </form>
 <script>
+const mgguCourseInput=document.getElementById('course');
+const mgguCourseList=document.getElementById('courseList');
+const mgguCourseInfo=document.getElementById('courseInfo');
+let mgguCourseCatalog=new Map();
+async function loadMgguCourses(){
+  try{
+    if(!window.supabaseClient) return;
+    const {data,error}=await supabaseClient.from('courses')
+      .select('title,duration,eligibility,total_fee,description')
+      .eq('is_published',true).order('title',{ascending:true}).limit(500);
+    if(error) throw error;
+    if(!data?.length) return;
+    mgguCourseCatalog=new Map(data.map(c=>[c.title,c]));
+    mgguCourseList.replaceChildren();
+    data.forEach(c=>{const o=document.createElement('option');o.value=c.title;o.label=[c.duration,c.eligibility].filter(Boolean).join(' • ');mgguCourseList.append(o);});
+    mgguCourseInfo.textContent='Course catalogue loaded: '+data.length+' published programmes. Select an exact course name to continue.';
+  }catch(error){console.warn('MGGU course catalogue unavailable; keeping the built-in course list.',error);}
+}
+function showMgguCourseInfo(){
+  const c=mgguCourseCatalog.get(mgguCourseInput.value.trim());
+  if(!c){mgguCourseInfo.textContent='Select a course from the published course list.';return;}
+  const fee=c.total_fee!==null&&c.total_fee!==undefined?'Total programme fee: ₹'+Number(c.total_fee).toLocaleString('en-IN'):c.description||'Fee not specified in the supplied course catalogue.';
+  mgguCourseInfo.textContent=['Duration: '+(c.duration||'Not specified'),'Eligibility: '+(c.eligibility||'Not specified'),fee].join(' | ');
+}
+mgguCourseInput.addEventListener('change',showMgguCourseInfo);
+mgguCourseInput.addEventListener('input',showMgguCourseInfo);
+loadMgguCourses();
 document.getElementById("admissionForm").addEventListener("submit", async function(event) {
   event.preventDefault();
   const form=this, msg=document.getElementById('formMessage'), btn=form.querySelector('button[type="submit"]');
@@ -63,7 +91,9 @@ document.getElementById("admissionForm").addEventListener("submit", async functi
     if(!window.supabaseClient) throw new Error('Database connection is unavailable.');
     const {data:{user}}=await supabaseClient.auth.getUser();
     const cityDistrict=document.getElementById('city_district').value.trim();
-    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_name:document.getElementById('course').value.trim(),qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null};
+    const selectedCourse=document.getElementById('course').value.trim();
+    if(mgguCourseCatalog.size&&!mgguCourseCatalog.has(selectedCourse)) throw new Error('Please select a course from the published course catalogue.');
+    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_name:selectedCourse,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null};
     const {error}=await supabaseClient.from('admission_applications').insert(row);
     if(error) throw error;
     msg.textContent='Your admission enquiry has been received. This is not an admission approval or confirmation. The office will contact you.';
