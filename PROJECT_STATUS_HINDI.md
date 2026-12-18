@@ -1,4 +1,4 @@
-# MGGU Project Status — 17 December 2026
+# MGGV Website Project Status — 17 December 2026
 
 Repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
 Branch: main
@@ -77,3 +77,11 @@ Latest commit: `c562b69cbce21d24de278ca33379adbd50cca9d8`
 4. Domain DNS and HTTPS check for `mahatmagandhiglobalvidhyapeeth.in` in GoDaddy/GitHub Pages owner settings.
 5. Course and fee reconciliation against the final approved prospectus; legal/approval verification remains independent of website development.
 6. Online payment gateway/webhook is not implemented; current fee workflow records admin-entered receipts only.
+
+
+## Branding correction — 18 December 2026
+- Audited all 51 HTML pages: no occurrence of the old full English or Hindi institution name remains in page source.
+- Replaced every HTML reference to the old University-worded emblem with `assets/mggv-emblem.svg`.
+- Removed the obsolete `assets/mggu-emblem.png` raster asset, which visibly contained “UNIVERSITY” and the old MGGU monogram.
+- Updated the README and kept the existing repository slug and custom domain unchanged so published URLs are not broken.
+- The new SVG emblem uses the exact display name “Mahatma Gandhi Global Vidyapeeth” and the MGGV monogram.
