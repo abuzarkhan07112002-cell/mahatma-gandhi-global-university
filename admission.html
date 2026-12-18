@@ -65,7 +65,7 @@ async function loadMgguCourses(){
   try{
     if(!window.supabaseClient) return;
     const {data,error}=await supabaseClient.from('courses')
-      .select('title,category,level,duration,eligibility,total_fee,description')
+      .select('id,title,category,level,duration,eligibility,total_fee,description')
       .eq('is_published',true).order('title',{ascending:true}).limit(500);
     if(error) throw error;
     if(!data?.length) return;
