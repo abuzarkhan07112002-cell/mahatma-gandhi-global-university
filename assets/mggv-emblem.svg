@@ -1,40 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
-<title id="title">Mahatma Gandhi Global Vidyapeeth emblem</title>
-<desc id="desc">A navy and gold circular educational emblem with Mahatma Gandhi-inspired line art, an open book and the name Mahatma Gandhi Global Vidyapeeth.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+<title id="title">Mahatma Gandhi Global Vidyapeeth — MGGV</title>
+<desc id="desc">A formal single-colour navy blue institutional stamp with a stylised portrait of Mahatma Gandhi, an open book, floral details and the name in English and Hindi.</desc>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#d9a83e"/><stop offset="1" stop-color="#9b6816"/></linearGradient>
- <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173b70"/><stop offset="1" stop-color="#061a38"/></linearGradient>
- <path id="topArc" d="M 118,520 A 394,394 0 0 1 906,520"/>
- <clipPath id="inner"><circle cx="512" cy="512" r="365"/></clipPath>
+ <path id="upper" d="M 150,500 A 350,350 0 0 1 850,500"/>
+ <path id="lower" d="M 850,510 A 350,350 0 0 1 150,510"/>
+ <clipPath id="portraitClip"><circle cx="500" cy="455" r="218"/></clipPath>
 </defs>
-<circle cx="512" cy="512" r="500" fill="url(#navy)" stroke="url(#gold)" stroke-width="18"/>
-<circle cx="512" cy="512" r="472" fill="none" stroke="#f6d77d" stroke-width="5"/>
-<circle cx="512" cy="512" r="414" fill="none" stroke="url(#gold)" stroke-width="12"/>
-<text fill="#fff0c2" font-family="Georgia,serif" font-size="43" font-weight="bold" letter-spacing="1.5"><textPath href="#topArc" startOffset="50%" text-anchor="middle">MAHATMA GANDHI GLOBAL VIDYAPEETH</textPath></text>
-<g clip-path="url(#inner)">
- <circle cx="512" cy="475" r="330" fill="#f7edcf"/>
- <circle cx="512" cy="475" r="315" fill="none" stroke="#d6a43d" stroke-width="8"/>
- <g stroke="#d5a23a" stroke-width="10" stroke-linecap="round" opacity=".9">
-  <path d="M512 650V520 M450 652L420 530 M574 652L604 530 M390 672L330 565 M634 672L694 565 M330 710L250 625 M694 710L774 625"/>
- </g>
- <!-- stylized, original line-art portrait -->
- <path d="M360 500 Q350 330 445 260 Q512 205 585 255 Q680 320 655 500 Q640 565 600 600 L425 600 Q375 560 360 500Z" fill="#d7b78a" stroke="#6d512d" stroke-width="10"/>
- <path d="M420 340 Q460 295 512 310 Q570 295 610 345 Q580 370 550 365 Q510 350 480 365 Q445 370 420 340Z" fill="#eee0c4"/>
- <path d="M390 420 Q370 390 360 430 Q365 485 405 490 M635 420 Q655 390 665 430 Q660 485 620 490" fill="#d7b78a" stroke="#6d512d" stroke-width="9"/>
- <g fill="none" stroke="#243a4e" stroke-width="12">
-  <ellipse cx="462" cy="410" rx="45" ry="31"/><ellipse cx="562" cy="410" rx="45" ry="31"/><path d="M507 410H517 M417 400L390 390 M607 400L634 390"/>
- </g>
- <path d="M510 420 Q490 460 512 468 Q532 464 520 452" fill="none" stroke="#8b6542" stroke-width="9" stroke-linecap="round"/>
- <path d="M465 500 Q510 525 560 500" fill="none" stroke="#76543b" stroke-width="9" stroke-linecap="round"/>
- <path d="M340 625 Q385 565 450 575 Q510 615 575 575 Q650 565 690 625 L740 780 L285 780Z" fill="#f4f0e5" stroke="#8c754f" stroke-width="10"/>
- <path d="M420 595 Q510 650 604 595" fill="none" stroke="#c6b89c" stroke-width="12"/>
+<circle cx="500" cy="500" r="478" fill="none" stroke="#123d70" stroke-width="18"/>
+<circle cx="500" cy="500" r="450" fill="none" stroke="#123d70" stroke-width="5"/>
+<circle cx="500" cy="500" r="365" fill="none" stroke="#123d70" stroke-width="7" stroke-dasharray="3 13"/>
+<text fill="#123d70" font-family="Georgia,serif" font-size="42" font-weight="700" letter-spacing="2"><textPath href="#upper" startOffset="50%" text-anchor="middle">MAHATMA GANDHI GLOBAL VIDYAPEETH</textPath></text>
+<text fill="#123d70" font-family="Noto Sans Devanagari, Mangal, sans-serif" font-size="40" font-weight="700"><textPath href="#lower" startOffset="50%" text-anchor="middle">महात्मा गांधी ग्लोबल विद्यापीठ</textPath></text>
+<g fill="#123d70">
+ <path d="M500 92l12 26 29 3-21 19 6 28-26-14-26 14 6-28-21-19 29-3z"/>
+ <path d="M500 832l12 26 29 3-21 19 6 28-26-14-26 14 6-28-21-19 29-3z"/>
+ <circle cx="160" cy="500" r="10"/><circle cx="840" cy="500" r="10"/>
 </g>
-<!-- open book and sunrise -->
-<g transform="translate(0 0)">
- <path d="M180 760 Q345 700 510 785 Q680 700 844 760 L844 865 Q680 815 512 890 Q345 815 180 865Z" fill="#fff4d5" stroke="url(#gold)" stroke-width="16"/>
- <path d="M512 785V890 M210 790Q360 755 490 815 M814 790Q665 755 535 815" fill="none" stroke="#9b6b20" stroke-width="8"/>
- <path d="M400 770 Q512 640 624 770" fill="none" stroke="#e3b43f" stroke-width="15"/>
+<circle cx="500" cy="455" r="235" fill="none" stroke="#123d70" stroke-width="10"/>
+<g clip-path="url(#portraitClip)" fill="none" stroke="#123d70" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M345 440Q330 280 430 220Q500 175 570 220Q670 280 655 440Q642 535 585 585Q500 635 415 585Q358 535 345 440Z" fill="#fff"/>
+ <path d="M385 290Q440 230 500 255Q560 230 615 290"/>
+ <path d="M370 370Q410 330 465 350L460 405Q415 425 380 395Z M535 350Q590 330 630 370L620 395Q585 425 540 405Z"/>
+ <path d="M460 372Q500 355 540 372M500 380Q480 435 500 445Q520 440 510 428"/>
+ <path d="M450 495Q500 525 550 495M465 520Q500 540 535 520"/>
+ <path d="M350 360Q315 335 310 385Q315 445 365 455M650 360Q685 335 690 385Q685 445 635 455"/>
+ <path d="M360 590Q305 620 275 720H725Q695 620 640 590Q500 665 360 590Z" fill="#fff"/>
 </g>
-<path d="M220 910 Q512 965 804 910" fill="none" stroke="url(#gold)" stroke-width="8"/>
-<text x="512" y="970" fill="#fff0c2" font-family="Georgia,serif" font-size="44" font-weight="bold" text-anchor="middle" letter-spacing="8">MGGV</text>
+<g fill="none" stroke="#123d70" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M245 685Q190 620 205 550Q220 610 270 645M755 685Q810 620 795 550Q780 610 730 645"/>
+ <path d="M500 665V790M500 745Q410 690 315 735Q405 735 500 805Q595 735 685 735Q590 690 500 745Z"/>
+ <path d="M380 785Q440 760 500 800Q560 760 620 785V840Q560 820 500 855Q440 820 380 840Z"/>
+ <path d="M500 800V855"/>
+</g>
+<g fill="#123d70">
+ <path d="M220 700q-45-35-62 5q35 24 62-5zm12 18q-12 50-50 42q4-43 50-42z"/>
+ <path d="M780 700q45-35 62 5q-35 24-62-5zm-12 18q12 50 50 42q-4-43-50-42z"/>
+ <circle cx="500" cy="875" r="7"/>
+</g>
+<text x="500" y="940" text-anchor="middle" fill="#123d70" font-family="Georgia,serif" font-size="48" font-weight="700" letter-spacing="14">M G G V</text>
 </svg>
