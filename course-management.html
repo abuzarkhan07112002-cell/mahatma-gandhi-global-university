@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course Catalogue Management | MGGU</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fa;color:#243447}.brand{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}.brand img{width:58px;height:58px;object-fit:contain}.brand h1{font-size:clamp(20px,3vw,30px);margin:0}.wrap{max-width:1250px;margin:24px auto;padding:0 16px}.panel{background:#fff;border:1px solid #d8e2ec;border-radius:12px;padding:18px;margin:16px 0;box-shadow:0 3px 12px #18334d0c}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-weight:700;font-size:14px}input,select,textarea{width:100%;padding:10px;margin-top:5px;border:1px solid #cbd5df;border-radius:7px;font:inherit}textarea{min-height:76px}.btn{border:0;border-radius:7px;padding:10px 14px;background:#0b568e;color:#fff;font-weight:700;cursor:pointer;margin:4px}.btn.secondary{background:#e8eff6;color:#173b5e}.btn:disabled{opacity:.55;cursor:not-allowed}.note{background:#fff6e8;border-left:4px solid #c48a16;padding:12px;margin:12px 0;font-size:13px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{border:1px solid #dce4ed;padding:9px;text-align:left;font-size:13px}th{background:#edf4fa;color:#123b63}.status{font-weight:700}.muted{color:#64748b;font-size:13px}@media(max-width:600px){.brand{flex-direction:column}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header class="brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>Mahatma Gandhi Global University</h1><p>Course Catalogue & Fee Management</p></div></header>
+<nav><a href="admin.html">Admin Dashboard</a><a href="courses.html">Public Course Catalogue</a><a href="admission.html">Admission Form</a><a href="index.html">Website Home</a></nav>
+<main class="wrap">
+<p id="gate" class="note">Verifying administrator access…</p>
+<section id="manager" hidden>
+<section class="panel">
+<h2 id="formHeading">Add a Course / Programme</h2>
+<p class="muted">Create, update, publish or unpublish course records. Unpublishing hides a course from the public admission list without deleting existing student records.</p>
+<form id="courseForm">
+<div class="grid">
+<label>Course Code (leave blank to generate)<input id="courseCode" maxlength="80" placeholder="MGGU-COURSE-001"></label>
+<label>Course / Programme Name *<input id="title" required maxlength="240"></label>
+<label>Category *<select id="category" required><option value="">Select category</option><option>Medical & Paramedical</option><option>Vocational Training</option><option>Arts & Humanities</option><option>Commerce & Management</option><option>Science & Technology</option><option>Computer Education</option><option>Other</option></select></label>
+<label>Level<select id="level"><option value="">Select level</option><option>Bachelor</option><option>Master</option><option>Diploma</option><option>PG Diploma</option><option>Certificate</option><option>Vocational</option><option>Programme</option></select></label>
+<label>Duration<input id="duration" maxlength="120" placeholder="2 Years / 4 Semesters"></label>
+<label>Eligibility<input id="eligibility" maxlength="240" placeholder="12th Pass / Graduation"></label>
+<label>Total Programme Fee (₹)<input id="totalFee" type="number" min="0" step="0.01" placeholder="Leave blank if only annual fee is known"></label>
+<label>Image Path (optional)<input id="imagePath" maxlength="500"></label>
+</div>
+<label style="margin-top:12px">Fee / Course Notes<textarea id="description" maxlength="3000" placeholder="If the source gives an annual fee, state it as annual fee. Do not enter it as total programme fee."></textarea></label>
+<label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input id="published" type="checkbox" checked style="width:auto;margin:0"> Publish in public course and admission catalogue</label>
+<button class="btn" id="saveCourse" type="submit">Save Course</button><button class="btn secondary" id="resetForm" type="button">Clear Form</button>
+<p id="formMessage" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="panel">
+<div class="grid" style="align-items:end"><label>Search courses<input id="search" type="search" placeholder="Search title, code, category or eligibility"></label><div><button class="btn secondary" id="refresh" type="button">Refresh Catalogue</button><span id="summary" class="muted"></span></div></div>
+<div class="scroll"><table><thead><tr><th>Course Code</th><th>Course / Programme</th><th>Category / Level</th><th>Duration</th><th>Eligibility</th><th>Total Fee</th><th>Published</th><th>Actions</th></tr></thead><tbody id="courseRows"><tr><td colspan="8">Loading courses…</td></tr></tbody></table></div>
+</section>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let admin=null,allCourses=[],editingId=null;
+function cell(tr,value){const td=document.createElement('td');td.textContent=value??'—';tr.append(td);return td;}
+function resetForm(){editingId=null;$('courseForm').reset();$('published').checked=true;$('formHeading').textContent='Add a Course / Programme';$('saveCourse').textContent='Save Course';$('formMessage').textContent='';}
+function render(){
+ const q=$('search').value.trim().toLowerCase();const filtered=allCourses.filter(c=>[c.course_code,c.title,c.category,c.level,c.duration,c.eligibility].join(' ').toLowerCase().includes(q));
+ const body=$('courseRows');body.replaceChildren();$('summary').textContent='Showing '+filtered.length+' of '+allCourses.length+' programmes';
+ if(!filtered.length){const tr=document.createElement('tr');cell(tr,'No matching courses.');body.append(tr);return;}
+ filtered.forEach(c=>{const tr=document.createElement('tr');cell(tr,c.course_code);cell(tr,c.title);cell(tr,[c.category,c.level].filter(Boolean).join(' / '));cell(tr,c.duration);cell(tr,c.eligibility);cell(tr,c.total_fee===null?'Not specified':'₹'+Number(c.total_fee).toLocaleString('en-IN'));const status=cell(tr,c.is_published?'Published':'Hidden');status.className='status';const actions=cell(tr,'');const edit=document.createElement('button');edit.type='button';edit.className='btn secondary';edit.textContent='Edit';edit.onclick=()=>editCourse(c);actions.append(edit);const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';toggle.textContent=c.is_published?'Unpublish':'Publish';toggle.onclick=()=>toggleCourse(c);actions.append(toggle);body.append(tr);});
+}
+async function loadCourses(){ $('courseRows').innerHTML='<tr><td colspan="8">Loading courses…</td></tr>';const {data,error}=await supabaseClient.from('courses').select('id,course_code,title,category,level,duration,eligibility,total_fee,description,image_path,is_published').order('category',{ascending:true}).order('title',{ascending:true}).limit(1000);if(error)throw error;allCourses=data||[];render();}
+function editCourse(c){editingId=c.id;$('courseCode').value=c.course_code||'';$('title').value=c.title||'';$('category').value=c.category||'';$('level').value=c.level||'';$('duration').value=c.duration||'';$('eligibility').value=c.eligibility||'';$('totalFee').value=c.total_fee??'';$('description').value=c.description||'';$('imagePath').value=c.image_path||'';$('published').checked=!!c.is_published;$('formHeading').textContent='Edit Course / Programme';$('saveCourse').textContent='Update Course';$('formMessage').textContent='Editing '+c.course_code+' — '+c.title;window.scrollTo({top:0,behavior:'smooth'});}
+async function toggleCourse(c){try{const {error}=await supabaseClient.from('courses').update({is_published:!c.is_published}).eq('id',c.id);if(error)throw error;$('formMessage').textContent=c.is_published?'Course hidden from public catalogue.':'Course published in public catalogue.';await loadCourses();}catch(e){$('formMessage').textContent='Update failed: '+e.message;}}
+$('courseForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('saveCourse');btn.disabled=true;$('formMessage').textContent='Saving course…';try{const title=$('title').value.trim(),category=$('category').value;if(!title||!category)throw Error('Course name and category are required.');const code=$('courseCode').value.trim()||('MGGU-ADM-'+crypto.randomUUID().slice(0,8).toUpperCase());const fee=$('totalFee').value.trim();const payload={course_code:code,title,category,level:$('level').value||null,duration:$('duration').value.trim()||null,eligibility:$('eligibility').value.trim()||null,total_fee:fee===''?null:Number(fee),description:$('description').value.trim()||null,image_path:$('imagePath').value.trim()||null,is_published:$('published').checked};const result=editingId?await supabaseClient.from('courses').update(payload).eq('id',editingId):await supabaseClient.from('courses').insert(payload);if(result.error)throw result.error;$('formMessage').textContent=editingId?'Course updated successfully.':'Course added successfully. Course Code: '+code;resetForm();await loadCourses();}catch(x){$('formMessage').textContent='Save failed: '+x.message;}finally{btn.disabled=false;}});
+$('resetForm').onclick=resetForm;$('refresh').onclick=()=>loadCourses().catch(e=>$('formMessage').textContent='Refresh failed: '+e.message);$('search').addEventListener('input',render);
+(async()=>{try{admin=await MGGU.requireRole('admin');if(!admin)return;$('manager').hidden=false;$('gate').textContent='Administrator access verified.';await loadCourses();}catch(e){$('gate').textContent='Access denied: '+e.message;}})();
+</script>
+<footer>© 2026 Mahatma Gandhi Global University. Course records and fee details must be checked against approved source documents before publication.</footer>
+</body></html>
