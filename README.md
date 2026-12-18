@@ -1,4 +1,4 @@
-# Mahatma Gandhi Global University
+# Mahatma Gandhi Global Vidyapeeth
 
 Official website, admission enquiry, student services, college/centre portal, examination and administration modules.
 
