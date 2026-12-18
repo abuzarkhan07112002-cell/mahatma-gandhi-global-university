@@ -47,7 +47,7 @@ async function loadCollegeLinks(){
  box.textContent='Loading approved centres…';
  const {data,error}=await supabaseClient.from('colleges')
   .select('id,college_code,institution_name,owner_name,email,status,user_id')
-  .eq('status','active').order('institution_name').limit(300);
+  .eq('status','active').order('institution_name').limit(1000);
  if(error)throw error;
  box.replaceChildren();
  if(!data?.length){box.textContent='No approved active centres found.';return;}
@@ -88,7 +88,7 @@ async function loadCollegeLinks(){
   document.getElementById('adminContent').prepend(logout);
   const box=document.getElementById('adminColleges');
   try {
-    const {data:apps,error:ae}=await supabaseClient.from('college_applications').select('id,application_no,institution_name,owner_name,mobile,email,district_state,status,submitted_at').order('submitted_at',{ascending:false}).limit(200);
+    const {data:apps,error:ae}=await supabaseClient.from('college_applications').select('id,application_no,institution_name,owner_name,mobile,email,district_state,status,submitted_at').order('submitted_at',{ascending:false}).limit(1000);
     if(ae) throw ae;
     if(!apps?.length){box.textContent='No college applications found.';}
     else apps.forEach(app=>{
