@@ -100,3 +100,12 @@ Latest branding commit: `e3a3a3577e8e381f457fa353fe3b98d1edb83fb8`
 - README and project status now use Mahatma Gandhi Global Vidyapeeth. Existing repository slug and CNAME were deliberately preserved to avoid breaking URLs.
 - Validation run `50241153975` and GitHub Pages deployment run `50241152438` both succeeded on branding commit `e3a3a3577e8e381f457fa353fe3b98d1edb83fb8`.
 - Production readiness is not 100%: owner-controlled login/RLS/storage and end-to-end browser tests, Auth email/redirect settings, DNS/HTTPS verification, final approved course/fee reconciliation, legal recognition checks, and approved central stamp artwork remain pending. Online payment gateway/webhook is not implemented.
+
+
+## Latest validation and deployment correction — 18 December 2026
+- Latest commit before this correction: `4268d109843b67db2ce1b5f52af4cad6542fd4cf`.
+- GitHub Actions project validation run `50391564091`: **completed successfully** (not running).
+- GitHub Pages deployment run `50391561859`: **completed successfully** for the same commit.
+- These results confirm automated source checks and Pages deployment only. They do not constitute full live browser, account-role, Supabase workflow, custom-domain HTTPS, or legal/approval testing.
+- Full live end-to-end testing remains pending; Production Ready status must remain **No / Not yet** until the production gates listed above are independently completed.
+- Homepage header was corrected to remove unverified Ministry of Health & Family Welfare and government order references. Do not restore those claims without reviewed documentary authorization.
