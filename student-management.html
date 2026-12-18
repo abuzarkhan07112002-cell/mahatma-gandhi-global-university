@@ -24,7 +24,7 @@
 <label>Internship End Date<input id="internship_end_date" type="date" min="2016-01-01" max="2041-12-31"></label>
 <label>Course Completion Date<input id="course_completion_date" type="date" min="2016-01-01" max="2041-12-31"></label>
 <label>Certificate Issue Date<input id="certificate_issue_date" type="date" min="2016-01-01" max="2041-12-31"></label>
-<label>University Registration No.<input id="university_registration_no" maxlength="100"></label>
+<label>Vidyapeeth Registration No.<input id="Vidyapeeth_registration_no" maxlength="100"></label>
 <label>Enrollment No.<input id="enrollment_no" maxlength="100"></label>
 <label>Division / Grade<input id="division_or_grade" maxlength="80"></label>
 <label>Admin Remarks<input id="admin_remarks" maxlength="1000"></label>
@@ -33,7 +33,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 <script>
 (async()=>{const gate=document.getElementById('gate'),content=document.getElementById('content'),rows=document.getElementById('rows'),status=document.getElementById('status'),editor=document.getElementById('editor'),form=document.getElementById('form');let admin;
-const academicKeys=['academic_session','admission_date','course_start_date','examination_start_date','examination_end_date','result_date','passing_year','passing_date','internship_start_date','internship_end_date','course_completion_date','certificate_issue_date','university_registration_no','enrollment_no','division_or_grade','admin_remarks'];
+const academicKeys=['academic_session','admission_date','course_start_date','examination_start_date','examination_end_date','result_date','passing_year','passing_date','internship_start_date','internship_end_date','course_completion_date','certificate_issue_date','Vidyapeeth_registration_no','enrollment_no','division_or_grade','admin_remarks'];
 const keys=['full_name','father_name','mother_name','dob','mobile','email','student_no','roll_no','course_name','course_id','college_id','academic_status'];
 const academicDateIds=['admission_date','course_start_date','examination_start_date','examination_end_date','result_date','passing_date','internship_start_date','internship_end_date','course_completion_date','certificate_issue_date'];
 const thisYear=new Date().getFullYear();
