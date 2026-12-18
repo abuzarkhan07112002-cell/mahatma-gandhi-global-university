@@ -66,7 +66,7 @@ async function loadMgguCourses(){
     if(!window.supabaseClient) return;
     const {data,error}=await supabaseClient.from('courses')
       .select('id,title,category,level,duration,eligibility,total_fee,description')
-      .eq('is_published',true).order('title',{ascending:true}).limit(500);
+      .eq('is_published',true).order('title',{ascending:true}).limit(1000);
     if(error) throw error;
     if(!data?.length) return;
     const courseOptionValue=c=>c.title+' — '+(c.category||'Programme')+' — '+(c.level||'Level not specified')+' — '+(c.eligibility||'Eligibility not specified')+' — '+(c.duration||'Duration not specified');
