@@ -18,7 +18,7 @@ These are source-code observations; they do not prove that every live workflow i
 - Updated shared-login admission approval function in Master SQL source and retained a focused live patch for the already-migrated database.
 - Added documentation warning not to rerun Master SQL.
 - Restored Ministry reference text in the common header placeholders with explicit disclaimer that cited references do not establish UGC recognition, university status, affiliation, statutory approval or degree-awarding authority.
-- Aligned visible page branding with the requested “MAHATMA GANDHI GLOBAL UNIVERSITY” wording.
+- Aligned visible page branding with the requested “Mahatma Gandhi Global Vidyapeeth” wording.
 - Homepage Important Information is placed after the main sections, immediately before footer, in compact styling.
 - Admission form places Important Information at the end and requires applicant acknowledgement checkbox before submission.
 - Updated page content across the main portal pages.
