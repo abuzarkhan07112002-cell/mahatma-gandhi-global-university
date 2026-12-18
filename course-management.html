@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<header class="brand"><img src="assets/mggu-emblem.png" alt="MGGU emblem"><div><h1>Mahatma Gandhi Global University</h1><p>Course Catalogue & Fee Management</p></div></header>
+<header class="brand"><img src="assets/mggv-emblem.svg" alt="MGGU emblem"><div><h1>Mahatma Gandhi Global Vidyapeeth</h1><p>Course Catalogue & Fee Management</p></div></header>
 <nav><a href="admin.html">Admin Dashboard</a><a href="courses.html">Public Course Catalogue</a><a href="admission.html">Admission Form</a><a href="index.html">Website Home</a></nav>
 <main class="wrap">
 <p id="gate" class="note">Verifying administrator access…</p>
@@ -58,5 +58,5 @@ $('courseForm').addEventListener('submit',async e=>{e.preventDefault();const btn
 $('resetForm').onclick=resetForm;$('refresh').onclick=()=>loadCourses().catch(e=>$('formMessage').textContent='Refresh failed: '+e.message);$('search').addEventListener('input',render);
 (async()=>{try{admin=await MGGU.requireRole('admin');if(!admin)return;$('manager').hidden=false;$('gate').textContent='Administrator access verified.';await loadCourses();}catch(e){$('gate').textContent='Access denied: '+e.message;}})();
 </script>
-<footer>© 2026 Mahatma Gandhi Global University. Course records and fee details must be checked against approved source documents before publication.</footer>
+<footer>© 2026 Mahatma Gandhi Global Vidyapeeth. Course records and fee details must be checked against approved source documents before publication.</footer>
 </body></html>
