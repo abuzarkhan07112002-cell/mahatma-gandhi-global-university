@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marketing Studio | MGGU</title><link rel="stylesheet" href="style.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marketing Studio | MGGV</title><link rel="stylesheet" href="style.css">
 <style>
 .admin-nav-link{background:#f2c14e!important;color:#17324d!important;border-radius:5px;font-weight:800}
 .page-wrap{max-width:1180px;margin:28px auto;padding:0 18px}
@@ -42,7 +42,7 @@ th{background:#edf4fa;color:#123b63}
 </div>
 <p class="no-print"><button onclick="makePoster()">Generate Poster</button><button class="btn-gold" onclick="window.print()">Print / Save PDF</button><button class="btn-light" onclick="downloadPosterText()">Download Campaign Text</button></p>
 </section>
-<section class="panel"><h2>Live Poster Preview</h2><div class="poster" id="poster"><div style="font-weight:800;letter-spacing:2px">MGGU</div><h2>ADMISSIONS OPEN</h2><h1>Mahatma Gandhi Global Vidyapeeth</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><p>Enter campaign details and click Generate Poster.</p></div></section>
+<section class="panel"><h2>Live Poster Preview</h2><div class="poster" id="poster"><div style="font-weight:800;letter-spacing:2px">MGGV</div><h2>ADMISSIONS OPEN</h2><h1>Mahatma Gandhi Global Vidyapeeth</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><p>Enter campaign details and click Generate Poster.</p></div></section>
 <section class="panel"><h2>Ready Marketing Formats</h2><ul><li>Admission Open Banner</li><li>Course-wise Admission Poster</li><li>New Batch Starting Poster</li><li>Admission Last Date Reminder</li><li>WhatsApp / Social Media Poster (print or save as PDF)</li><li>Course Information and Fee Catalogue: use Courses page and browser Print → Save as PDF.</li></ul></section>
 </main>
 
@@ -51,7 +51,7 @@ th{background:#edf4fa;color:#123b63}
 function val(id){return document.getElementById(id).value.trim()}
 function makePoster(){
 const type=val('posterType'),course=val('course'),session=val('session'),dur=val('duration'),elig=val('eligibility'),start=val('startDate'),last=val('lastDate'),phone=val('phone'),web=val('website'),extra=val('extra');
-document.getElementById('poster').innerHTML=`<div style="font-weight:900;letter-spacing:3px;font-size:24px">MGGU</div><h2>${type}</h2><h1>Mahatma Gandhi Global Vidyapeeth</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><h2>${course||'COURSE NAME'}</h2><p>${session?'Academic Session: '+session:''}</p><p>${dur?'Duration: '+dur:''} ${elig?' | Eligibility: '+elig:''}</p><p>${start?'Admissions From: '+start:''} ${last?' | Last Date: '+last:''}</p><p style="font-size:22px;font-weight:bold">${extra||'APPLY NOW'}</p><p>${phone?'Contact: '+phone:''}</p><p>${web}</p><small>For programme information and eligibility details, contact the admissions office.</small>`;
+document.getElementById('poster').innerHTML=`<div style="font-weight:900;letter-spacing:3px;font-size:24px">MGGV</div><h2>${type}</h2><h1>Mahatma Gandhi Global Vidyapeeth</h1><p>EDUCATION • SKILLS • OPPORTUNITY</p><h2>${course||'COURSE NAME'}</h2><p>${session?'Academic Session: '+session:''}</p><p>${dur?'Duration: '+dur:''} ${elig?' | Eligibility: '+elig:''}</p><p>${start?'Admissions From: '+start:''} ${last?' | Last Date: '+last:''}</p><p style="font-size:22px;font-weight:bold">${extra||'APPLY NOW'}</p><p>${phone?'Contact: '+phone:''}</p><p>${web}</p><small>For programme information and eligibility details, contact the admissions office.</small>`;
 }
-function downloadPosterText(){const text=document.getElementById('poster').innerText;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='MGGU-campaign.txt';a.click();URL.revokeObjectURL(a.href)}
+function downloadPosterText(){const text=document.getElementById('poster').innerText;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='MGGV-campaign.txt';a.click();URL.revokeObjectURL(a.href)}
 </script></body></html>
