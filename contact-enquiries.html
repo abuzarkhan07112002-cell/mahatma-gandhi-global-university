@@ -27,7 +27,7 @@ function addText(parent,tag,value){const el=document.createElement(tag);el.textC
 async function load(){
  $('status').textContent='Loading enquiries…';$('rows').replaceChildren();$('refresh').disabled=true;
  try{
-  const {data,error}=await supabaseClient.from('contact_messages').select('id,full_name,mobile,email,subject,message,status,created_at').order('created_at',{ascending:false}).limit(500);
+  const {data,error}=await supabaseClient.from('contact_messages').select('id,full_name,mobile,email,subject,message,status,created_at').order('created_at',{ascending:false}).limit(1000);
   if(error)throw error;
   if(!data?.length){$('status').textContent='No contact enquiries found.';return;}
   data.forEach(item=>{
