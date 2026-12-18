@@ -97,7 +97,7 @@ document.getElementById("admissionForm").addEventListener("submit", async functi
     const selectedCourse=document.getElementById('course').value.trim();
     if(mgguCourseCatalog.size&&!mgguCourseCatalog.has(selectedCourse)) throw new Error('Please select a course from the published course catalogue.');
     const selectedCourseRecord=mgguCourseCatalog.get(selectedCourse);
-    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_name:selectedCourseRecord?selectedCourseRecord.title+' ('+(selectedCourseRecord.category||'Programme')+'; '+(selectedCourseRecord.level||'Level not specified')+'; '+(selectedCourseRecord.eligibility||'Eligibility not specified')+', '+(selectedCourseRecord.duration||'Duration not specified')+')':selectedCourse,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null};
+    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_id:selectedCourseRecord?.id||null,course_name:selectedCourseRecord?.title||selectedCourse,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null};
     const {error}=await supabaseClient.from('admission_applications').insert(row);
     if(error) throw error;
     msg.textContent='Your admission enquiry has been received. This is not an admission approval or confirmation. The office will contact you.';
