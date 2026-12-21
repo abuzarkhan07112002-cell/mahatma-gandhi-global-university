@@ -974,3 +974,15 @@ body.mggu-main-header-page > header .mggu-ministry-lines {
   body.mggu-main-header-page > header .mggu-title h1 { font-size: clamp(21px, 5.4vw, 29px); }
   body.mggu-main-header-page > header .mggu-ministry-lines { font-size: 11px; }
 }
+
+
+/* Keep the complete Ministry reference visible; allow the long second line to wrap without truncation. */
+body.mggu-main-header-page > header .mggu-ministry-lines,
+body.mggu-main-header-page > header .mggu-ministry-lines span {
+  max-width: 100%;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+}
