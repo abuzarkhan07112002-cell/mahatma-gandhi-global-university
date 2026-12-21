@@ -23,4 +23,41 @@
       catch(e) { console.error(e); location.replace(redirect); return null; }
     }
   };
+
+  // Public CMS settings: visitors can read; Supabase RLS protects writes.
+  window.MGGU.loadSiteSettings = async function () {
+    const c = window.supabaseClient;
+    if (!c) return null;
+    const { data, error } = await c.from('site_settings').select('settings').eq('id', true).maybeSingle();
+    if (error) { console.warn('MGGV site settings could not be loaded:', error.message); return null; }
+    const s = data && data.settings ? data.settings : {};
+    const safeText = (selector, value) => {
+      if (typeof value !== 'string' || !value.trim()) return;
+      document.querySelectorAll(selector).forEach(el => { el.textContent = value; });
+    };
+    const logo = typeof s.logo_url === 'string' ? s.logo_url.trim() : '';
+    const safeLogo = /^(assets\/[a-zA-Z0-9_./-]+|https:\/\/[^\s"'<>]+)$/i.test(logo) ? logo : '';
+    if (safeLogo) document.querySelectorAll('img[src*="mggv-emblem"], img[alt*="MGGV emblem"], img.mggu-emblem').forEach(el => { el.src = safeLogo; });
+    if (s.site_name) safeText('.mggu-title h1, .mggu-brand h1, header h1[data-site-name]', s.site_name);
+    if (s.short_name) safeText('[data-site-short-name]', s.short_name);
+    if (s.tagline) safeText('[data-site-tagline], .mggu-title p', s.tagline);
+    if (s.mission_line) document.querySelectorAll('[data-site-mission], .mggu-title strong, .mggu-brand strong').forEach(el => { el.textContent = s.mission_line; el.style.whiteSpace = 'pre-line'; });
+    if (s.hero_title) safeText('[data-site-hero-title], .hero h2', s.hero_title);
+    if (s.hero_text) safeText('[data-site-hero-text], .hero-subtitle', s.hero_text);
+    if (s.about_text) safeText('[data-site-about-text], .about p', s.about_text);
+    if (s.address) safeText('[data-site-address], .mggu-location-footer p', s.address);
+    if (s.phone) safeText('[data-site-phone]', s.phone);
+    if (s.email) document.querySelectorAll('[data-site-email]').forEach(el => { el.textContent = s.email; if (el.tagName === 'A') el.href = 'mailto:' + s.email; });
+    const primary = /^#[0-9a-f]{6}$/i.test(s.primary_color || '') ? s.primary_color : '';
+    const accent = /^#[0-9a-f]{6}$/i.test(s.accent_color || '') ? s.accent_color : '';
+    if (primary) document.documentElement.style.setProperty('--mggv-primary', primary);
+    if (accent) document.documentElement.style.setProperty('--mggv-accent', accent);
+    if (primary) document.querySelectorAll('header, nav').forEach(el => { el.style.backgroundColor = primary; });
+    if (primary && accent) document.querySelectorAll('.hero').forEach(el => { el.style.background = 'linear-gradient(120deg,' + primary + ',' + accent + ')'; });
+    return s;
+  };
+  const applyPublicSettings = () => window.MGGU.loadSiteSettings().catch(err => console.warn('MGGV CMS settings:', err));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPublicSettings, { once: true });
+  else applyPublicSettings();
+
 })();
