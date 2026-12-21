@@ -18,8 +18,8 @@
 <label>Website / Vidyapeeth Name<input name="site_name" maxlength="120" required></label>
 <label>Short Name / Acronym<input name="short_name" maxlength="20"></label>
 <label>Tagline<input name="tagline" maxlength="180"></label>
-<label>Mission Line<input name="mission_line" maxlength="220"></label>
-<label>Logo Image URL<input name="logo_url" maxlength="500" placeholder="assets/mggv-emblem.svg"></label>
+<label>Mission Line<textarea name="mission_line" maxlength="220" placeholder="Promotion • Development •&#10;Research and Medical Education"></textarea></label>
+<label>Logo Image Path<input name="logo_url" maxlength="500" placeholder="assets/mggv-emblem.svg" pattern="assets/[A-Za-z0-9_./-]+" title="Use a file inside the assets folder"></label><div style="display:flex;align-items:center;gap:14px;margin:10px 0"><img id="cmsLogoPreview" src="assets/mggv-emblem.svg" alt="Current MGGV logo preview" style="width:100px;height:100px;object-fit:contain"><span>Logo preview</span></div>
 <label>Primary Colour<input name="primary_color" type="color"></label><label>Accent Colour<input name="accent_color" type="color"></label></section>
 <section class="cms-card"><h2>Homepage Content</h2>
 <label>Homepage Main Heading<input name="hero_title" maxlength="180"></label>
@@ -37,14 +37,47 @@
 <script>
 (async()=>{
  const gate=document.getElementById('cmsGate'),panel=document.getElementById('cmsContent'),form=document.getElementById('cmsForm'),status=document.getElementById('cmsStatus');
+ const fields=['site_name','short_name','tagline','mission_line','logo_url','primary_color','accent_color','hero_title','hero_text','about_text','address','phone','email'];
+ let savedSettings={};
+ const setStatus=(message,isError=false)=>{status.textContent=message;status.style.color=isError?'#a32626':'#17633a';};
  try{
+  if(!window.MGGU||!window.supabaseClient) throw new Error('Website connection is not ready. Reload this page.');
   const profile=await MGGU.requireRole('admin');if(!profile)return;
   gate.textContent='Admin verified: '+(profile.full_name||'Administrator');panel.hidden=false;
-  const fields=['site_name','short_name','tagline','mission_line','logo_url','primary_color','accent_color','hero_title','hero_text','about_text','address','phone','email'];
-  async function load(){status.textContent='Loading saved settings…';const {data,error}=await supabaseClient.from('site_settings').select('settings').eq('id',true).single();if(error)throw error;const s=data.settings||{};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=s[k]??'';});status.textContent='Saved settings loaded.';}
+  const logoInput=form.elements.namedItem('logo_url'),logoPreview=document.getElementById('cmsLogoPreview');
+  function validLogo(value){return /^assets\/[A-Za-z0-9_./-]+$/.test(value||'')&&!value.includes('..');}
+  function updatePreview(){const v=logoInput.value.trim();if(validLogo(v))logoPreview.src=v;else logoPreview.src='assets/mggv-emblem.svg';}
+  logoInput.addEventListener('input',updatePreview);
+  async function load(){
+   setStatus('Loading saved settings…');
+   const {data,error}=await supabaseClient.from('site_settings').select('settings,updated_at').eq('id',true).single();
+   if(error)throw error;
+   savedSettings=data.settings||{};
+   fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=savedSettings[k]??'';});
+   updatePreview();
+   setStatus('Saved settings loaded'+(data.updated_at?' • '+new Date(data.updated_at).toLocaleString():'')+'.');
+  }
   await load();
-  document.getElementById('reloadBtn').onclick=()=>load().catch(e=>status.textContent='Load failed: '+e.message);
-  form.addEventListener('submit',async e=>{e.preventDefault();const save=form.querySelector('button[type=submit]');save.disabled=true;status.textContent='Saving…';try{const settings={};fields.forEach(k=>settings[k]=String(form.elements.namedItem(k).value||'').trim());const {error}=await supabaseClient.from('site_settings').upsert({id:true,settings,updated_at:new Date().toISOString(),updated_by:profile.user_id},{onConflict:'id'});if(error)throw error;status.textContent='Website settings saved. Refresh the public website to see changes.';}catch(err){status.textContent='Save failed: '+err.message;}finally{save.disabled=false;}});
- }catch(e){gate.textContent='Admin verification failed. Please sign in again.';console.error(e);}
+  document.getElementById('reloadBtn').onclick=()=>load().catch(e=>setStatus('Load failed: '+e.message,true));
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();
+   if(!form.reportValidity())return;
+   const logo=logoInput.value.trim();
+   if(!validLogo(logo)){setStatus('Logo path must be a file inside the assets folder, for example assets/mggv-emblem.svg.',true);logoInput.focus();return;}
+   const save=form.querySelector('button[type=submit]');save.disabled=true;setStatus('Saving website settings…');
+   try{
+    const patch={};fields.forEach(k=>patch[k]=String(form.elements.namedItem(k).value||'').trim());
+    const settings={...savedSettings,...patch};
+    const {error}=await supabaseClient.from('site_settings').update({settings,updated_at:new Date().toISOString(),updated_by:profile.user_id}).eq('id',true);
+    if(error)throw error;
+    const {data:check,error:verifyError}=await supabaseClient.from('site_settings').select('settings,updated_at').eq('id',true).single();
+    if(verifyError)throw verifyError;
+    savedSettings=check.settings||{};
+    if(JSON.stringify(fields.map(k=>savedSettings[k]??''))!==JSON.stringify(fields.map(k=>patch[k]??'')))throw new Error('Save returned but verification did not match. Please reload before retrying.');
+    setStatus('Saved and verified. Public pages will apply these settings when refreshed.');
+   }catch(err){setStatus('Save failed: '+err.message,true);}
+   finally{save.disabled=false;}
+  });
+ }catch(e){gate.textContent='Admin verification failed: '+e.message;console.error(e);}
 })();
 </script></body></html>
