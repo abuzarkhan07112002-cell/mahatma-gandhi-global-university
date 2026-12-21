@@ -40,7 +40,7 @@
     if (safeLogo) document.querySelectorAll('img[src*="mggv-emblem"], img[alt*="MGGV emblem"], img.mggu-emblem').forEach(el => { el.src = safeLogo; });
     if (s.site_name) safeText('.mggu-title h1, .mggu-brand h1, header h1[data-site-name], header h1', s.site_name);
     if (s.short_name) safeText('[data-site-short-name]', s.short_name);
-    if (s.tagline) safeText('[data-site-tagline], .mggu-title p, header p[data-site-tagline]', s.tagline);
+    if (s.tagline) safeText('[data-site-tagline], .mggu-title p, header p:not(.cms-header-subtitle)', s.tagline);
     if (s.mission_line) {
       let missionNodes = document.querySelectorAll('[data-site-mission], .mggu-title strong, .mggu-brand strong, header strong');
       if (!missionNodes.length) {
