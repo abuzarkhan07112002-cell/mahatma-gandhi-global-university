@@ -880,3 +880,97 @@ body.mggu-main-header-page > header .mggu-title p {
   body.mggu-main-header-page > header .mggu-ministry-lines {font-size:12px;line-height:1.45}
   body.mggu-main-header-page > header .mggu-title > strong {font-size:13px}
 }
+
+
+/* MGGV brand masthead — consistent alignment and ministry identity */
+body.mggu-main-header-page > header.mggu-site-header,
+body.mggu-main-header-page > header {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: 24px clamp(14px, 3vw, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: visible;
+  background: linear-gradient(120deg, #09284c, #174b73);
+}
+body.mggu-main-header-page > header .mggu-title-lockup {
+  width: min(100%, 1240px);
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 20px;
+}
+body.mggu-main-header-page > header .mggu-emblem {
+  grid-column: 1;
+  grid-row: 1;
+  width: 138px;
+  height: 138px;
+  min-width: 0;
+  flex: none;
+  object-fit: contain;
+  justify-self: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.25));
+}
+body.mggu-main-header-page > header .mggu-title {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  text-align: center;
+}
+body.mggu-main-header-page > header .mggu-title h1 {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-size: clamp(23px, 2.8vw, 36px);
+  line-height: 1.2;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+body.mggu-main-header-page > header .mggu-title p {
+  width: 100%;
+  margin: 8px 0 0;
+  color: #f4d58a;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+body.mggu-main-header-page > header .mggu-ministry-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin: 9px 0 0;
+  color: #fff5dc;
+  font-size: clamp(11px, 1.1vw, 14px);
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: .25px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  body.mggu-main-header-page > header { padding: 18px 12px; }
+  body.mggu-main-header-page > header .mggu-title-lockup {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.mggu-main-header-page > header .mggu-emblem {
+    width: 112px;
+    height: 112px;
+  }
+  body.mggu-main-header-page > header .mggu-title { width: 100%; text-align: center; }
+  body.mggu-main-header-page > header .mggu-title h1 { font-size: clamp(21px, 5.4vw, 29px); }
+  body.mggu-main-header-page > header .mggu-ministry-lines { font-size: 11px; }
+}
