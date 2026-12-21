@@ -9,6 +9,7 @@
   'computer-education.html':'Computer Education',
   'science-technology.html':'Science & Technology',
   'medical-paramedical.html':'Medical & Paramedical',
+  'paramedical.html':'Medical & Paramedical',
   'vocational.html':'Vocational Training'
  };
  const category=categoryByPage[path]||'';
