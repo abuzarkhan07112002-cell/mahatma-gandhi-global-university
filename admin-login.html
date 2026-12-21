@@ -37,8 +37,10 @@
             const message = document.getElementById("loginMessage");
 
             message.textContent = "Please wait...";
+            const submitButton = this.querySelector("button[type=submit]");
+            if (submitButton) submitButton.disabled = true;
 
-            if (!window.supabaseClient) { message.textContent = "Login service is unavailable. Check internet connection and Supabase setup."; return; }
+            if (!window.supabaseClient) { message.textContent = "Login service is unavailable. Check internet connection and Supabase setup."; if (submitButton) submitButton.disabled = false; return; }
             const { data, error } = await supabaseClient.auth.signInWithPassword({
                 email: email,
                 password: password
@@ -46,17 +48,19 @@
 
             if (error) {
                 message.textContent = "Login failed: " + error.message;
+                if (submitButton) submitButton.disabled = false;
                 return;
             }
 
             const { data: profile, error: profileError } = await supabaseClient
                 .from("profiles").select("role").eq("user_id", data.user.id).maybeSingle();
-            if (profileError || !profile || profile.role !== "admin") {
+            if (profileError || !profile || String(profile.role || "").toLowerCase() !== "admin") {
                 await supabaseClient.auth.signOut();
                 message.textContent = "Access denied. This account is not assigned the admin role.";
+                if (submitButton) submitButton.disabled = false;
                 return;
             }
-            window.location.href = "admin.html";
+            window.location.replace("admin.html");
         });
     </script>
 
