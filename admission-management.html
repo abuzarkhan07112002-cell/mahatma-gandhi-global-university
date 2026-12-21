@@ -36,6 +36,8 @@ const rows=document.getElementById('enquiryRows');
 const refreshButton=document.getElementById('refreshButton');
 function addCell(tr,value){const td=document.createElement('td');td.textContent=value??'—';tr.appendChild(td);return td;}
 function formatDate(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString();}
+const reviewableStatuses=new Set(['submitted','under_review','needs_correction']);
+function isReviewable(status){return reviewableStatuses.has(String(status||'').toLowerCase());}
 async function loadEnquiries(){
  refreshButton.disabled=true;rows.replaceChildren();statusMessage.textContent='Checking administrator access…';
  try{
@@ -59,15 +61,17 @@ async function loadEnquiries(){
    addCell(tr,item.admin_note);
    const action=addCell(tr,'');action.className='actions';
    const current=String(item.status||'pending').toLowerCase();
-   if(current!=='approved'){
+   if(isReviewable(current)){
+    
     const approve=document.createElement('button');approve.type='button';approve.className='approve';approve.textContent='Approve';
     approve.addEventListener('click',()=>reviewApplication(item,'approved',approve));action.appendChild(approve);
    }
-   if(current!=='rejected'){
+   if(isReviewable(current)){
+    
     const reject=document.createElement('button');reject.type='button';reject.className='reject';reject.textContent='Reject';
     reject.addEventListener('click',()=>reviewApplication(item,'rejected',reject));action.appendChild(reject);
    }
-   if(current==='approved'||current==='rejected'){const done=document.createElement('span');done.className='muted';done.textContent='Decision recorded';action.appendChild(done);}
+   if(!isReviewable(current)){const done=document.createElement('span');done.className='muted';done.textContent=(current==='approved'||current==='rejected')?'Final decision recorded — no further action':'Review required — no decision action available';action.appendChild(done);}
    rows.appendChild(tr);
   }
   statusMessage.textContent='Applications loaded: '+data.length+'.';
@@ -75,6 +79,12 @@ async function loadEnquiries(){
  finally{refreshButton.disabled=false;}
 }
 async function reviewApplication(item,nextStatus,button){
+ const current=String(item.status||'').toLowerCase();
+ if(!isReviewable(current)){
+  statusMessage.textContent='This application already has a final decision or is not in a reviewable state. Refresh the list before taking another action.';
+  await loadEnquiries();return;
+ }
+ if(nextStatus!=='approved'&&nextStatus!=='rejected')return;
  let note='';
  if(nextStatus==='rejected'){
   note=window.prompt('Enter a reason or note for rejection (required):','');
@@ -95,10 +105,11 @@ async function reviewApplication(item,nextStatus,button){
    if(error)throw error;
    statusMessage.textContent='Admission approved. Student Number: '+(data?.student_no||'created')+' | Roll Number: '+(data?.roll_no||'created');
   }else{
-   const {error}=await supabaseClient.from('admission_applications').update({
+   const {data,error}=await supabaseClient.from('admission_applications').update({
     status:'rejected',admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id
-   }).eq('id',item.id);
+   }).eq('id',item.id).in('status',['submitted','under_review','needs_correction']).select('id').maybeSingle();
    if(error)throw error;
+   if(!data){statusMessage.textContent='No rejection was saved: the application status changed or a final decision was already recorded. Refreshing…';await loadEnquiries();return;}
    statusMessage.textContent='Application rejected and review note saved.';
   }
   await loadEnquiries();
