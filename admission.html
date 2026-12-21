@@ -117,7 +117,9 @@ mgguCourseSearch.addEventListener('focus',renderMgguCourseResults);
 mgguCourseSearch.addEventListener('input',()=>{mgguSelectedCourse=null;mgguCourseInput.value='';renderMgguCourseResults();});
 mgguCourseSearch.addEventListener('keydown',e=>{if(e.key==='Escape')mgguCourseResults.hidden=true;});
 document.addEventListener('click',e=>{if(!e.target.closest('#mggvCoursePicker'))mgguCourseResults.hidden=true;});
-loadMgguCourses();
+// app.js and the Supabase CDN script are loaded after this inline block.
+// Wait until parsing finishes so window.supabaseClient has been initialized.
+document.addEventListener('DOMContentLoaded',loadMgguCourses,{once:true});
 document.getElementById("admissionForm").addEventListener("submit", async function(event) {
   event.preventDefault();
   const form=this, msg=document.getElementById('formMessage'), btn=form.querySelector('button[type="submit"]');
