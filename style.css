@@ -997,3 +997,12 @@ body.mggu-main-header-page > header .mggu-ministry-lines span {
 .mggv-unified-ministry{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;margin:10px 0 0;color:#fff5dc;font-size:clamp(11px,1.1vw,14px);font-weight:650;line-height:1.5;letter-spacing:.15px;text-align:center}
 .mggv-unified-ministry span{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 @media(max-width:760px){.mggv-unified-header{padding:18px 12px}.mggv-unified-lockup{display:flex;flex-direction:column;gap:10px}.mggv-unified-emblem{width:112px;height:112px}.mggv-unified-title{width:100%;text-align:center}.mggv-unified-title h1{font-size:clamp(21px,5.4vw,29px)}.mggv-unified-ministry{font-size:11px;line-height:1.45}}
+
+
+/* Do not display unverified government/ministry affiliation or order references.
+   Keep the institution masthead limited to the approved MGGV name and emblem
+   until documentary authorization for those claims has been reviewed. */
+.mggu-ministry-lines,
+.mggv-unified-ministry {
+  display: none !important;
+}
