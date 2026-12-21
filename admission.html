@@ -11,6 +11,14 @@
       .admission-consent input{width:auto;min-width:17px;margin:2px 0 0}
       .course-info{margin:10px 0 18px;padding:12px 14px;background:#eef5fb;border-left:4px solid #0b65a5;border-radius:6px;font-size:13px;line-height:1.5;color:#263f55}
       .course-info:empty{display:none}
+      .mggv-course-picker{position:relative;margin:6px 0 10px}
+      .mggv-course-picker>input[type=search]{width:100%;box-sizing:border-box;padding:13px;border:1px solid #aebdcc;border-radius:8px;font:inherit;background:#fff}
+      .mggv-course-results{position:absolute;z-index:30;top:calc(100% - 2px);left:0;right:0;max-height:340px;overflow:auto;background:#fff;border:1px solid #cbd5df;border-radius:0 0 9px 9px;box-shadow:0 8px 24px #142d4522}
+      .mggv-course-option{display:block;width:100%;padding:11px 13px;text-align:left;border:0;border-bottom:1px solid #edf1f5;background:#fff;color:#18324a;cursor:pointer}
+      .mggv-course-option:hover,.mggv-course-option:focus{background:#edf5fc}
+      .mggv-course-option strong,.mggv-course-option small{display:block}
+      .mggv-course-option small,.course-load-status{margin-top:4px;color:#64748b;font-size:12px}
+      .mggv-course-empty{padding:14px;color:#64748b}
     </style>
 <link rel="icon" type="image/svg+xml" href="assets/mggv-emblem.svg">
 </head>
@@ -32,18 +40,13 @@
     <label>Student Full Name *</label><input type="text" id="full_name" required>
     <label>Mobile Number *</label><input type="tel" id="mobile" required>
     <label>Email Address</label><input type="email" id="email">
-    <label>Select Course *</label>
-    <input type="text" id="course" list="courseList" placeholder="Search and select course" required>
-    <datalist id="courseList">
-      <option value="Certificate in Medical Laboratory Technology">
-      <option value="Diploma in Medical Laboratory Technology">
-      <option value="Diploma in Physiotherapy">
-      <option value="Diploma in Nursing Assistant">
-      <option value="Diploma in Operation Theatre Technology">
-      <option value="Diploma in X-Ray Technology">
-      <option value="Diploma in ECG Technology">
-      <option value="Diploma in Dialysis Technology">
-    </datalist>
+    <label for="course">Select Course *</label>
+    <div class="mggv-course-picker" id="mggvCoursePicker">
+      <input type="search" id="courseSearch" autocomplete="off" placeholder="Type course name, code or category to search all courses" aria-label="Search all courses">
+      <div id="courseResults" class="mggv-course-results" role="listbox" aria-label="Available courses" hidden></div>
+      <input type="hidden" id="course" required>
+      <p id="courseLoadStatus" class="course-load-status" role="status" aria-live="polite">Loading the complete published course list…</p>
+    </div>
     <p id="courseInfo" class="course-info" aria-live="polite">Select a course to view its duration, eligibility and available fee information.</p>
     <label>Qualification</label><input type="text" id="qualification">
     <label>City / District</label><input type="text" id="city_district">
@@ -59,33 +62,62 @@
 </form>
 <script>
 const mgguCourseInput=document.getElementById('course');
-const mgguCourseList=document.getElementById('courseList');
+const mgguCourseSearch=document.getElementById('courseSearch');
+const mgguCourseResults=document.getElementById('courseResults');
 const mgguCourseInfo=document.getElementById('courseInfo');
+const mgguCourseStatus=document.getElementById('courseLoadStatus');
 let mgguCourseCatalog=new Map();
+let mgguCourseRows=[];
+let mgguSelectedCourse=null;
+const mgguEscapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderMgguCourseResults(){
+  const q=mgguCourseSearch.value.trim().toLocaleLowerCase();
+  const matches=mgguCourseRows.filter(c=>!q||[c.title,c.course_code,c.category,c.level,c.duration].some(v=>String(v||'').toLocaleLowerCase().includes(q)));
+  mgguCourseResults.replaceChildren();
+  if(!matches.length){
+    const empty=document.createElement('div');empty.className='mggv-course-empty';empty.textContent='No matching course found. Try another course name or code.';mgguCourseResults.append(empty);
+  } else {
+    const fragment=document.createDocumentFragment();
+    matches.forEach(c=>{
+      const option=document.createElement('button');option.type='button';option.className='mggv-course-option';option.setAttribute('role','option');
+      const name=document.createElement('strong');name.textContent=c.title;option.append(name);
+      const detail=document.createElement('small');detail.textContent=[c.category,c.level,c.duration,c.course_code].filter(Boolean).join(' • ');option.append(detail);
+      option.addEventListener('click',()=>selectMgguCourse(c));fragment.append(option);
+    });
+    mgguCourseResults.append(fragment);
+  }
+  mgguCourseResults.hidden=false;
+  mgguCourseStatus.textContent=q?matches.length+' matching courses out of '+mgguCourseRows.length+'.':mgguCourseRows.length+' published courses available. Start typing to filter or choose from the list.';
+}
+function selectMgguCourse(c){
+  mgguSelectedCourse=c;mgguCourseInput.value=c.title;mgguCourseSearch.value=c.title;
+  mgguCourseResults.hidden=true;
+  mgguCourseStatus.textContent='Selected: '+c.title;
+  mgguCourseInfo.textContent=['Duration: '+(c.duration||'Not specified'),'Eligibility: '+(c.eligibility||'Not specified'),'Total programme fee: ₹'+Number(c.total_fee||0).toLocaleString('en-IN')].join(' | ');
+}
 async function loadMgguCourses(){
   try{
-    if(!window.supabaseClient) return;
-    const {data,error}=await supabaseClient.from('courses')
-      .select('id,title,category,level,duration,eligibility,total_fee,description')
-      .eq('is_published',true).order('title',{ascending:true}).limit(1000);
+    if(!window.supabaseClient) throw new Error('Database connection is not ready. Please refresh and try again.');
+    const {data,error}=await window.supabaseClient.from('courses')
+      .select('id,course_code,title,category,level,duration,eligibility,total_fee')
+      .eq('is_published',true).order('title',{ascending:true}).range(0,999);
     if(error) throw error;
-    if(!data?.length) return;
-    const courseOptionValue=c=>c.title+' — '+(c.category||'Programme')+' — '+(c.level||'Level not specified')+' — '+(c.eligibility||'Eligibility not specified')+' — '+(c.duration||'Duration not specified');
-    mgguCourseCatalog=new Map(data.map(c=>[courseOptionValue(c),c]));
-    mgguCourseList.replaceChildren();
-    data.forEach(c=>{const o=document.createElement('option');o.value=courseOptionValue(c);o.label=[c.duration,c.eligibility].filter(Boolean).join(' • ');mgguCourseList.append(o);});
-    mgguCourseInfo.textContent='Course catalogue loaded: '+data.length+' published programmes. Select an exact course name to continue.';
-  }catch(error){console.warn('MGGU course catalogue unavailable; keeping the built-in course list.',error);}
+    mgguCourseRows=data||[];
+    if(!mgguCourseRows.length) throw new Error('No published courses are currently available.');
+    mgguCourseCatalog=new Map(mgguCourseRows.map(c=>[String(c.id),c]));
+    mgguCourseStatus.textContent=mgguCourseRows.length+' published courses loaded. Click here or type to search.';
+    mgguCourseSearch.placeholder='Search '+mgguCourseRows.length+' courses by name, code or category';
+  }catch(error){
+    console.error('MGGV admission course list failed:',error);
+    mgguCourseStatus.textContent='Course list could not be loaded: '+error.message;
+    mgguCourseSearch.disabled=true;
+  }
 }
-function showMgguCourseInfo(){
-  const c=mgguCourseCatalog.get(mgguCourseInput.value.trim());
-  if(!c){mgguCourseInfo.textContent='Select a course from the published course list.';return;}
-  const fee=c.total_fee!==null&&c.total_fee!==undefined?'Total programme fee: ₹'+Number(c.total_fee).toLocaleString('en-IN'):c.description||'Fee not specified in the supplied course catalogue.';
-  mgguCourseInfo.textContent=['Duration: '+(c.duration||'Not specified'),'Eligibility: '+(c.eligibility||'Not specified'),fee].join(' | ');
-}
-mgguCourseInput.addEventListener('change',showMgguCourseInfo);
-mgguCourseInput.addEventListener('input',showMgguCourseInfo);
-window.addEventListener('DOMContentLoaded',loadMgguCourses,{once:true});
+mgguCourseSearch.addEventListener('focus',renderMgguCourseResults);
+mgguCourseSearch.addEventListener('input',()=>{mgguSelectedCourse=null;mgguCourseInput.value='';renderMgguCourseResults();});
+mgguCourseSearch.addEventListener('keydown',e=>{if(e.key==='Escape')mgguCourseResults.hidden=true;});
+document.addEventListener('click',e=>{if(!e.target.closest('#mggvCoursePicker'))mgguCourseResults.hidden=true;});
+loadMgguCourses();
 document.getElementById("admissionForm").addEventListener("submit", async function(event) {
   event.preventDefault();
   const form=this, msg=document.getElementById('formMessage'), btn=form.querySelector('button[type="submit"]');
@@ -95,10 +127,9 @@ document.getElementById("admissionForm").addEventListener("submit", async functi
     if(!window.supabaseClient) throw new Error('Database connection is unavailable.');
     const {data:{user}}=await supabaseClient.auth.getUser();
     const cityDistrict=document.getElementById('city_district').value.trim();
-    const selectedCourse=document.getElementById('course').value.trim();
-    if(mgguCourseCatalog.size&&!mgguCourseCatalog.has(selectedCourse)) throw new Error('Please select a course from the published course catalogue.');
-    const selectedCourseRecord=mgguCourseCatalog.get(selectedCourse);
-    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_id:selectedCourseRecord?.id||null,course_name:selectedCourseRecord?.title||selectedCourse,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null};
+    const selectedCourseRecord=mgguSelectedCourse;
+    if(!selectedCourseRecord) throw new Error('Please search and select a course from the complete published course list.');
+    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_id:selectedCourseRecord.id,course_name:selectedCourseRecord.title,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null};
     const {data:application,error}=await supabaseClient.from('admission_applications').insert(row).select('application_no').single();
     if(error) throw error;
     msg.textContent='Your admission enquiry has been received. Application No.: '+(application?.application_no||'Generated by database')+'. This is not an admission approval or confirmation. The office will contact you.';
