@@ -38,10 +38,21 @@
     const logo = typeof s.logo_url === 'string' ? s.logo_url.trim() : '';
     const safeLogo = /^(assets\/[a-zA-Z0-9_./-]+|https:\/\/[^\s"'<>]+)$/i.test(logo) ? logo : '';
     if (safeLogo) document.querySelectorAll('img[src*="mggv-emblem"], img[alt*="MGGV emblem"], img.mggu-emblem').forEach(el => { el.src = safeLogo; });
-    if (s.site_name) safeText('.mggu-title h1, .mggu-brand h1, header h1[data-site-name]', s.site_name);
+    if (s.site_name) safeText('.mggu-title h1, .mggu-brand h1, header h1[data-site-name], header h1', s.site_name);
     if (s.short_name) safeText('[data-site-short-name]', s.short_name);
-    if (s.tagline) safeText('[data-site-tagline], .mggu-title p', s.tagline);
-    if (s.mission_line) document.querySelectorAll('[data-site-mission], .mggu-title strong, .mggu-brand strong').forEach(el => { el.textContent = s.mission_line; el.style.whiteSpace = 'pre-line'; });
+    if (s.tagline) safeText('[data-site-tagline], .mggu-title p, header p[data-site-tagline]', s.tagline);
+    if (s.mission_line) {
+      let missionNodes = document.querySelectorAll('[data-site-mission], .mggu-title strong, .mggu-brand strong, header strong');
+      if (!missionNodes.length) {
+        document.querySelectorAll('header').forEach(header => {
+          const line = document.createElement('p'); line.className = 'mggv-cms-mission'; line.setAttribute('data-site-mission', '');
+          line.style.cssText = 'white-space:pre-line;margin:6px 0 0;font-weight:700;color:inherit';
+          header.appendChild(line);
+        });
+        missionNodes = document.querySelectorAll('[data-site-mission]');
+      }
+      missionNodes.forEach(el => { el.textContent = s.mission_line; el.style.whiteSpace = 'pre-line'; });
+    }
     if (s.hero_title) safeText('[data-site-hero-title], .hero h2', s.hero_title);
     if (s.hero_text) safeText('[data-site-hero-text], .hero-subtitle', s.hero_text);
     if (s.about_text) safeText('[data-site-about-text], .about p', s.about_text);
