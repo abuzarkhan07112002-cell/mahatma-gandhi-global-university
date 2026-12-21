@@ -19,7 +19,7 @@
       if(e) throw e; return data;
     },
     async requireRole(role, redirect='admin-login.html') {
-      try { const p=await this.currentProfile(); if(!p || p.role!==role) { await window.supabaseClient.auth.signOut(); location.replace(redirect); return null; } return p; }
+      try { const p=await this.currentProfile(); if(!p || String(p.role||'').toLowerCase()!==String(role||'').toLowerCase()) { await window.supabaseClient.auth.signOut(); location.replace(redirect); return null; } return p; }
       catch(e) { console.error(e); location.replace(redirect); return null; }
     }
   };
