@@ -986,3 +986,14 @@ body.mggu-main-header-page > header .mggu-ministry-lines span {
   word-break: normal;
   text-overflow: clip;
 }
+
+
+/* Unified MGGV masthead for all main portal pages. */
+.mggv-unified-header{box-sizing:border-box;width:100%;padding:22px clamp(12px,3vw,34px);margin:0;background:linear-gradient(120deg,#09284c,#174b73);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.mggv-unified-lockup{width:min(100%,1240px);display:grid;grid-template-columns:145px minmax(0,1fr) 145px;align-items:center;gap:18px}
+.mggv-unified-emblem{grid-column:1;grid-row:1;display:block;width:132px;height:132px;object-fit:contain;justify-self:center;padding:0;margin:0;border:0;border-radius:0;background:transparent}
+.mggv-unified-title{grid-column:2;grid-row:1;min-width:0;width:100%;text-align:center}
+.mggv-unified-title h1{margin:0;padding:0;color:#fff;font-size:clamp(22px,2.8vw,36px);line-height:1.2;overflow-wrap:normal;word-break:normal}
+.mggv-unified-ministry{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;margin:10px 0 0;color:#fff5dc;font-size:clamp(11px,1.1vw,14px);font-weight:650;line-height:1.5;letter-spacing:.15px;text-align:center}
+.mggv-unified-ministry span{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+@media(max-width:760px){.mggv-unified-header{padding:18px 12px}.mggv-unified-lockup{display:flex;flex-direction:column;gap:10px}.mggv-unified-emblem{width:112px;height:112px}.mggv-unified-title{width:100%;text-align:center}.mggv-unified-title h1{font-size:clamp(21px,5.4vw,29px)}.mggv-unified-ministry{font-size:11px;line-height:1.45}}
