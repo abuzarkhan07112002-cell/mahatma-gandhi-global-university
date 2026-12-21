@@ -105,7 +105,7 @@ async function reviewApplication(item,nextStatus,button){
    if(error)throw error;
    statusMessage.textContent='Admission approved. Student Number: '+(data?.student_no||'created')+' | Roll Number: '+(data?.roll_no||'created');
   }else{
-   const {error}=await supabaseClient.from('admission_applications').update({
+   const {data,error}=await supabaseClient.from('admission_applications').update({
     status:'rejected',admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id
    }).eq('id',item.id).in('status',['submitted','under_review','needs_correction']).select('id').maybeSingle();
    if(error)throw error;
