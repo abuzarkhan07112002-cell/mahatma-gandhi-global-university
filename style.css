@@ -1006,3 +1006,30 @@ body.mggu-main-header-page > header .mggu-ministry-lines span {
 .mggv-unified-ministry {
   display: none !important;
 }
+
+
+/* User-confirmed MGGV masthead reference lines: keep visible below the Vidyapeeth name. */
+.mggu-ministry-lines,
+.mggv-unified-ministry {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  max-width: 100%;
+  margin: 9px 0 0;
+  color: #fff5dc;
+  font-size: clamp(11px, 1.1vw, 14px);
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: .15px;
+  text-align: center;
+}
+.mggu-ministry-lines span,
+.mggv-unified-ministry span {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
