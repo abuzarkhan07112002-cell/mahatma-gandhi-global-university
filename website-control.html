@@ -52,7 +52,7 @@
   const logoInput=form.elements.namedItem('logo_url'),logoPreview=document.getElementById('cmsLogoPreview');
   const logoFile=document.getElementById('cmsLogoFile'),uploadLogoBtn=document.getElementById('uploadLogoBtn'),logoPreviewLabel=document.getElementById('cmsLogoPreviewLabel');
   const storageBase='https://azefzfmhnjhxigwltgjc.supabase.co/storage/v1/object/public/mggv-site-assets/';
-  function validLogo(value){const v=String(value||'').trim();return (/^assets\\/[A-Za-z0-9_./-]+$/.test(v)&&!v.includes('..'))||(v.startsWith(storageBase)&&!/[\\s"'<>]/.test(v));}
+  function validLogo(value){const v=String(value||'').trim();return (/^assets\/[A-Za-z0-9_./-]+$/.test(v)&&!v.includes('..'))||(v.startsWith(storageBase)&&!/[\s"'<>]/.test(v));}
   function updatePreview(){const v=logoInput.value.trim();if(validLogo(v)){logoPreview.src=v;logoPreviewLabel.textContent='Selected logo preview';}else{logoPreview.src='assets/mggv-emblem.svg';logoPreviewLabel.textContent='Default logo preview';}}
   logoInput.addEventListener('input',updatePreview);
   uploadLogoBtn.addEventListener('click',async()=>{
