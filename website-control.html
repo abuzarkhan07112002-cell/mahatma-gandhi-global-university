@@ -20,7 +20,11 @@
 <label>Short Name / Acronym<input name="short_name" maxlength="20"></label>
 <label>Tagline<input name="tagline" maxlength="180"></label>
 <label>Mission Line<textarea name="mission_line" maxlength="220" placeholder="Promotion • Development •&#10;Research and Medical Education"></textarea></label>
-<label>Logo Image Path<input name="logo_url" maxlength="500" placeholder="assets/mggv-emblem.svg" pattern="assets/[A-Za-z0-9_./-]+" title="Use a file inside the assets folder"></label><div style="display:flex;align-items:center;gap:14px;margin:10px 0"><img id="cmsLogoPreview" src="assets/mggv-emblem.svg" alt="Current MGGV logo preview" style="width:100px;height:100px;object-fit:contain"><span>Logo preview</span></div>
+<label>Logo Image Path<input name="logo_url" maxlength="500" placeholder="assets/mggv-emblem.svg" title="Select a logo below or enter an existing assets path"></label>
+<label>Upload New Logo<input id="cmsLogoFile" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"></label>
+<button class="cms-btn secondary" type="button" id="uploadLogoBtn">Upload &amp; Use This Logo</button>
+<div style="display:flex;align-items:center;gap:14px;margin:10px 0"><img id="cmsLogoPreview" src="assets/mggv-emblem.svg" alt="Current MGGV logo preview" style="width:100px;height:100px;object-fit:contain"><span id="cmsLogoPreviewLabel">Current logo preview</span></div>
+<p class="cms-note">PNG, JPG, WEBP or SVG • Maximum 3 MB. Upload is restricted to Admin accounts.</p>
 <label>Primary Colour<input name="primary_color" type="color"></label><label>Accent Colour<input name="accent_color" type="color"></label></section>
 <section class="cms-card"><h2>Homepage Content</h2>
 <label>Homepage Main Heading<input name="hero_title" maxlength="180"></label>
@@ -46,9 +50,29 @@
   const profile=await MGGU.requireRole('admin');if(!profile)return;
   gate.textContent='Admin verified: '+(profile.full_name||'Administrator');panel.hidden=false;
   const logoInput=form.elements.namedItem('logo_url'),logoPreview=document.getElementById('cmsLogoPreview');
-  function validLogo(value){return /^assets\/[A-Za-z0-9_./-]+$/.test(value||'')&&!value.includes('..');}
-  function updatePreview(){const v=logoInput.value.trim();if(validLogo(v))logoPreview.src=v;else logoPreview.src='assets/mggv-emblem.svg';}
+  const logoFile=document.getElementById('cmsLogoFile'),uploadLogoBtn=document.getElementById('uploadLogoBtn'),logoPreviewLabel=document.getElementById('cmsLogoPreviewLabel');
+  const storageBase='https://azefzfmhnjhxigwltgjc.supabase.co/storage/v1/object/public/mggv-site-assets/';
+  function validLogo(value){const v=String(value||'').trim();return (/^assets\/[A-Za-z0-9_./-]+$/.test(v)&&!v.includes('..'))||(v.startsWith(storageBase)&&!/[\s"'<>]/.test(v));}
+  function updatePreview(){const v=logoInput.value.trim();if(validLogo(v)){logoPreview.src=v;logoPreviewLabel.textContent='Selected logo preview';}else{logoPreview.src='assets/mggv-emblem.svg';logoPreviewLabel.textContent='Default logo preview';}}
   logoInput.addEventListener('input',updatePreview);
+  uploadLogoBtn.addEventListener('click',async()=>{
+   const file=logoFile.files&&logoFile.files[0];
+   if(!file){setStatus('Please choose a logo file first.',true);logoFile.focus();return;}
+   const allowed=['image/png','image/jpeg','image/webp','image/svg+xml'];
+   if(!allowed.includes(file.type)){setStatus('Choose a PNG, JPG, WEBP or SVG logo file.',true);return;}
+   if(file.size>3*1024*1024){setStatus('Logo file must be 3 MB or smaller.',true);return;}
+   uploadLogoBtn.disabled=true;setStatus('Uploading logo securely…');
+   try{
+    const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/svg+xml':'svg'})[file.type];
+    const path='branding/logo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    const {error}=await supabaseClient.storage.from('mggv-site-assets').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+    if(error)throw error;
+    const {data}=supabaseClient.storage.from('mggv-site-assets').getPublicUrl(path);
+    if(!data||!data.publicUrl)throw new Error('Upload completed but public URL could not be created.');
+    logoInput.value=data.publicUrl;updatePreview();setStatus('Logo uploaded. Click Save Website Changes to apply it to the public website.');
+   }catch(err){setStatus('Logo upload failed: '+err.message,true);}
+   finally{uploadLogoBtn.disabled=false;}
+  });
   async function load(){
    setStatus('Loading saved settings…');
    const {data,error}=await supabaseClient.from('site_settings').select('settings,updated_at').eq('id',true).single();
@@ -64,7 +88,7 @@
    e.preventDefault();
    if(!form.reportValidity())return;
    const logo=logoInput.value.trim();
-   if(!validLogo(logo)){setStatus('Logo path must be a file inside the assets folder, for example assets/mggv-emblem.svg.',true);logoInput.focus();return;}
+   if(!validLogo(logo)){setStatus('Choose an uploaded logo or use a valid path inside the assets folder.',true);logoInput.focus();return;}
    const save=form.querySelector('button[type=submit]');save.disabled=true;setStatus('Saving website settings…');
    try{
     const patch={};fields.forEach(k=>patch[k]=String(form.elements.namedItem(k).value||'').trim());
