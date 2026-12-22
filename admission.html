@@ -102,6 +102,8 @@ async function loadMgguCourses(){
     if(!mgguCourseRows.length) throw new Error('No published courses are currently available.');
     mgguCourseCatalog=new Map(mgguCourseRows.map(c=>[String(c.id),c]));
     mgguCourseStatus.textContent=mgguCourseRows.length+' published courses loaded. Click here or type to search.';
+    const requestedCourse=new URLSearchParams(window.location.search).get('course');
+    if(requestedCourse){const match=mgguCourseRows.find(c=>String(c.course_code).toLowerCase()===requestedCourse.toLowerCase()||String(c.id)===requestedCourse);if(match){selectMgguCourse(match);document.getElementById('admissionForm').scrollIntoView({behavior:'smooth',block:'start'});mgguCourseInfo.textContent='Selected course: '+match.title+' | Duration: '+(match.duration||'Not specified')+' | Eligibility: '+(match.eligibility||'Not specified')+' | Total programme fee: ₹'+Number(match.total_fee||0).toLocaleString('en-IN');}else{mgguCourseStatus.textContent='The requested course could not be found. Please search and select a course.';}}
     mgguCourseSearch.placeholder='Search '+mgguCourseRows.length+' courses by name, code or category';
   }catch(error){
     console.error('MGGV admission course list failed:',error);
