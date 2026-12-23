@@ -1,44 +1,88 @@
-MGGU WEBSITE — BUILD STATUS (15 DECEMBER 2026)
+MGGV WEBSITE — MASTER BUILD STATUS (23 DECEMBER 2026)
 
-GitHub repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-Vidyapeeth
-Branch: main
-GitHub Pages preview: https://abuzarkhan07112002-cell.github.io/mahatma-gandhi-global-Vidyapeeth/
+PROJECT IDENTITY — EXISTING PRODUCTION PROJECT ONLY
+- Public display name: Mahatma Gandhi Global Vidyapeeth (MGGV).
+- Live domain: https://mahatmagandhiglobalvidyapeeth.in
+- Existing repository: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
+- Hosting: GitHub Pages; domain registrar: GoDaddy.
+- Existing Supabase project: azefzfmhnjhxigwltgjc.
+- Do not create a replacement website, repository, domain, hosting project or Supabase project.
+- Preserve existing pages, data, branding, database objects and working integrations.
 
-CURRENT CODE WORK
-- Public pages and course category pages are present.
-- Admission, admin, student and college portal pages are present.
-- Student document requests, academic records, registration and verification pages are present.
-- Fee invoice and administrator-entered payment receipt workflow is present.
-- Examination timetable, question paper, MCQ answer submission, answer-sheet review,
-  paper distribution, hall ticket and result pages are present.
-- Timetable-to-hall-ticket prefill was added; administrator must verify and complete centre/seat details.
-- Footer markup defects were corrected in multiple portal/exam pages.
+LATEST REPOSITORY STATE
+- Branch: main.
+- Latest commit: 0ca55282401e20d456b794d870879f436c1750eb.
+- Latest validation: GitHub Actions run 51429054297 — completed successfully.
+- Latest CMS save-verification improvement commit: 6d15080fcbb3c46513b09ecd11e5196000d8459a.
+- CMS save verification now checks text fields and structured footer/document-layout settings.
+- Public CMS footer rendering now filters malformed JSON entries safely.
+- Result Generator validates selected course/student match, explicit marks, pass/max marks and result-date chronology.
+- Document issuance RPC enforces approved requests, active linked student, supported document type, duplicate-number guard and eligibility checks.
+- CI success verifies repository checks only; it does not prove authenticated browser workflows or custom-domain HTTPS.
 
-DATABASE
-- One master migration: MGGU_MASTER_SUPABASE_MIGRATION.sql
-- One read-only schema audit: MGGU_ONE_TIME_DATABASE_SCHEMA_AUDIT.sql
-- Existing schema audit CSV was used to add legacy compatibility for colleges, fee_invoices and issued_documents.
-- Historical module SQL files are marked DO NOT RUN SEPARATELY; their modules are consolidated in the master file.
-- The master SQL is a static source artifact. It has NOT been executed against live Supabase.
-- Legacy `issued_documents.status='revoked'` values are normalized to the current `cancelled` status before the migration constraint is applied.
-- A final in-transaction verification now aborts if required module tables lack RLS or SECURITY DEFINER functions lack a pg_catalog-first search_path.
-- GitHub Actions validation was added for SQL parsing and local HTML asset/link targets; the first hosted validation run passed: PostgreSQL SQL parsing and local HTML href/src checks both succeeded.
+LIVE SUPABASE — READ-ONLY AUDIT SNAPSHOT (23 DECEMBER 2026)
+- Applied migration history includes individual migrations through 20261223190424 fix_document_request_issue_type_and_duplicate_guard.
+- Public tables previously audited: 37; all had RLS enabled.
+- Courses: 555 total; 554 published.
+- Student profiles: 7.
+- Colleges: 0.
+- Fee invoices: 0; fee payments: 0.
+- Exam timetables: 0; question papers: 0; answer sheets: 0.
+- Student exam results: 5 (prior audit found these are unpublished/internal draft records).
+- Student document requests: 4.
+- Official issued documents: 0.
+- Registration records: 0.
+- No data was changed by this read-only audit.
+- Roll-number sequence previously audited at 335; next expected suffix is 000336, but re-check live sequence immediately before any allocation.
+- CMS branding settings previously verified: site name Mahatma Gandhi Global Vidyapeeth; acronym MGGV; council name as approved; Nagpur footer address; signatory labels Dr Manish and Dr Amol.
 
-NOT VERIFIED
-- No live SQL migration success confirmation.
-- No live admin/student/college end-to-end tests.
-- No independent security review or production penetration test.
-- Full browser/device compatibility and external navigation destinations have not been verified. Automated local href/src checks passed in GitHub Actions; external destinations and full browser/device workflows remain unverified.
-- Course fees/catalogue need approved prospectus reconciliation.
-- Online payment gateway/webhook is not implemented.
-- Legal recognition or degree-awarding authority is not established by website code.
+IMPLEMENTED / REPORTED IN SOURCE OR DATABASE
+- Public pages, course catalogue and category pages.
+- Admission enquiry, Admin review, approval/rejection protections and student profile linking.
+- Student login/profile and student document request.
+- College/franchise application and centre-scoped portal pages.
+- CMS settings, logo/signatory uploads and footer configuration.
+- Administrator-entered fee records and receipts (manual workflow; no payment gateway/webhook by instruction).
+- Exam timetable, question-paper, student exam RPC, answer-sheet, hall-ticket and result pages.
+- Registration, renewal and public verification functions.
+- Private issued-document storage and controlled issuance RPC.
+- Supabase RLS and role-based policies.
+- Do not equate source presence with verified production workflow.
 
-OWNER ACTIONS AFTER FINAL REVIEW
-1. Take a Supabase backup.
-2. Run only MGGU_MASTER_SUPABASE_MIGRATION.sql in the correct Supabase project after final confirmation.
-3. Share the SQL Editor success/error output (never share secret keys).
-4. Complete role-based smoke tests with test accounts.
-5. Configure hosting/domain and verify production URLs.
+KNOWN GAPS — NOT 100% COMPLETE
+1. Browser-based Admin login and CMS Save → reload verification remain untested.
+2. Student login, profile linking and student data isolation need real role-based E2E tests.
+3. Four existing student profiles were previously unlinked; do not auto-link ambiguous identities. Resolve only through verified account ownership.
+4. College table and college applications are currently empty; no College role workflow has been proven end-to-end.
+5. Fee invoice/payment tables are empty; manual fee entry and receipt workflow need real controlled test records.
+6. No live exam timetables, question papers, answer sheets or hall tickets exist; exam workflow needs controlled E2E testing.
+7. Five result rows are internal/unpublished; publication flow needs verification.
+8. Four document requests exist; no official issued documents yet. Request review and issue flow needs browser test.
+9. Registration records are empty; registration/renewal workflow needs verification.
+10. Course syllabus coverage is incomplete: only 6 of 554 published courses had subject rows in the last audit; 548 need approved syllabus data. Do not invent subjects, maximum marks or pass marks.
+11. Catalogue has 554 published courses; row-by-row reconciliation against current authoritative prospectus/fee sources remains incomplete. Do not guess fees or legal programme status.
+12. Custom-domain DNS/HTTPS and page rendering on the production domain have not been independently confirmed in browser.
+13. Supabase Auth email confirmation/redirect configuration and leaked-password protection need review; leaked-password protection was reported unavailable on the current Free plan.
+14. Security Advisor warnings require policy-by-policy review. Public verification SECURITY DEFINER RPCs are intentionally read-only and must not be blindly revoked.
 
-Do not use real student data or collect fees before migration, access-control and workflow tests pass.
-Never expose service_role keys, passwords, or private student data in the public repository.
+SECURITY NOTES
+- Public verification RPCs inspected so far return limited lookup/status data and use fixed search_path; preserve their intended public verification function unless a concrete flaw is found.
+- Do not blindly revoke SECURITY DEFINER functions or alter RLS policies.
+- Do not expose service_role keys, passwords, OTPs or private student data.
+- Never use destructive migrations or overwrite production data without backup and explicit safeguards.
+
+NEXT EXECUTION ORDER
+A. Continue targeted security and code audit of existing pages and Supabase policies.
+B. Complete CMS, Admin, Student and College authenticated browser tests when a secure browser session is available.
+C. Resolve student profile linking only with confirmed account identity.
+D. Test manual fee entry and receipt with clearly marked controlled test records, then clean up only after explicit approval.
+E. Test exam setup, hall ticket, question paper, answer sheet and result publication with controlled test records.
+F. Test document request approval, issue and public verification.
+G. Obtain authoritative syllabi/fee documents for the remaining courses; seed only verified information.
+H. Verify GoDaddy DNS, GitHub Pages custom domain, HTTPS and production URLs.
+I. Update this record with evidence and mark each item implemented, deployed, browser-tested or blocked.
+
+COMPLETION STANDARD
+- Do not claim 100% completion until every agreed workflow is implemented, connected, deployed and independently tested.
+- If owner-only browser access, credentials entered by the owner, authoritative documents or external configuration are required, mark that as a blocker rather than claiming success.
+- This file supersedes the stale 15 December 2026 build-status note. The old statement that the master migration has not been executed is obsolete; live migration history confirms numerous applied migrations. Do not rerun the old master migration.
