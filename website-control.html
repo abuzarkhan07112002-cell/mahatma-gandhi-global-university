@@ -17,7 +17,7 @@
 <form id="cmsForm"><div class="cms-grid">
 <section class="cms-card"><h2>Branding & Identity</h2>
 <label>Website / Vidyapeeth Name<input name="site_name" maxlength="120" required></label>
-<label>Short Name / Acronym<input name="short_name" maxlength="20"></label>
+<label>Short Name / Acronym<input name="short_name" maxlength="20"></label><label>Council Name<input name="council_name" maxlength="180" placeholder="ALL INDIA COUNCIL FOR EDUCATIONAL, VOCATIONAL AND PARAMEDICAL SCIENCE"></label>
 <label>Tagline<input name="tagline" maxlength="180"></label>
 <label>Mission Line<textarea name="mission_line" maxlength="220" placeholder="Promotion • Development •&#10;Research and Medical Education"></textarea></label>
 <label>Logo Image Path<input name="logo_url" maxlength="500" placeholder="assets/mggv-emblem.svg" title="Select a logo below or enter an existing assets path"></label>
@@ -59,7 +59,7 @@
 <script>
 (async()=>{
  const gate=document.getElementById('cmsGate'),panel=document.getElementById('cmsContent'),form=document.getElementById('cmsForm'),status=document.getElementById('cmsStatus');
- const fields=['site_name','short_name','tagline','mission_line','logo_url','primary_color','accent_color','hero_title','hero_text','about_text','address','phone','email','signatory_1_name','signatory_1_title','signatory_1_signature_url','signatory_2_name','signatory_2_title','signatory_2_signature_url','footer_sections_json','footer_alignment','footer_background','footer_accent','document_layouts_json'];
+ const fields=['site_name','short_name','council_name','tagline','mission_line','logo_url','primary_color','accent_color','hero_title','hero_text','about_text','address','phone','email','signatory_1_name','signatory_1_title','signatory_1_signature_url','signatory_2_name','signatory_2_title','signatory_2_signature_url','footer_sections_json','footer_alignment','footer_background','footer_accent','document_layouts_json'];
  let savedSettings={};
  const defaultSections=[{title:'ABOUT MGGV',links:[{label:'About Us',url:'about.html'},{label:'Contact Us',url:'contact.html'}]},{title:'COURSES',links:[{label:'All Courses',url:'courses.html'},{label:'Medical & Paramedical',url:'paramedical.html'},{label:'Course Fees',url:'course-fees.html'}]},{title:'STUDENT ZONE',links:[{label:'Admission',url:'admission.html'},{label:'Student Login',url:'student-login.html'},{label:'Documents',url:'student-issued-documents.html'}]},{title:'COLLEGE ZONE',links:[{label:'College Login',url:'college-login.html'},{label:'Registration',url:'college-registration.html'}]},{title:'EXAMINATION',links:[{label:'Timetable',url:'exam-timetable.html'},{label:'Hall Ticket',url:'exam-hall-ticket.html'},{label:'Results',url:'exam-results.html'}]},{title:'HELP & SUPPORT',links:[{label:'Contact Support',url:'contact.html'}]}];const defaultLayouts={default:{title_size:20,border_color:'#173d67',border_width:8,logo_size:104,header_alignment:'center',signatory_alignment:'spread',top_spacing:28}};const setStatus=(message,isError=false)=>{status.textContent=message;status.style.color=isError?'#a32626':'#17633a';};
  try{
