@@ -52,6 +52,7 @@ function renderMggvFooter(s) {
       .mggv-footer-inner{max-width:1200px;margin:auto}
       .mggv-footer-brand{text-align:center;margin-bottom:22px}
       .mggv-footer-brand h2{color:#fff;margin:0 0 6px}
+      .mggv-footer-council{font-size:12px;font-weight:700;letter-spacing:.2px;margin:6px auto;max-width:900px;color:#e8eef6}
       .mggv-footer-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;text-align:left}
       .mggv-footer-column h3{font-size:14px;color:var(--mggv-footer-accent,#d4af62);margin:0 0 10px}
       .mggv-footer-column a{display:block;color:#e6eef8;text-decoration:none;font-size:13px;margin:7px 0}
