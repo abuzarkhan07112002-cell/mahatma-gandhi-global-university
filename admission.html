@@ -34,6 +34,9 @@
     <p>Already have a student login? <a href="student-login.html">Sign in</a>. New students can <a href="student-login.html">create a student account</a> first and use the same email in this enquiry.</p>
 <form id="admissionForm">
     <label>Student Full Name *</label><input type="text" id="full_name" required>
+    <label>Father Name</label><input type="text" id="father_name" maxlength="160">
+    <label>Mother Name</label><input type="text" id="mother_name" maxlength="160">
+    <label>Date of Birth</label><input type="date" id="date_of_birth">
     <label>Mobile Number *</label><input type="tel" id="mobile" required>
     <label>Email Address</label><input type="email" id="email">
     <label for="course">Select Course *</label>
@@ -103,7 +106,7 @@ async function loadMgguCourses(){
     mgguCourseCatalog=new Map(mgguCourseRows.map(c=>[String(c.id),c]));
     mgguCourseStatus.textContent=mgguCourseRows.length+' published courses loaded. Click here or type to search.';
     const requestedCourse=new URLSearchParams(window.location.search).get('course');
-    if(requestedCourse){const match=mgguCourseRows.find(c=>String(c.course_code).toLowerCase()===requestedCourse.toLowerCase()||String(c.id)===requestedCourse);if(match){selectMgguCourse(match);document.getElementById('admissionForm').scrollIntoView({behavior:'smooth',block:'start'});mgguCourseInfo.textContent='Selected course: '+match.title+' | Duration: '+(match.duration||'Not specified')+' | Eligibility: '+(match.eligibility||'Not specified')+' | Total programme fee: ₹'+Number(match.total_fee||0).toLocaleString('en-IN');}else{mgguCourseStatus.textContent='The requested course could not be found. Please search and select a course.';}}
+    if(requestedCourse){const match=mgguCourseRows.find(c=>String(c.course_code).toLowerCase().replace(/[_\s]+/g,'-')===requestedCourse.toLowerCase().replace(/[_\s]+/g,'-')||String(c.id)===requestedCourse);if(match){selectMgguCourse(match);document.getElementById('admissionForm').scrollIntoView({behavior:'smooth',block:'start'});mgguCourseInfo.textContent='Selected course: '+match.title+' | Duration: '+(match.duration||'Not specified')+' | Eligibility: '+(match.eligibility||'Not specified')+' | Total programme fee: ₹'+Number(match.total_fee||0).toLocaleString('en-IN');}else{mgguCourseStatus.textContent='The requested course could not be found. Please search and select a course.';}}
     mgguCourseSearch.placeholder='Search '+mgguCourseRows.length+' courses by name, code or category';
   }catch(error){
     console.error('MGGV admission course list failed:',error);
@@ -129,10 +132,12 @@ document.getElementById("admissionForm").addEventListener("submit", async functi
     const cityDistrict=document.getElementById('city_district').value.trim();
     const selectedCourseRecord=mgguSelectedCourse;
     if(!selectedCourseRecord) throw new Error('Please search and select a course from the complete published course list.');
-    const row={full_name:document.getElementById('full_name').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim()||null,course_id:selectedCourseRecord.id,course_name:selectedCourseRecord.title,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:null,college_id:null,status:'submitted',reviewed_at:null,reviewed_by:null};
-    const {error}=await supabaseClient.from('admission_applications').insert(row);
+    const applicantEmail=document.getElementById('email').value.trim()||null;
+    if(user && applicantEmail && user.email?.toLowerCase()!==applicantEmail.toLowerCase()) throw new Error('You are signed in with a different email. Please use your Student Login email for this enquiry.');
+    const row={full_name:document.getElementById('full_name').value.trim(),father_name:document.getElementById('father_name').value.trim()||null,mother_name:document.getElementById('mother_name').value.trim()||null,date_of_birth:document.getElementById('date_of_birth').value||null,mobile:document.getElementById('mobile').value.trim(),email:applicantEmail,course_id:selectedCourseRecord.id,course_name:selectedCourseRecord.title,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,applicant_user_id:user?.id||null,college_id:null,status:'submitted',reviewed_at:null,reviewed_by:null};
+    const {data:created,error}=await supabaseClient.from('admission_applications').insert(row).select('application_no').single();
     if(error) throw error;
-    msg.textContent='Your admission enquiry has been submitted successfully. The office will contact you with the application reference. This is not an admission approval or confirmation.';
+    msg.textContent='Your admission enquiry has been submitted successfully. Application Number: '+(created?.application_no||'pending reference')+'. This is not an admission approval or confirmation.';
     form.reset();
   } catch(e) { console.error(e); msg.textContent='Submission failed: '+(e.message||'Please try again.'); }
   finally { btn.disabled=false; }
