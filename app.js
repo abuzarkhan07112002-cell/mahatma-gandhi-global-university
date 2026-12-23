@@ -100,7 +100,8 @@ function renderMggvFooter(s) {
     if (!c) return null;
     const { data, error } = await c.from('site_settings').select('settings').eq('id', true).maybeSingle();
     if (error) { console.warn('MGGV site settings could not be loaded:', error.message); return null; }
-    const s = data && data.settings ? data.settings : {};\n    renderMggvFooter(s);
+    const s = data && data.settings ? data.settings : {};
+    renderMggvFooter(s);
     const safeText = (selector, value) => {
       if (typeof value !== 'string' || !value.trim()) return;
       document.querySelectorAll(selector).forEach(el => { el.textContent = value; });
