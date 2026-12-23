@@ -35,8 +35,9 @@ function renderMggvFooter(s) {
       <div class="mggv-footer-inner">
         <div class="mggv-footer-brand">
           <h2>Mahatma Gandhi Global Vidyapeeth</h2>
-          <p>Education · Knowledge · Professional Development</p>
-          <p>Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024</p>
+          <p class="mggv-footer-tagline">Education · Knowledge · Professional Development</p>
+          <p class="mggv-footer-council"></p>
+          <p class="mggv-footer-address">Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024</p>
         </div>
         <div class="mggv-footer-columns"></div>
         <div class="mggv-footer-logos" aria-label="Important external links"></div>
@@ -76,10 +77,16 @@ function renderMggvFooter(s) {
   const brand = root.querySelector('.mggv-footer-brand');
   if (brand) {
     const name = brand.querySelector('h2');
-    const paragraphs = brand.querySelectorAll('p');
+    const tagline = brand.querySelector('.mggv-footer-tagline') || brand.querySelector('p');
+    let council = brand.querySelector('.mggv-footer-council');
+    let address = brand.querySelector('.mggv-footer-address');
+    if (!council) { council = document.createElement('p'); council.className = 'mggv-footer-council'; if (tagline) tagline.insertAdjacentElement('afterend', council); else brand.append(council); }
+    if (!address) { const ps = brand.querySelectorAll('p'); address = ps[ps.length - 1]; if (!address || address === council || address === tagline) { address = document.createElement('p'); address.className = 'mggv-footer-address'; brand.append(address); } else address.classList.add('mggv-footer-address'); }
     if (name && typeof s.site_name === 'string' && s.site_name.trim()) name.textContent = s.site_name;
-    if (paragraphs[0] && typeof s.tagline === 'string' && s.tagline.trim()) { paragraphs[0].textContent = s.tagline; paragraphs[0].style.whiteSpace = 'pre-line'; }
-    if (paragraphs[1] && typeof s.address === 'string' && s.address.trim()) paragraphs[1].textContent = s.address;
+    if (tagline && typeof s.tagline === 'string' && s.tagline.trim()) { tagline.textContent = s.tagline; tagline.style.whiteSpace = 'pre-line'; }
+    council.textContent = typeof s.council_name === 'string' ? s.council_name : '';
+    council.hidden = !council.textContent.trim();
+    if (typeof s.address === 'string' && s.address.trim()) address.textContent = s.address;
   }
   const safe = value => {
     try {
