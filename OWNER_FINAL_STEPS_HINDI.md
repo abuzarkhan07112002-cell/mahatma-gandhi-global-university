@@ -154,3 +154,13 @@ GitHub source-code के सुधार और static validation अलग स
 
 - Additional public-policy audit found and corrected the same admin-helper evaluation pattern in `public.notices`: public SELECT now allows only `is_published = true AND audience = 'public'`; admins retain access through the separate admin-all policy. Source record: `MGGU_FIX_PUBLIC_NOTICES_RLS.sql`.
 - Re-audit found no remaining RLS policies targeting `anon` / `public` that reference admin/college role-check helper expressions. Anonymous notice read now succeeds and returns 0 rows (there are currently no public notices).
+
+
+## Login routing fixes and CI deployment — 23 December 2026
+- Reviewed the actual Admin, Student and College login HTML against the current Supabase role model.
+- Fixed Student login role comparison to be case-insensitive (student / Student no longer causes a false denial).
+- Fixed College login: after password authentication it now requires the college role and an active colleges row linked to that Auth user; it signs out and shows a clear denial if no approved centre is linked. Successful centre login now routes directly to the protected college-admissions.html centre workspace instead of the generic public college.html information page.
+- GitHub commits: college login 51cf1298a56570215e59761a9f9f3e6e7e6a7c9a; student login 0522c4fc69e30fcba326c8c0947940011c93aaac.
+- Automated validation for commit 0522c4fc69e30fcba326c8c0947940011c93aaac passed: consolidated SQL parse, shared JavaScript syntax, inline JavaScript syntax, and local links/assets all succeeded. Workflow run: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university/actions/runs/51453942114
+- GitHub Pages deployment for the same commit completed successfully. Workflow run: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university/actions/runs/51453942175
+- These are source and CI/deployment validations only. They do not establish successful real Admin/Student/College password login, end-to-end data workflows, or custom-domain HTTPS. Those remain unverified until exercised in an authorized browser session with approved test accounts.
