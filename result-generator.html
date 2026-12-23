@@ -17,24 +17,125 @@
 <div class="grid">
 <div><label>Student</label><select id="studentSelect"><option value="">Loading student records…</option></select></div>
 <div><label>Examination Name</label><input id="exam" placeholder="Annual / Semester Examination" required></div>
-<div><label>Course</label><input id="course" placeholder="Course / Programme" required></div>
+<div><label>Course / Programme</label><select id="courseSelect" required><option value="">Select course</option></select><a href="course-subjects.html">Manage course syllabus subjects</a></div>
 <div><label>Academic Session</label><input id="session" placeholder="2026–2027"></div>
 <div><label>Year / Semester</label><input id="semester" placeholder="Year / Semester"></div>
 <div><label>Examination Date</label><input id="examDate" type="date"></div>
 <div><label>Result Date</label><input id="resultDate" type="date"></div>
-<div><label>Result Status</label><select id="resultStatus"><option value="draft">Draft (not visible to student)</option><option value="published">Published</option><option value="withheld">Withheld</option></select></div>
+<div><label>Result Status</label><select id="resultStatus"><option value="draft">Pending Review</option><option value="published">Published</option><option value="withheld">Withheld</option></select></div>
 <div><label>Division / Grade (optional)</label><input id="division" maxlength="80" placeholder="Enter only as per approved examination rules"></div>
 <div><label>Result Number (optional)</label><input id="resultNo" placeholder="Unique result number"></div>
 <div><label>Remarks</label><input id="remarks" placeholder="Optional remarks"></div>
 </div></section>
-<section id="marksPanel" class="panel" hidden><h2>Subject-wise Marks</h2><div class="table-scroll"><table><thead><tr><th>Subject</th><th>Maximum</th><th>Pass Marks</th><th>Obtained</th><th></th></tr></thead><tbody id="marksBody"></tbody></table></div><button type="button" id="addSubject">+ Add Subject</button><button type="button" id="saveResult">Save Result</button><button type="button" class="secondary" onclick="location.href='exam-results.html'">View Results</button><div id="calculation" aria-live="polite"></div></section>
+<section id="marksPanel" class="panel" hidden><h2>Subject-wise Marks</h2><p id="subjectStatus" role="status">Select a course to load its saved syllabus.</p><div class="table-scroll"><table><thead><tr><th>Subject</th><th>Maximum</th><th>Pass Marks</th><th>Obtained Marks</th></tr></thead><tbody id="marksBody"></tbody></table></div><button type="button" id="saveResult">Save Result</button><button type="button" class="secondary" onclick="location.href='exam-results.html'">View Results</button><div id="calculation" aria-live="polite"></div></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);let admin=null;
-function addSubject(name='',max=100,pass=35,obt=''){const tr=document.createElement('tr');tr.innerHTML='<td><input class="sub" required placeholder="Subject"></td><td><input class="max" type="number" min="1" value="'+max+'"></td><td><input class="pass" type="number" min="0" value="'+pass+'"></td><td><input class="obt" type="number" min="0" placeholder="Obtained" value="'+obt+'"></td><td><button type="button" class="secondary remove">Remove</button></td>';tr.querySelector('.sub').value=name;tr.querySelector('.remove').onclick=()=>tr.remove();$('marksBody').appendChild(tr);}
-function getMarks(){const rows=[...$('marksBody').querySelectorAll('tr')];if(!rows.length)throw Error('Add at least one subject.');let total=0,maxTotal=0,failed=false;const subjects=rows.map((tr)=>{const subject=tr.querySelector('.sub').value.trim(),maximum=Number(tr.querySelector('.max').value),pass=Number(tr.querySelector('.pass').value),obtained=Number(tr.querySelector('.obt').value);if(!subject||!Number.isFinite(maximum)||maximum<=0||pass<0||pass>maximum||!Number.isFinite(obtained)||obtained<0||obtained>maximum)throw Error('Check subject names and marks. Obtained marks must be between 0 and maximum.');total+=obtained;maxTotal+=maximum;if(obtained<pass)failed=true;return {subject,maximum,pass,obtained};});return {subjects,total,maxTotal,failed,percentage:maxTotal?total/maxTotal*100:0};}
-(async()=>{try{admin=await MGGU.requireRole('admin');if(!admin)return;const {data,error}=await supabaseClient.from('student_profiles').select('id,student_no,roll_no,full_name,course_name,academic_status,user_id').not('user_id','is',null).order('full_name').limit(2000);if(error)throw error;$('studentSelect').replaceChildren(new Option('Select a student',''));(data||[]).forEach(s=>{const o=new Option([s.full_name,s.roll_no||s.student_no||s.id.slice(0,8),s.course_name,'Status: '+s.academic_status].filter(Boolean).join(' — '),s.id);o.dataset.course=s.course_name||'';o.dataset.status=s.academic_status||'pending';$('studentSelect').add(o);});$('editor').hidden=false;$('marksPanel').hidden=false;$('message').textContent='Administrator verified. Student records loaded: '+(data||[]).length+'.';addSubject();addSubject();addSubject();}catch(e){$('message').textContent='Could not initialize result management: '+(e.message||e);}})();
-$('studentSelect').addEventListener('change',e=>{if(!$('course').value)$('course').value=e.target.selectedOptions[0]?.dataset.course||'';});
-$('addSubject').onclick=()=>addSubject();
-$('saveResult').onclick=async()=>{const btn=$('saveResult');btn.disabled=true;try{const studentId=$('studentSelect').value;if(!studentId)throw Error('Select a student.');const exam=$('exam').value.trim(),course=$('course').value.trim();if(!exam||!course)throw Error('Enter examination name and course.');const m=getMarks();const selected=$('studentSelect').selectedOptions[0];if(!selected||!selected.value)throw Error('Select an eligible active student account.');const status=$('resultStatus').value;const selectedStatus=selected.dataset.status;if(status==='published'&&selectedStatus!=='active')throw Error('Only an active student profile can have a published result. Keep this record as Draft until the student status is formally activated.');if(status==='published'&&!$('resultDate').value)throw Error('Enter the result date before publishing.');const division=$('division').value.trim()||null;const payload={student_profile_id:studentId,examination_name:exam,academic_session:$('session').value.trim()||null,course_name:course,semester_or_year:$('semester').value.trim()||null,exam_date:$('examDate').value||null,result_date:$('resultDate').value||null,subjects:m.subjects,maximum_marks:m.maxTotal,marks_obtained:m.total,percentage:Number(m.percentage.toFixed(2)),result_status:status==='published'?(m.failed?'fail':'published'):status,division_or_grade:division,result_no:$('resultNo').value.trim()||null,remarks:$('remarks').value.trim()||null,created_by:admin.user_id,updated_by:admin.user_id};const {data,error}=await supabaseClient.from('student_exam_results').insert(payload).select('id,result_no,result_status,percentage').single();if(error)throw error;$('calculation').textContent='Saved successfully. Total '+m.total+'/'+m.maxTotal+' | '+m.percentage.toFixed(2)+'% | '+division+' | Status: '+data.result_status+' | Record: '+(data.result_no||data.id);$('message').textContent='Result saved to Supabase.';}catch(e){console.error(e);$('message').textContent='Save failed: '+(e.message||e);}finally{btn.disabled=false;}};
+const $=id=>document.getElementById(id);
+let admin=null,courses=[],courseSubjects=[];
+function renderSubjects(){
+ const body=$('marksBody');body.replaceChildren();
+ courseSubjects.forEach(s=>{
+  const tr=document.createElement('tr');
+  tr.dataset.subjectId=s.id;tr.dataset.subject=s.subject_name;
+  tr.dataset.maximum=s.max_marks;tr.dataset.pass=s.pass_marks;
+  const name=document.createElement('td');
+  name.textContent=(s.subject_code?s.subject_code+' — ':'')+s.subject_name+(s.term?' ('+s.term+')':'');
+  const max=document.createElement('td');max.textContent=String(s.max_marks);
+  const pass=document.createElement('td');pass.textContent=String(s.pass_marks);
+  const obtained=document.createElement('td'),input=document.createElement('input');
+  input.className='obt';input.type='number';input.min='0';input.max=String(s.max_marks);
+  input.step='0.01';input.required=true;input.placeholder='Enter obtained marks';
+  obtained.append(input);tr.append(name,max,pass,obtained);body.append(tr);
+ });
+ $('subjectStatus').textContent=courseSubjects.length
+  ?courseSubjects.length+' syllabus subjects loaded. Enter obtained marks only.'
+  :'No syllabus subjects are saved for this course/term. Add the approved subjects in Course Subject Master first.';
+}
+async function loadCourseSubjects(){
+ const courseId=$('courseSelect').value,term=$('semester').value.trim().toLowerCase();
+ $('marksBody').replaceChildren();
+ if(!courseId){courseSubjects=[];renderSubjects();return;}
+ const {data,error}=await supabaseClient.from('subjects')
+  .select('id,course_id,subject_code,subject_name,term,max_marks,pass_marks,assessment_type')
+  .eq('course_id',courseId).order('term').order('subject_code').order('subject_name');
+ if(error)throw error;
+ courseSubjects=(data||[]).filter(s=>!term||!s.term||s.term.toLowerCase()===term||s.term.toLowerCase().includes(term));
+ renderSubjects();
+}
+(async()=>{
+ try{
+  admin=await MGGU.requireRole('admin');if(!admin)return;
+  const [studentsResult,coursesResult]=await Promise.all([
+   supabaseClient.from('student_profiles').select('id,student_no,roll_no,full_name,course_name,course_id,academic_status,user_id').not('user_id','is',null).order('full_name').limit(2000),
+   supabaseClient.from('courses').select('id,title,course_code').order('title').limit(1000)
+  ]);
+  if(studentsResult.error)throw studentsResult.error;
+  if(coursesResult.error)throw coursesResult.error;
+  courses=coursesResult.data||[];
+  $('studentSelect').replaceChildren(new Option('Select a student',''));
+  (studentsResult.data||[]).forEach(s=>{
+   const o=new Option([s.full_name,s.roll_no||s.student_no||s.id.slice(0,8),s.course_name,'Status: '+s.academic_status].filter(Boolean).join(' — '),s.id);
+   o.dataset.course=s.course_name||'';o.dataset.courseId=s.course_id||'';o.dataset.status=s.academic_status||'pending';
+   $('studentSelect').add(o);
+  });
+  $('courseSelect').replaceChildren(new Option('Select course',''));
+  courses.forEach(c=>$('courseSelect').add(new Option(c.title+' — '+(c.course_code||''),c.id)));
+  $('editor').hidden=false;$('marksPanel').hidden=false;
+  $('message').textContent='Administrator verified. Student records loaded: '+(studentsResult.data||[]).length+'.';
+ }catch(e){$('message').textContent='Could not initialize result management: '+(e.message||e);}
+})();
+$('studentSelect').addEventListener('change',async e=>{
+ const s=e.target.selectedOptions[0];
+ if(s&&s.dataset.courseId)$('courseSelect').value=s.dataset.courseId;
+ else{
+  const match=courses.find(c=>c.title.toLowerCase()===String(s&&s.dataset.course||'').toLowerCase());
+  $('courseSelect').value=match?match.id:'';
+ }
+ const selected=courses.find(c=>c.id===$('courseSelect').value);
+ if(!$('courseSelect').value)$('subjectStatus').textContent='Select the correct course for this student.';
+ else $('message').textContent='Selected course: '+selected.title;
+ try{await loadCourseSubjects();}catch(err){$('subjectStatus').textContent='Subject load failed: '+err.message;}
+});
+$('courseSelect').addEventListener('change',async()=>{
+ const selected=courses.find(c=>c.id===$('courseSelect').value);
+ if(selected)$('message').textContent='Selected course: '+selected.title;
+ try{await loadCourseSubjects();}catch(err){$('subjectStatus').textContent='Subject load failed: '+err.message;}
+});
+$('semester').addEventListener('change',()=>loadCourseSubjects().catch(err=>$('subjectStatus').textContent='Subject load failed: '+err.message));
+$('saveResult').onclick=async()=>{
+ const btn=$('saveResult');btn.disabled=true;
+ try{
+  const studentId=$('studentSelect').value,selected=$('studentSelect').selectedOptions[0];
+  if(!studentId)throw Error('Select a student.');
+  const exam=$('exam').value.trim(),course=courses.find(c=>c.id===$('courseSelect').value);
+  if(!exam||!course)throw Error('Select the correct course and enter the examination name.');
+  const rows=[...$('marksBody').querySelectorAll('tr')];
+  if(!rows.length)throw Error('No saved syllabus subjects found for this course and term.');
+  let total=0,maxTotal=0,failed=false;
+  const subjects=rows.map(tr=>{
+   const maximum=Number(tr.dataset.maximum),pass=Number(tr.dataset.pass),obtained=Number(tr.querySelector('.obt').value);
+   if(!Number.isFinite(maximum)||maximum<=0||pass<0||pass>maximum||!Number.isFinite(obtained)||obtained<0||obtained>maximum)throw Error('Enter obtained marks between zero and maximum for every subject.');
+   total+=obtained;maxTotal+=maximum;if(obtained<pass)failed=true;
+   return {subject_id:tr.dataset.subjectId,subject:tr.dataset.subject,maximum,pass,obtained};
+  });
+  const percentage=maxTotal?total/maxTotal*100:0;
+  const status=$('resultStatus').value,selectedStatus=selected.dataset.status;
+  if(status==='published'&&selectedStatus!=='active')throw Error('Only an active student profile can have a published result. Keep this result under review until the student status is formally activated.');
+  if(status==='published'&&!$('resultDate').value)throw Error('Enter the result date before publishing.');
+  const payload={
+   student_profile_id:studentId,examination_name:exam,academic_session:$('session').value.trim()||null,
+   course_name:course.title,semester_or_year:$('semester').value.trim()||null,
+   exam_date:$('examDate').value||null,result_date:$('resultDate').value||null,
+   subjects,maximum_marks:maxTotal,marks_obtained:total,percentage:Number(percentage.toFixed(2)),
+   result_status:status==='published'?(failed?'fail':'published'):status,
+   division_or_grade:$('division').value.trim()||null,result_no:$('resultNo').value.trim()||null,
+   remarks:$('remarks').value.trim()||null,created_by:admin.user_id,updated_by:admin.user_id
+  };
+  const {data,error}=await supabaseClient.from('student_exam_results').insert(payload).select('id,result_no,result_status,percentage').single();
+  if(error)throw error;
+  $('calculation').textContent='Saved successfully. Total '+total+'/'+maxTotal+' | '+percentage.toFixed(2)+'% | '+(payload.division_or_grade||'')+' | Status: '+data.result_status+' | Record: '+(data.result_no||data.id);
+  $('message').textContent='Result saved to Supabase.';
+ }catch(e){console.error(e);$('message').textContent='Save failed: '+(e.message||e);}
+ finally{btn.disabled=false;}
+};
 </script></body></html>
