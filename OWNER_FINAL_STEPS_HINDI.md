@@ -142,3 +142,11 @@ GitHub source-code के सुधार और static validation अलग स
 - Domain/DNS/HTTPS could not be independently verified from this runtime; CNAME is still `mahatmagandhiglobalvidhyapeeth.in`. Check the domain and certificate from the owner's browser/network.
 - Course syllabus coverage remains partial: 6 courses have 154 subject rows; the remaining courses need approved source syllabi. Do not invent subjects, marks, approvals or legal status.
 - Do not create fake production admissions, payments, exam attempts, results, registrations or official documents to make the dashboard look complete. Use owner-approved test accounts and clearly labelled test records for full E2E testing.
+
+
+## Follow-up RLS correction — 23 December 2026
+
+- A read-only role simulation exposed a pre-existing public course catalogue policy defect: the public SELECT policy called `mggu_is_admin()`, but anonymous users do not have EXECUTE permission on that helper. Because one course is unpublished, anonymous catalogue reads could fail while evaluating the policy.
+- Replaced the public course policy with `USING (is_published = true)`; the separate authenticated admin-all policy continues to give admins full course management access. Live source record: `MGGU_FIX_PUBLIC_COURSE_CATALOGUE_RLS.sql`.
+- Post-change role simulation: `anon` sees 554 published courses and 1 public CMS settings row; `anon` sees 0 private student-photo objects; a Student sees 554 published courses; Admin sees all 555 courses, including the unpublished record.
+- These were transaction-rolled-back database role simulations. They do not replace browser tests with actual password/email sessions.
