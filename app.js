@@ -78,7 +78,7 @@ function renderMggvFooter(s) {
     const name = brand.querySelector('h2');
     const paragraphs = brand.querySelectorAll('p');
     if (name && typeof s.site_name === 'string' && s.site_name.trim()) name.textContent = s.site_name;
-    if (paragraphs[0] && typeof s.tagline === 'string' && s.tagline.trim()) paragraphs[0].textContent = s.tagline;
+    if (paragraphs[0] && typeof s.tagline === 'string' && s.tagline.trim()) { paragraphs[0].textContent = s.tagline; paragraphs[0].style.whiteSpace = 'pre-line'; }
     if (paragraphs[1] && typeof s.address === 'string' && s.address.trim()) paragraphs[1].textContent = s.address;
   }
   const safe = value => {
@@ -128,7 +128,7 @@ function renderMggvFooter(s) {
     if (safeLogo) document.querySelectorAll('img[src*="mggv-emblem"], img[alt*="MGGV emblem"], img.mggu-emblem').forEach(el => { el.src = safeLogo; });
     if (s.site_name) safeText('.mggu-title h1, .mggu-brand h1, header h1[data-site-name], header h1', s.site_name);
     if (s.short_name) safeText('[data-site-short-name]', s.short_name);
-    if (s.tagline) safeText('[data-site-tagline], .mggu-title p, header p:not(.cms-header-subtitle)', s.tagline);
+    if (s.tagline) { safeText('[data-site-tagline], .mggu-title p, header p:not(.cms-header-subtitle)', s.tagline); document.querySelectorAll('[data-site-tagline], .mggu-title p, header p:not(.cms-header-subtitle)').forEach(el => { el.style.whiteSpace = 'pre-line'; }); }
     if (s.mission_line) {
       let missionNodes = document.querySelectorAll('[data-site-mission], .mggu-title strong, .mggu-brand strong, header strong');
       if (!missionNodes.length) {
