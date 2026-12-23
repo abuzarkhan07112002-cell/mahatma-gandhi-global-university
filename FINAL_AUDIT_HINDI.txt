@@ -1,29 +1,71 @@
-MGGU WEBSITE — FINAL AUDIT STATUS (15 DECEMBER 2026)
+MGGV — LIVE AUDIT SUMMARY (23 DECEMBER 2026)
 
-यह रिपोर्ट वर्तमान GitHub source code की स्थिति बताती है; इसे live production certification न माना जाए।
+यह रिपोर्ट मौजूदा production repository और Supabase के read-only audit पर आधारित है। इसे पूर्ण production certification या 100% completion प्रमाणपत्र न माना जाए।
 
-GITHUB CODE — CONNECTED IN CODE
-- Public admission enquiry and contact pages.
-- Admin, student and college authentication checks through Supabase Auth.
-- Admission approval and student-profile linking RPC.
-- Student academic records and document-request workflow.
-- Private student-photo storage policies.
-- Registration records, renewal history and limited public verification.
-- Fee invoices and atomic administrator-entered payment receipt RPC.
-- College/franchise application, approval and centre-scoped access.
-- Examination timetable, question papers, online MCQ submission, answer sheets, distribution, hall tickets and results.
+EXISTING PROJECT — PRESERVE
+- Website: Mahatma Gandhi Global Vidyapeeth (MGGV).
+- Domain: https://mahatmagandhiglobalvidyapeeth.in
+- GitHub: https://github.com/abuzarkhan07112002-cell/mahatma-gandhi-global-university
+- Hosting: GitHub Pages; registrar: GoDaddy.
+- Supabase project: azefzfmhnjhxigwltgjc.
+- कोई नया website, repository, domain या Supabase project नहीं बनाना है।
 
-NOT YET VERIFIED / NOT PRODUCTION READY
-- MGGU_MASTER_SUPABASE_MIGRATION.sql has not been executed against the live Supabase project.
-- Existing live schema, columns, constraints, policies and functions have not yet been fully reconciled with the migration.
-- Live role-based tests (anon/admin/student/college), storage privacy tests and end-to-end workflows remain pending.
-- Hall tickets are manually generated; timetable-to-hall-ticket automatic population is pending.
-- Online payment gateway/webhook is not implemented; current payment RPC records administrator-entered payments only.
-- Course names, durations and fees require reconciliation with the approved prospectus.
-- Auth user provisioning for students/centres requires an administrator process.
-- Legal recognition and degree-awarding authority are not established by this website or its code.
+LATEST CODE / AUTOMATED VALIDATION
+- Latest main commit before this audit update: 0ca55282401e20d456b794d870879f436c1750eb.
+- GitHub validation run 51429054297 completed successfully.
+- CMS Save verification strengthened for structured settings.
+- Public CMS footer rendering hardened against malformed settings.
+- Result Generator validation strengthened for course/student match, marks and dates.
+- Document issuance RPC hardened for request approval, active student link, supported types and duplicate document numbers.
+- Automated validation is not a substitute for browser E2E testing.
 
-SAFETY
-- Do not enter real student data or collect fees until the live migration, RLS, storage and end-to-end tests pass.
-- Never put service_role keys, passwords or private student data in this public repository.
-- Do not issue or advertise qualifications as legally recognized without documentary and statutory verification.
+LIVE DATABASE SNAPSHOT
+- 555 courses total; 554 published.
+- 7 student profiles.
+- 0 colleges.
+- 0 fee invoices; 0 fee payments.
+- 0 exam timetables; 0 question papers; 0 answer sheets.
+- 5 student result records (not confirmed as publicly published).
+- 4 document requests.
+- 0 official issued documents.
+- 0 registration records.
+- 37 public tables were previously audited; all had RLS enabled.
+- Live migration history confirms numerous migrations applied through 20261223190424. The old note claiming that the master migration had not been executed is obsolete. Do not rerun the old master SQL file.
+
+FUNCTIONALITY PRESENT IN CODE / DATABASE
+- Public site, course catalogue, admission enquiry.
+- Admin, Student and College portal pages and Supabase Auth integration.
+- Admission approval and student-profile linking logic.
+- CMS settings and logo/signatory management.
+- Manual administrator-entered fee records and receipts.
+- Examination timetable, question paper, answer-sheet, hall-ticket and result pages.
+- Registration, renewal and verification.
+- Student document requests and controlled document issuance.
+- RLS policies and role-scoped access controls.
+
+REMAINING PRODUCTION GATES
+1. Admin login and CMS save/reload browser test.
+2. Student login, profile linking and own-record access isolation test.
+3. Resolve unlinked student profiles only where identity/account ownership is unambiguous and confirmed.
+4. College application approval, College role provisioning, login and centre-scoped access test. No college records currently exist.
+5. Manual fee entry, receipt generation and student fee-history test. No fee invoice/payment rows currently exist.
+6. Examination timetable, question paper, hall ticket, student submission, answer-sheet evaluation and result publication test. No timetable/paper/answer-sheet rows currently exist.
+7. Document request review, approval, issue, PDF access and public verification test. Four requests exist; no official documents issued yet.
+8. Registration/renewal workflow test. No registration rows currently exist.
+9. Course syllabus coverage: only 6 of 554 published courses had subject records in the latest audit; remaining 548 require approved source material. Do not invent syllabus or assessment marks.
+10. Course names, duration, eligibility and fees need complete source-by-source reconciliation. Do not infer legal programme approval from marketing material.
+11. Verify GoDaddy DNS, GitHub Pages custom-domain setup, HTTPS certificate and live page rendering in a browser.
+12. Verify Supabase Auth email confirmation and redirect URLs.
+13. Review Security Advisor warnings and SECURITY DEFINER functions individually. Do not blindly revoke public verification functions or authenticated RPCs.
+14. Independent legal verification of institution status, programme approval, affiliation and degree-awarding authority is separate from website implementation.
+
+SECURITY / DATA PROTECTION
+- Do not expose service_role or secret keys, passwords, OTPs or private student data.
+- Do not create fake admissions, fees, exam attempts, results or official documents.
+- Use controlled test records only with clear test labels and an agreed cleanup plan.
+- Preserve existing student and course records.
+- Do not apply destructive SQL or rerun the old consolidated master migration.
+
+COMPLETION DECISION
+Status: IN PROGRESS — NOT 100% COMPLETE.
+The next work must continue in this existing website and connected Supabase project. Mark each item separately as source-implemented, database-applied, deployed, browser-tested or blocked. Only declare completion after all agreed workflows have been independently verified.
