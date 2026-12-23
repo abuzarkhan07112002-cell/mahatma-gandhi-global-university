@@ -150,3 +150,7 @@ GitHub source-code के सुधार और static validation अलग स
 - Replaced the public course policy with `USING (is_published = true)`; the separate authenticated admin-all policy continues to give admins full course management access. Live source record: `MGGU_FIX_PUBLIC_COURSE_CATALOGUE_RLS.sql`.
 - Post-change role simulation: `anon` sees 554 published courses and 1 public CMS settings row; `anon` sees 0 private student-photo objects; a Student sees 554 published courses; Admin sees all 555 courses, including the unpublished record.
 - These were transaction-rolled-back database role simulations. They do not replace browser tests with actual password/email sessions.
+
+
+- Additional public-policy audit found and corrected the same admin-helper evaluation pattern in `public.notices`: public SELECT now allows only `is_published = true AND audience = 'public'`; admins retain access through the separate admin-all policy. Source record: `MGGU_FIX_PUBLIC_NOTICES_RLS.sql`.
+- Re-audit found no remaining RLS policies targeting `anon` / `public` that reference admin/college role-check helper expressions. Anonymous notice read now succeeds and returns 0 rows (there are currently no public notices).
