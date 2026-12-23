@@ -29,4 +29,4 @@ GitHub Actions runs `.github/workflows/validate.yml` on pushes and pull requests
 
 ## Security
 
-The browser uses only the Supabase publishable key. Never add a Supabase `service_role` or secret key to public website files. Keep database Row Level Security enabled and verify authorization before issuing real student documents.
+The browser uses only the Supabase publishable key. Never add a Supabase `service_role` or secret key to public website files. Keep database Row Level Security enabled and verify authorization before issuing real student documents. Public college-admission submissions are restricted to `submitted` status; anonymous submissions cannot attach a college ID, and authenticated centre submissions must belong to their own active centre.
