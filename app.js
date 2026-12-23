@@ -24,6 +24,76 @@
     }
   };
 
+function renderMggvFooter(s) {
+  let root = document.getElementById('mggvFooter');
+  if (!root) {
+    root = document.querySelector('footer') || document.createElement('footer');
+    root.id = 'mggvFooter';
+    root.className = 'mggv-footer';
+    if (!root.isConnected) document.body.appendChild(root);
+    root.innerHTML = `
+      <div class="mggv-footer-inner">
+        <div class="mggv-footer-brand">
+          <h2>Mahatma Gandhi Global Vidyapeeth</h2>
+          <p>Education · Knowledge · Professional Development</p>
+          <p>Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024</p>
+        </div>
+        <div class="mggv-footer-columns"></div>
+        <div class="mggv-footer-logos" aria-label="Important external links"></div>
+        <div class="mggv-footer-legal">© <span id="mggvYear"></span> MGGV · <a href="contact.html">Contact</a> · <a href="about.html">About</a> · <a href="verification.html">Verification</a></div>
+      </div>`;
+  }
+  if (!document.getElementById('mggvFooterGlobalStyle')) {
+    const st = document.createElement('style');
+    st.id = 'mggvFooterGlobalStyle';
+    st.textContent = `
+      .mggv-footer{background:var(--mggv-footer-bg,#09284c);color:#f5f8fc;padding:34px 4vw 18px;text-align:var(--mggv-footer-align,center)}
+      .mggv-footer-inner{max-width:1200px;margin:auto}
+      .mggv-footer-brand{text-align:center;margin-bottom:22px}
+      .mggv-footer-brand h2{color:#fff;margin:0 0 6px}
+      .mggv-footer-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;text-align:left}
+      .mggv-footer-column h3{font-size:14px;color:var(--mggv-footer-accent,#d4af62);margin:0 0 10px}
+      .mggv-footer-column a{display:block;color:#e6eef8;text-decoration:none;font-size:13px;margin:7px 0}
+      .mggv-footer-logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:28px auto 22px;max-width:900px}
+      .mggv-footer-logo{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:12px}
+      .mggv-footer-logo img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff;padding:5px;box-sizing:border-box}
+      .mggv-footer-legal{border-top:1px solid #ffffff33;padding-top:14px;margin-top:20px;font-size:12px}
+      .mggv-footer-legal a{color:#fff;margin:0 6px}
+      @media(max-width:700px){.mggv-footer-logos{grid-template-columns:repeat(3,minmax(0,1fr))}.mggv-footer-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    `;
+    document.head.appendChild(st);
+  }
+  const cols = root.querySelector('.mggv-footer-columns');
+  const logos = root.querySelector('.mggv-footer-logos');
+  const safe = value => {
+    try {
+      const url = new URL(String(value || ''), location.href);
+      return url.protocol === 'https:' || url.origin === location.origin ? url.href : '';
+    } catch (error) { return ''; }
+  };
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+  cols.innerHTML = (Array.isArray(s.footer_sections) ? s.footer_sections : []).map(section =>
+    '<section class="mggv-footer-column"><h3>' + esc(section.title || '') + '</h3>' +
+    (Array.isArray(section.links) ? section.links : []).map(link => {
+      const url = safe(link.url);
+      return url ? '<a href="' + esc(url) + '">' + esc(link.label || 'Link') + '</a>' : '';
+    }).join('') + '</section>'
+  ).join('');
+  logos.innerHTML = (Array.isArray(s.footer_logos) ? s.footer_logos : []).slice(0, 6).map(item => {
+    const url = safe(item.url), image = safe(item.image);
+    return url && image ? '<a class="mggv-footer-logo" href="' + esc(url) +
+      '" target="_blank" rel="noopener noreferrer"><img src="' + esc(image) +
+      '" alt="' + esc(item.label || 'Important link') + '"><span>' +
+      esc(item.label || 'Website') + '</span></a>' : '';
+  }).join('');
+  root.style.setProperty('--mggv-footer-bg', /^#[0-9a-f]{6}$/i.test(s.footer_background || '') ? s.footer_background : '#09284c');
+  root.style.setProperty('--mggv-footer-accent', /^#[0-9a-f]{6}$/i.test(s.footer_accent || '') ? s.footer_accent : '#d4af62');
+  root.style.setProperty('--mggv-footer-align', s.footer_alignment === 'left' ? 'left' : 'center');
+  const year = document.getElementById('mggvYear');
+  if (year) year.textContent = String(new Date().getFullYear());
+}
   // Public CMS settings: visitors can read; Supabase RLS protects writes.
   window.MGGU.loadSiteSettings = async function () {
     const c = window.supabaseClient;
@@ -31,6 +101,7 @@
     const { data, error } = await c.from('site_settings').select('settings').eq('id', true).maybeSingle();
     if (error) { console.warn('MGGV site settings could not be loaded:', error.message); return null; }
     const s = data && data.settings ? data.settings : {};
+    renderMggvFooter(s);
     const safeText = (selector, value) => {
       if (typeof value !== 'string' || !value.trim()) return;
       document.querySelectorAll(selector).forEach(el => { el.textContent = value; });
@@ -72,3 +143,4 @@
   else applyPublicSettings();
 
 })();
+
