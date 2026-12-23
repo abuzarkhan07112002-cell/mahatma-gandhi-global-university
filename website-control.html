@@ -138,8 +138,14 @@
     const {data:check,error:verifyError}=await supabaseClient.from('site_settings').select('settings,updated_at').eq('id',true).single();
     if(verifyError)throw verifyError;
     savedSettings=check.settings||{};
-    if(JSON.stringify(fields.map(k=>savedSettings[k]??''))!==JSON.stringify(fields.map(k=>patch[k]??'')))throw new Error('Save returned but verification did not match. Please reload before retrying.');
-    setStatus('Saved and verified. Public pages will apply these settings when refreshed.');
+    const expectedLogos=logos;
+    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(!same(fields.map(k=>savedSettings[k]??''),fields.map(k=>patch[k]??'')))throw new Error('Text settings verification failed. Please reload before retrying.');
+    if(!same(savedSettings.footer_logos||[],expectedLogos))throw new Error('Footer logo links did not verify. Please reload before retrying.');
+    if(!same(savedSettings.footer_sections||[],sections))throw new Error('Footer sections did not verify. Please reload before retrying.');
+    if(!same(savedSettings.document_layouts||{},layouts))throw new Error('Document layouts did not verify. Please reload before retrying.');
+    for(const k of ['footer_alignment','footer_background','footer_accent']){const expected=String(form.elements.namedItem(k).value||'').trim();if(String(savedSettings[k]??'')!==expected)throw new Error('Footer style setting '+k+' did not verify. Please reload before retrying.');}
+    setStatus('All text, footer, logo-link and document-layout settings saved and verified. Public pages will apply these settings when refreshed.');
    }catch(err){setStatus('Save failed: '+err.message,true);}
    finally{save.disabled=false;}
   });
