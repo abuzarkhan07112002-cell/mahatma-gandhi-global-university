@@ -65,6 +65,22 @@ function renderMggvFooter(s) {
   }
   const cols = root.querySelector('.mggv-footer-columns');
   const logos = root.querySelector('.mggv-footer-logos');
+  const defaultFooterSections = [
+    {title:'ABOUT MGGV',links:[{label:'About Us',url:'about.html'},{label:'Contact Us',url:'contact.html'}]},
+    {title:'COURSES',links:[{label:'All Courses',url:'courses.html'},{label:'Medical & Paramedical',url:'paramedical.html'},{label:'Course Fees',url:'course-fees.html'}]},
+    {title:'STUDENT ZONE',links:[{label:'Admission',url:'admission.html'},{label:'Student Login',url:'student-login.html'},{label:'Documents',url:'student-issued-documents.html'}]},
+    {title:'COLLEGE ZONE',links:[{label:'College Login',url:'college-login.html'},{label:'Registration',url:'college-registration.html'}]},
+    {title:'EXAMINATION',links:[{label:'Timetable',url:'exam-timetable.html'},{label:'Hall Ticket',url:'exam-hall-ticket.html'},{label:'Results',url:'exam-results.html'}]},
+    {title:'HELP & SUPPORT',links:[{label:'Contact Support',url:'contact.html'}]}
+  ];
+  const brand = root.querySelector('.mggv-footer-brand');
+  if (brand) {
+    const name = brand.querySelector('h2');
+    const paragraphs = brand.querySelectorAll('p');
+    if (name && typeof s.site_name === 'string' && s.site_name.trim()) name.textContent = s.site_name;
+    if (paragraphs[0] && typeof s.tagline === 'string' && s.tagline.trim()) paragraphs[0].textContent = s.tagline;
+    if (paragraphs[1] && typeof s.address === 'string' && s.address.trim()) paragraphs[1].textContent = s.address;
+  }
   const safe = value => {
     try {
       const url = new URL(String(value || ''), location.href);
@@ -74,7 +90,8 @@ function renderMggvFooter(s) {
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
-  cols.innerHTML = (Array.isArray(s.footer_sections) ? s.footer_sections : []).map(section =>
+  const footerSections = Array.isArray(s.footer_sections) ? s.footer_sections : defaultFooterSections;
+  cols.innerHTML = footerSections.map(section =>
     '<section class="mggv-footer-column"><h3>' + esc(section.title || '') + '</h3>' +
     (Array.isArray(section.links) ? section.links : []).map(link => {
       const url = safe(link.url);
