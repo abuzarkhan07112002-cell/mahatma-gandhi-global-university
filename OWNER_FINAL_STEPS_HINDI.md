@@ -125,3 +125,20 @@ GitHub source-code के सुधार और static validation अलग स
 - Remaining owner-session production gates: link the three existing unlinked student profiles to their own authenticated accounts where appropriate; verify admin/student/college login and cross-role isolation using approved test accounts; run admission, manual fee receipt, exam/result, hall-ticket, document request/issue/verification and private-storage cross-user tests; verify Auth email confirmation/redirect allow-list and leaked-password protection; reconcile course names/durations/fees to the approved prospectus; and complete independent statutory/legal approval verification.
 - Manual fee receipt workflow remains the intended model; no payment gateway or bank/UPI webhook is required or added.
 - **Release decision: NOT READY FOR LIVE / PRODUCTION DECLARATION.** Source validation passed, but live authenticated workflow, domain/HTTPS and legal/course approvals remain unverified. Do not collect live fees or issue real qualification documents until the applicable checks pass.
+
+
+## अद्यतन उत्पादन जाँच — 23 December 2026 (ChatGPT live audit)
+
+- Latest source commit: `159e940725bdc1ed19649ca4beaae5d3fe3c66a7`.
+- GitHub Actions validation run `51452705521`: SUCCESS (SQL parsing, JavaScript syntax, inline JavaScript syntax, local links/assets).
+- GitHub Pages deployment run `51452705417`: SUCCESS (configure, upload and deploy steps all completed).
+- Applied additive Storage policy `MGGV admins read student photos` to the existing private `mggu-student-photos` bucket. This fixes the Admin Document Studio's signed-photo preview path; source record: `MGGU_ADMIN_STUDENT_PHOTO_ACCESS.sql`.
+- Post-change RLS simulation with existing role IDs: Admin can see the 3 private student-photo objects; each tested Student account can see only its own photo (1 each); anonymous role sees 0. The bucket remains private. This is a database-policy simulation, not a browser sign-in test.
+- Existing data audit: 555 courses (554 published; no NULL total_fee values); 7 student profiles; 7 academic records with 7 unique registration numbers and 7 unique enrollment numbers; 5 exam-result records, all currently `draft`; 4 student document requests (1 approved, 3 pending); 5 demo students and 20 watermarked demo documents.
+- Workflow data is not populated for end-to-end testing yet: 0 college applications, 0 approved colleges, 0 fee invoices, 0 fee payments, 0 exam timetables, 0 question papers, 0 answer sheets, 0 official issued documents, and 0 registration_records.
+- Auth/RLS simulation: Admin sees all 7 student profiles and all 7 admissions. Student-role sessions see at most their own profile and student profile; the tested student with no linked student profile sees no student profile. This validates selected RLS predicates only; it does not prove password login, email confirmation or browser workflows.
+- Four student profiles remain without Auth user links; 2 have a unique exact-email candidate, 2 have no matching Student account. Do not auto-link without the account holder's verified sign-in because an incorrect link would expose personal academic records.
+- Supabase Security Advisor still reports leaked-password protection disabled and intentional SECURITY DEFINER RPC warnings; enable leaked-password protection in the project owner's Auth settings and review each RPC individually. Do not blanket-revoke the public verification functions.
+- Domain/DNS/HTTPS could not be independently verified from this runtime; CNAME is still `mahatmagandhiglobalvidhyapeeth.in`. Check the domain and certificate from the owner's browser/network.
+- Course syllabus coverage remains partial: 6 courses have 154 subject rows; the remaining courses need approved source syllabi. Do not invent subjects, marks, approvals or legal status.
+- Do not create fake production admissions, payments, exam attempts, results, registrations or official documents to make the dashboard look complete. Use owner-approved test accounts and clearly labelled test records for full E2E testing.
