@@ -98,21 +98,26 @@ function renderMggvFooter(s) {
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
-  const footerSections = Array.isArray(s.footer_sections) ? s.footer_sections : defaultFooterSections;
-  cols.innerHTML = footerSections.map(section =>
-    '<section class="mggv-footer-column"><h3>' + esc(section.title || '') + '</h3>' +
-    (Array.isArray(section.links) ? section.links : []).map(link => {
-      const url = safe(link.url);
-      return url ? '<a href="' + esc(url) + '">' + esc(link.label || 'Link') + '</a>' : '';
-    }).join('') + '</section>'
-  ).join('');
-  logos.innerHTML = (Array.isArray(s.footer_logos) ? s.footer_logos : []).slice(0, 6).map(item => {
-    const url = safe(item.url), image = safe(item.image);
-    return url && image ? '<a class="mggv-footer-logo" href="' + esc(url) +
-      '" target="_blank" rel="noopener noreferrer"><img src="' + esc(image) +
-      '" alt="' + esc(item.label || 'Important link') + '"><span>' +
-      esc(item.label || 'Website') + '</span></a>' : '';
+  // Treat CMS JSON as untrusted input: malformed rows must never break the public footer.
+  const footerSections = (Array.isArray(s.footer_sections) ? s.footer_sections : defaultFooterSections)
+    .filter(section => section && typeof section === 'object' && !Array.isArray(section));
+  cols.innerHTML = footerSections.map(section => {
+    const links = (Array.isArray(section.links) ? section.links : [])
+      .filter(link => link && typeof link === 'object' && !Array.isArray(link));
+    return '<section class="mggv-footer-column"><h3>' + esc(section.title || '') + '</h3>' +
+      links.map(link => {
+        const url = safe(link.url);
+        return url ? '<a href="' + esc(url) + '">' + esc(link.label || 'Link') + '</a>' : '';
+      }).join('') + '</section>';
   }).join('');
+  logos.innerHTML = (Array.isArray(s.footer_logos) ? s.footer_logos : []).slice(0, 6)
+    .filter(item => item && typeof item === 'object' && !Array.isArray(item)).map(item => {
+      const url = safe(item.url), image = safe(item.image);
+      return url && image ? '<a class="mggv-footer-logo" href="' + esc(url) +
+        '" target="_blank" rel="noopener noreferrer"><img src="' + esc(image) +
+        '" alt="' + esc(item.label || 'Important link') + '"><span>' +
+        esc(item.label || 'Website') + '</span></a>' : '';
+    }).join('');
   root.style.setProperty('--mggv-footer-bg', /^#[0-9a-f]{6}$/i.test(s.footer_background || '') ? s.footer_background : '#09284c');
   root.style.setProperty('--mggv-footer-accent', /^#[0-9a-f]{6}$/i.test(s.footer_accent || '') ? s.footer_accent : '#d4af62');
   root.style.setProperty('--mggv-footer-align', s.footer_alignment === 'left' ? 'left' : 'center');
