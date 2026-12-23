@@ -21,7 +21,7 @@
 <script>
 (()=>{const $=id=>document.getElementById(id);
 window.MGGVDocumentSettings={};
-(async()=>{try{if(window.MGGU&&window.MGGU.loadSiteSettings){window.MGGVDocumentSettings=await window.MGGU.loadSiteSettings()||{};if(typeof render==='function')render();}}catch(e){console.warn('Signatory settings could not load',e);}})();let students=[],current=null,records={},available=[],selectedResult=0,selectedTicket=0,currentPhotoUrl=null;const types=[
+(async()=>{try{if(window.MGGU&&window.MGGU.loadSiteSettings){window.MGGVDocumentSettings=await window.MGGU.loadSiteSettings()||{};}}catch(e){console.warn('Signatory settings could not load',e);}})();let students=[],current=null,records={},available=[],selectedResult=0,selectedTicket=0,currentPhotoUrl=null;const types=[
 ['id_card','Student Identity Card','Photo, student number, roll number and active profile.'],
 ['registration','Student Registration Certificate','Requires a valid registration_records entry.'],
 ['migration','Migration Certificate','Admin review required; not a degree/transfer authority claim.'],
