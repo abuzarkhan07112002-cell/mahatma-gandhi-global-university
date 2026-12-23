@@ -64,9 +64,9 @@ document.getElementById('verifyForm').onsubmit=async e=>{
   if(d.type&&sample.document_type!==d.type){out.textContent='A demo record exists, but its document type does not match your selection.';return;}
   if(d.student&&String(sample.student_name||'').toLowerCase()!==d.student.trim().toLowerCase()){out.textContent='Demo record found, but the supplied student name does not match.';return;}
   const box=document.createElement('section');box.className='mggu-card';box.style.border='3px solid #b91c1c';box.style.background='#fff7f7';
-  const h=document.createElement('h3');h.textContent='DEMO RECORD — NOT VALID';box.append(h);
+  const h=document.createElement('h3');h.textContent='DEMONSTRATION RECORD';box.append(h);
   const warning=document.createElement('p');warning.textContent='TRAINING DATA ONLY. This is not an official registration, diploma, degree, certificate or academic result.';warning.style.fontWeight='800';warning.style.color='#991b1b';box.append(warning);
-  [['Document Number',sample.document_no],['Document Type',sample.document_type],['Demo Student',sample.student_name],['Sample Programme',sample.course_name],['Sample Roll Number',sample.roll_no],['Sample Date',sample.issue_date],['Verification Status','DEMO ONLY — NOT VALID']].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
+  [['Document Number',sample.document_no],['Document Type',sample.document_type],['Demo Student',sample.student_name],['Sample Programme',sample.course_name],['Sample Roll Number',sample.roll_no],['Sample Date',sample.issue_date],['Verification Status','DEMONSTRATION ONLY — NOT AN OFFICIAL RECORD']].forEach(([k,v])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v??'—'));box.append(p);});
   out.replaceChildren(box);
  }catch(err){out.textContent='Verification could not be completed: '+(err.message||err);}
 };
