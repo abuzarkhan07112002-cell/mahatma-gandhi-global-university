@@ -72,3 +72,4 @@ function renderMggvFooter(s){let root=document.getElementById('mggvFooter');if(!
   else applyPublicSettings();
 
 })();
+
