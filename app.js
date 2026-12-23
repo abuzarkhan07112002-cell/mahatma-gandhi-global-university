@@ -35,7 +35,7 @@ function renderMggvFooter(s) {
       <div class="mggv-footer-inner">
         <div class="mggv-footer-brand">
           <h2>Mahatma Gandhi Global Vidyapeeth</h2>
-          <p class="mggv-footer-tagline">Education · Knowledge · Professional Development</p>
+          <p class="mggv-footer-tagline">Promotion • Development •\nResearch and Medical Education</p>
           <p class="mggv-footer-council"></p>
           <p class="mggv-footer-address">Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024</p>
         </div>
@@ -168,4 +168,3 @@ function renderMggvFooter(s) {
   else applyPublicSettings();
 
 })();
-
