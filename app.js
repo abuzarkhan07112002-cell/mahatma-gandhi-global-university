@@ -24,13 +24,13 @@
     }
   };
 
-  // Public CMS settings: visitors can read; Supabase RLS protects writes.
+function renderMggvFooter(s){const root=document.getElementById('mggvFooter');if(!root)return;const cols=root.querySelector('.mggv-footer-columns'),logos=root.querySelector('.mggv-footer-logos');const safe=v=>{try{const u=new URL(String(v||''),location.href);return u.protocol==='https:'||u.origin===location.origin?u.href:''}catch(e){return ''}};const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));cols.innerHTML=(Array.isArray(s.footer_sections)?s.footer_sections:[]).map(x=>'<section class=\"mggv-footer-column\"><h3>'+esc(x.title||'')+'</h3>'+((Array.isArray(x.links)?x.links:[]).map(y=>{const u=safe(y.url);return u?'<a href=\"'+esc(u)+'\">'+esc(y.label||'Link')+'</a>':''}).join(''))+'</section>').join('');logos.innerHTML=(Array.isArray(s.footer_logos)?s.footer_logos:[]).slice(0,6).map(x=>{const u=safe(x.url),im=safe(x.image);return u&&im?'<a class=\"mggv-footer-logo\" href=\"'+esc(u)+'\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"'+esc(im)+'\" alt=\"'+esc(x.label||'Important link')+'\"><span>'+esc(x.label||'Website')+'</span></a>':''}).join('');root.style.setProperty('--mggv-footer-bg',/^#[0-9a-f]{6}$/i.test(s.footer_background||'')?s.footer_background:'#09284c');root.style.setProperty('--mggv-footer-accent',/^#[0-9a-f]{6}$/i.test(s.footer_accent||'')?s.footer_accent:'#d4af62');root.style.setProperty('--mggv-footer-align',s.footer_alignment==='left'?'left':'center');const y=document.getElementById('mggvYear');if(y)y.textContent=String(new Date().getFullYear());}\n  // Public CMS settings: visitors can read; Supabase RLS protects writes.
   window.MGGU.loadSiteSettings = async function () {
     const c = window.supabaseClient;
     if (!c) return null;
     const { data, error } = await c.from('site_settings').select('settings').eq('id', true).maybeSingle();
     if (error) { console.warn('MGGV site settings could not be loaded:', error.message); return null; }
-    const s = data && data.settings ? data.settings : {};
+    const s = data && data.settings ? data.settings : {};\n    renderMggvFooter(s);
     const safeText = (selector, value) => {
       if (typeof value !== 'string' || !value.trim()) return;
       document.querySelectorAll(selector).forEach(el => { el.textContent = value; });
