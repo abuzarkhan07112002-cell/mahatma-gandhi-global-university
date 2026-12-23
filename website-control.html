@@ -30,6 +30,22 @@
 <label>Homepage Main Heading<input name="hero_title" maxlength="180"></label>
 <label>Homepage Description<textarea name="hero_text" maxlength="1200"></textarea></label>
 <label>About Section Text<textarea name="about_text" maxlength="3000"></textarea></section>
+<section class="cms-card"><h2>Authorized Signatories</h2>
+<p>Upload or replace signatory signature images here. These settings are used by the Document Studio templates. Only upload signatures with the signatories' explicit authorization.</p>
+<label>Signatory 1 — Name<input name="signatory_1_name" maxlength="120" placeholder="Authorized signatory name"></label>
+<label>Signatory 1 — Designation<input name="signatory_1_title" maxlength="160" placeholder="Designation / title"></label>
+<label>Signatory 1 — Signature image URL<input name="signatory_1_signature_url" maxlength="500" readonly></label>
+<label>Upload / Replace Signatory 1 Signature<input id="signatory1File" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button class="cms-btn secondary" type="button" id="uploadSignatory1">Upload Signatory 1 Signature</button>
+<div style="margin:10px 0"><img id="signatory1Preview" alt="Signatory 1 signature preview" style="max-width:240px;max-height:90px;object-fit:contain;border:1px solid #d7e1ec;padding:6px"></div>
+<hr>
+<label>Signatory 2 — Name<input name="signatory_2_name" maxlength="120" placeholder="Authorized signatory name"></label>
+<label>Signatory 2 — Designation<input name="signatory_2_title" maxlength="160" placeholder="Designation / title"></label>
+<label>Signatory 2 — Signature image URL<input name="signatory_2_signature_url" maxlength="500" readonly></label>
+<label>Upload / Replace Signatory 2 Signature<input id="signatory2File" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button class="cms-btn secondary" type="button" id="uploadSignatory2">Upload Signatory 2 Signature</button>
+<div style="margin:10px 0"><img id="signatory2Preview" alt="Signatory 2 signature preview" style="max-width:240px;max-height:90px;object-fit:contain;border:1px solid #d7e1ec;padding:6px"></div>
+<p class="cms-note">Names, designations and signature images are saved in Website Settings. After uploading, click Save Website Changes. Existing documents are not silently re-issued; newly generated previews use the saved signatory settings.</p></section>
 <section class="cms-card"><h2>Contact & Address</h2>
 <label>Official Address<textarea name="address" maxlength="500"></textarea></label>
 <label>Contact Phone<input name="phone" maxlength="40"></label>
@@ -42,7 +58,7 @@
 <script>
 (async()=>{
  const gate=document.getElementById('cmsGate'),panel=document.getElementById('cmsContent'),form=document.getElementById('cmsForm'),status=document.getElementById('cmsStatus');
- const fields=['site_name','short_name','tagline','mission_line','logo_url','primary_color','accent_color','hero_title','hero_text','about_text','address','phone','email'];
+ const fields=['site_name','short_name','tagline','mission_line','logo_url','primary_color','accent_color','hero_title','hero_text','about_text','address','phone','email','signatory_1_name','signatory_1_title','signatory_1_signature_url','signatory_2_name','signatory_2_title','signatory_2_signature_url'];
  let savedSettings={};
  const setStatus=(message,isError=false)=>{status.textContent=message;status.style.color=isError?'#a32626':'#17633a';};
  try{
@@ -82,7 +98,29 @@
    updatePreview();
    setStatus('Saved settings loaded'+(data.updated_at?' • '+new Date(data.updated_at).toLocaleString():'')+'.');
   }
-  await load();
+  function updateSignatoryPreview(n){const url=form.elements.namedItem('signatory_'+n+'_signature_url').value.trim();const img=document.getElementById('signatory'+n+'Preview');img.src=url||'';img.style.display=url?'inline-block':'none';}
+  async function uploadSignatory(n){
+   const file=document.getElementById('signatory'+n+'File').files[0];
+   if(!file){setStatus('Choose a signature image first.',true);return;}
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setStatus('Signature must be PNG, JPG or WEBP.',true);return;}
+   if(file.size>2*1024*1024){setStatus('Signature image must be 2 MB or smaller.',true);return;}
+   const btn=document.getElementById('uploadSignatory'+n);btn.disabled=true;setStatus('Uploading authorized signature…');
+   try{
+    const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'})[file.type];
+    const path='signatories/signatory-'+n+'-'+Date.now()+'.'+ext;
+    const {error}=await supabaseClient.storage.from('mggv-site-assets').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+    if(error)throw error;
+    const {data}=supabaseClient.storage.from('mggv-site-assets').getPublicUrl(path);
+    if(!data||!data.publicUrl)throw new Error('Could not create signature URL.');
+    form.elements.namedItem('signatory_'+n+'_signature_url').value=data.publicUrl;updateSignatoryPreview(n);
+    setStatus('Signature uploaded. Click Save Website Changes to apply it.');
+   }catch(err){setStatus('Signature upload failed: '+err.message,true);}
+   finally{btn.disabled=false;}
+  }
+  document.getElementById('uploadSignatory1').onclick=()=>uploadSignatory(1);
+  document.getElementById('uploadSignatory2').onclick=()=>uploadSignatory(2);
+    await load();
+  updateSignatoryPreview(1);updateSignatoryPreview(2);
   document.getElementById('reloadBtn').onclick=()=>load().catch(e=>setStatus('Load failed: '+e.message,true));
   form.addEventListener('submit',async e=>{
    e.preventDefault();
