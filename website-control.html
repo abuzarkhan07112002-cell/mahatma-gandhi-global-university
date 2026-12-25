@@ -132,7 +132,7 @@
    const save=form.querySelector('button[type=submit]');save.disabled=true;setStatus('Saving website settings…');
    try{
     const patch={};fields.forEach(k=>patch[k]=String(form.elements.namedItem(k).value||'').trim());
-    let sections,layouts;try{sections=JSON.parse(patch.footer_sections_json||'[]');if(!Array.isArray(sections))throw new Error('Expected array');}catch(err){throw new Error('Footer JSON: '+err.message);}try{layouts=JSON.parse(patch.document_layouts_json||'{}');if(!layouts||Array.isArray(layouts)||typeof layouts!=='object')throw new Error('Expected object');}catch(err){throw new Error('Document JSON: '+err.message);}const logos=[];for(let n=1;n<=6;n++){const get=k=>String(form.elements.namedItem('footer_logo_'+n+'_'+k).value||'').trim();const item={image:get('image'),label:get('label'),url:get('url')};if(item.image||item.label||item.url){if(!item.image||!item.label||!/^https:\/\//i.test(item.url))throw new Error('Logo Link '+n+' needs image, label and HTTPS URL.');logos.push(item);}}const settings={...savedSettings,...patch,footer_logos:logos,footer_sections:sections,document_layouts:layouts};
+    let sections,layouts;try{sections=JSON.parse(patch.footer_sections_json||'[]');if(!Array.isArray(sections))throw new Error('Expected array');}catch(err){throw new Error('Footer JSON: '+err.message);}try{layouts=JSON.parse(patch.document_layouts_json||'{}');if(!layouts||Array.isArray(layouts)||typeof layouts!=='object')throw new Error('Expected object');}catch(err){throw new Error('Document JSON: '+err.message);}const logos=[],incompleteLogoSlots=[];for(let n=1;n<=6;n++){const get=k=>String(form.elements.namedItem('footer_logo_'+n+'_'+k).value||'').trim();const item={image:get('image'),label:get('label'),url:get('url')};if(item.image||item.label||item.url){if(!item.image||!item.label||!/^https:\/\//i.test(item.url)){incompleteLogoSlots.push(n);continue;}logos.push(item);}}const settings={...savedSettings,...patch,footer_logos:logos,footer_sections:sections,document_layouts:layouts};
     const {error}=await supabaseClient.from('site_settings').update({settings,updated_at:new Date().toISOString(),updated_by:profile.user_id}).eq('id',true);
     if(error)throw error;
     const {data:check,error:verifyError}=await supabaseClient.from('site_settings').select('settings,updated_at').eq('id',true).single();
@@ -145,7 +145,7 @@
     if(!same(savedSettings.footer_sections||[],sections))throw new Error('Footer sections did not verify. Please reload before retrying.');
     if(!same(savedSettings.document_layouts||{},layouts))throw new Error('Document layouts did not verify. Please reload before retrying.');
     for(const k of ['footer_alignment','footer_background','footer_accent']){const expected=String(form.elements.namedItem(k).value||'').trim();if(String(savedSettings[k]??'')!==expected)throw new Error('Footer style setting '+k+' did not verify. Please reload before retrying.');}
-    setStatus('All text, footer, logo-link and document-layout settings saved and verified. Public pages will apply these settings when refreshed.');
+    setStatus('Website settings saved and verified.'+(incompleteLogoSlots.length?' Incomplete Footer Logo Link slot(s) '+incompleteLogoSlots.join(', ')+' were skipped; fill image, link name and HTTPS URL together to publish those links.':' Footer logo links and document layouts verified.')+' Public pages will apply these settings when refreshed.');
    }catch(err){setStatus('Save failed: '+err.message,true);}
    finally{save.disabled=false;}
   });
