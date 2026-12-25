@@ -56,7 +56,7 @@ function renderMggvFooter(s) {
       .mggv-footer-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;text-align:left}
       .mggv-footer-column h3{font-size:14px;color:var(--mggv-footer-accent,#d4af62);margin:0 0 10px}
       .mggv-footer-column a{display:block;color:#e6eef8;text-decoration:none;font-size:13px;margin:7px 0}
-      .mggv-footer-logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:28px auto 22px;max-width:900px}
+      .mggv-footer-logos{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin:28px auto 22px;max-width:900px}
       .mggv-footer-logo{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:12px}
       .mggv-footer-logo img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff;padding:5px;box-sizing:border-box}
       .mggv-footer-legal{border-top:1px solid #ffffff33;padding-top:14px;margin-top:20px;font-size:12px}
@@ -110,12 +110,12 @@ function renderMggvFooter(s) {
         return url ? '<a href="' + esc(url) + '">' + esc(link.label || 'Link') + '</a>' : '';
       }).join('') + '</section>';
   }).join('');
-  logos.innerHTML = (Array.isArray(s.footer_logos) ? s.footer_logos : []).slice(0, 6)
+  logos.innerHTML = (Array.isArray(s.footer_logos) ? s.footer_logos : []).slice(0, 8)
     .filter(item => item && typeof item === 'object' && !Array.isArray(item)).map(item => {
       const url = safe(item.url), image = safe(item.image);
       return url && image ? '<a class="mggv-footer-logo" href="' + esc(url) +
         '" target="_blank" rel="noopener noreferrer"><img src="' + esc(image) +
-        '" alt="' + esc(item.label || 'Important link') + '"><span>' +
+        '" alt="' + esc(item.label || 'Important link') + '" loading="lazy" onerror="this.style.display=\'none\'"><span>' +
         esc(item.label || 'Website') + '</span></a>' : '';
     }).join('');
   root.style.setProperty('--mggv-footer-bg', /^#[0-9a-f]{6}$/i.test(s.footer_background || '') ? s.footer_background : '#09284c');
