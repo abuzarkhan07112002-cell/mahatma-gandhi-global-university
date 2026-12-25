@@ -286,3 +286,15 @@ GitHub source-code के सुधार और static validation अलग स
 6. Security warnings में शेष 22 policy overlaps और SECURITY DEFINER advisories का policy-by-policy regression/penetration test बाकी है।
 
 **Audit decision:** Source pages and automated checks are verified; selected database imports/RLS changes are applied; latest deployment workflow succeeded. The public custom domain, hosted Auth configuration, live authenticated workflows, and missing syllabus sources remain unverified/incomplete. Project status remains **IN PROGRESS — NOT 100% COMPLETE**.
+
+
+## अतिरिक्त सुरक्षित workflow / RLS परीक्षण — 25 December 2026 (इस turn का audit)
+
+- Latest repository commit `71ed6856065a92e8bd73151bad4f1e0bfc7dfb1f` पर GitHub Actions validation run `51807572373` और Pages deployment run `51807572364` दोनों completed / success हैं। इससे source validation और Actions deployment सिद्ध होते हैं; custom-domain DNS/HTTPS या browser login प्रमाणित नहीं होते।
+- Production database में बिना स्थायी बदलाव के transaction-scoped RLS simulation की गई: Admin claim से 7/7 student profiles और 555/555 courses visible; Student claim से केवल 1 अपना student profile visible; उसी student context में fee invoices, payments, issued documents और exam results की visible rows 0 थीं (इनमें कोई live test record मौजूद नहीं था)। यह SQL/JWT-claim simulation है, वास्तविक browser login नहीं।
+- Fee workflow का rollback-only integration test सफल: ₹100 test invoice पर ₹40 receipt के बाद status `part_paid`, ₹60 दूसरी receipt के बाद `paid`; total 2 temporary receipts / ₹100। पूरा transaction rollback किया गया। Post-test production counts फिर से verify किए: invoices 0, payments 0।
+- Exam workflow का rollback-only test: temporary published paper student को 1 visible हुआ, 2 questions student को मिले, student submission RPC ने answer-sheet submission स्वीकार किया। Admin evaluation status/marks इस test में conclusively verify नहीं हुए; पूरा transaction rollback किया गया। Post-test production counts: question papers 0, questions 0, answer sheets 0।
+- Document PDF generation, private Storage upload, official issued-document registration/download को browser session और Storage workflow के बिना पूरा/प्रमाणित नहीं किया गया। Post-test issued documents count 0।
+- College/franchise live E2E test अभी संभव नहीं: production में colleges 0 और college applications 0 हैं; approved college login identity उपलब्ध नहीं।
+- Domain/HTTPS और Supabase Auth email confirmation/redirect settings को connected tools से बदलने का कोई authorized write action उपलब्ध नहीं; ये owner-side GitHub Pages/GoDaddy और Supabase Auth Dashboard पर ही configure/verify होने बाकी हैं।
+- कोई production dummy admission, fee, exam, या issued-document record छोड़ा नहीं गया। Current database counts previous baseline के अनुरूप हैं। Project status remains **IN PROGRESS — NOT 100% COMPLETE**.
