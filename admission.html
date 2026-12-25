@@ -135,9 +135,9 @@ document.getElementById("admissionForm").addEventListener("submit", async functi
     const applicantEmail=document.getElementById('email').value.trim()||null;
     if(user && applicantEmail && user.email?.toLowerCase()!==applicantEmail.toLowerCase()) throw new Error('You are signed in with a different email. Please use your Student Login email for this enquiry.');
     const row={full_name:document.getElementById('full_name').value.trim(),father_name:document.getElementById('father_name').value.trim()||null,mother_name:document.getElementById('mother_name').value.trim()||null,date_of_birth:document.getElementById('date_of_birth').value||null,mobile:document.getElementById('mobile').value.trim(),email:applicantEmail,course_id:selectedCourseRecord.id,course_name:selectedCourseRecord.title,qualification:document.getElementById('qualification').value.trim()||null,city:cityDistrict||null,additional_details:document.getElementById('message').value.trim()||null,applicant_user_id:user?.id||null,college_id:null,status:'submitted',reviewed_at:null,reviewed_by:null};
-    const {data:created,error}=await supabaseClient.from('admission_applications').insert(row).select('application_no').single();
+    const {error}=await supabaseClient.from('admission_applications').insert(row);
     if(error) throw error;
-    msg.textContent='Your admission enquiry has been submitted successfully. Application Number: '+(created?.application_no||'pending reference')+'. This is not an admission approval or confirmation.';
+    msg.textContent='Your admission enquiry has been submitted successfully. The office will review your application and contact you. This is not an admission approval or confirmation.';
     form.reset();
   } catch(e) { console.error(e); msg.textContent='Submission failed: '+(e.message||'Please try again.'); }
   finally { btn.disabled=false; }
