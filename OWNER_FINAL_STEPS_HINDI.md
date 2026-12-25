@@ -247,3 +247,42 @@ GitHub source-code के सुधार और static validation अलग स
 - Follow-on syllabus import: matched the official MGAV 2026–27 Master of Public Health curriculum to MGGV course `MGGV-DEG-054` (2 years; relevant bachelor's-level eligibility; 12 subjects; 100/35 theory and 100/35 practical). Source: https://www.mgavidyapeeth.com/upload/syllabus-master-of-public-health-147.html. Added 12 source subject entries with theory and practical rows (24 rows); post-insert query confirms 12 theory and 12 practical rows for this exact MGGV course. No duplicate Arts & Humanities course row was populated.
 - Latest verified syllabus counts after both new imports: 554 published courses; 8 courses with syllabus subjects; 546 published courses without subject rows; 220 subject assessment rows total. These counts supersede the earlier same-day count in the section above.
 - GitHub Actions validation run 51805786985 and Pages deployment run 51805786967 for commit 4cd8c868a09c72dc74424598c58112cac9441690 both completed successfully. These runs validate and deploy the repository state; they do not prove custom-domain DNS/HTTPS or authenticated application workflows.
+
+
+## पूर्ण पुनः-जाँच — 25 December 2026
+
+### स्रोत-कोड / सार्वजनिक पेज जाँच
+- Main branch के root में मौजूद सभी 45 HTML पेज अलग-अलग fetch करके जाँचे गए।
+- सभी 45/45 HTML पेज में Vidyapeeth header के नीचे दोनों Ministry-reference lines मौजूद हैं; दोनों reference numbers और तारीखें source में मिलीं।
+- इन 45 पेजों में पुराने “Mahatma Gandhi Global University” नाम का कोई match नहीं मिला। Branding title “Mahatma Gandhi Global Vidyapeeth” / MGGV है।
+- सभी 45 पेजों में page title और app.js integration मौजूद मिला। यह source inspection है, वास्तविक browser rendering का विकल्प नहीं।
+- index.html, about.html, student.html, diploma-certificate.html और document-studio.html सहित public/student/admin document templates देखे गए। Degree/diploma issue flow में academic record, registration और signatory checks के code gates मौजूद हैं।
+- Automated workflow ने consolidated SQL parse, shared JavaScript syntax, सभी HTML pages के inline JavaScript syntax और local links/assets checks सफलतापूर्वक पूरे किए।
+- Latest recorded commit 82005b2c6063d4a743e9125e1925a01303b5f5a2 पर validation run 51805864140 और GitHub Pages deployment run 51805864123 दोनों completed / success हैं।
+
+### Live Supabase database — वर्तमान पुनः-जाँचे आँकड़े
+- Project status: ACTIVE_HEALTHY; public tables का RLS enabled है।
+- Published courses: 554; subjects वाले published courses: 8; subjects के बिना published courses: 546; subject assessment rows: 220.
+- Admissions: 7; student profiles: 7.
+- Fee invoices/payments: 0 / 0.
+- Exam sessions/timetables/question papers/answer sheets: 0 / 0 / 0 / 0.
+- Student exam result rows: 5 (इनका published होना अलग से सत्यापित नहीं किया गया).
+- Student document requests: 4; issued documents: 0.
+- College applications/colleges: 0 / 0.
+- CMS site_settings row में MGGV site name, short name, council name, Nagpur address, logo URL, दो signatory names और signature URLs मौजूद हैं।
+- ये counts workflow completeness का प्रमाण नहीं हैं; operational test records न होने के कारण Fees/Exam/Result end-to-end चलाकर प्रमाणित नहीं किया गया।
+
+### Security पुनः-जाँच
+- Supabase Security/Performance checks complete status में लौटे, लेकिन warnings शेष हैं: 4 anon-callable SECURITY DEFINER functions, 18 authenticated-callable SECURITY DEFINER functions और 22 multiple-permissive-policy findings; Leaked Password Protection disabled है (owner-accepted deferral).
+- Reviewed student RPC definitions में student-role और user/profile ownership checks मौजूद हैं; admin RPC definitions में admin-role checks मौजूद हैं। Public registration/college/document verification functions सीमित lookup fields लौटाते हैं। इस code review से पूर्ण penetration test या सभी policies का regression certification नहीं बनता।
+- बिना authenticated test accounts के grants या policies को व्यापक रूप से बदलना सुरक्षित नहीं; कोई blanket revoke/consolidation नहीं किया गया।
+
+### अभी भी blocked / incomplete — कोई झूठा completion दावा नहीं
+1. 546 courses के लिए प्रमाणित syllabus subjects/marks/pass criteria उपलब्ध नहीं; fabricated curriculum नहीं डाला जाएगा।
+2. Domain root और GitHub Pages URL इस checking channel से fetch नहीं हुए। GitHub docs के अनुसार Actions deployment में repository की CNAME file अकेले custom domain bind नहीं करती; GitHub Pages Settings में domain, GoDaddy DNS और HTTPS certificate को owner session में जाँचना/सेट करना बाकी है।
+3. Supabase hosted Auth email-confirmation और redirect allow-list dashboard settings को इस session के उपलब्ध tools से बदला/verify नहीं किया जा सका।
+4. Admin/Student/College वास्तविक authenticated browser E2E test sessions उपलब्ध नहीं। College records शून्य हैं; college login का live centre-scoped test संभव नहीं।
+5. Fees, examinations और official document issuance के लिए operational rows शून्य हैं (5 student result drafts और 4 document requests मौजूद); approved test accounts, clearly-labelled test data और cleanup plan के बिना production में dummy records नहीं डाले गए।
+6. Security warnings में शेष 22 policy overlaps और SECURITY DEFINER advisories का policy-by-policy regression/penetration test बाकी है।
+
+**Audit decision:** Source pages and automated checks are verified; selected database imports/RLS changes are applied; latest deployment workflow succeeded. The public custom domain, hosted Auth configuration, live authenticated workflows, and missing syllabus sources remain unverified/incomplete. Project status remains **IN PROGRESS — NOT 100% COMPLETE**.
