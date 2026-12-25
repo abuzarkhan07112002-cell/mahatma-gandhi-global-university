@@ -179,3 +179,32 @@ GitHub source-code के सुधार और static validation अलग स
 - Statutory recognition, programme approval, and fee/course prospectus reconciliation remain documentary checks; no Ministry reference text on the website is treated as proof of legal authority.
 - No browser/Computer Use capability is available in this session to perform real password login, email-confirmation, cross-user storage, PDF download, or multi-role end-to-end interaction. Never describe these as passed based only on SQL role simulation or CI.
 - **Release decision remains NOT READY FOR LIVE / PRODUCTION DECLARATION.** Continue from this record; preserve existing records and do not issue real credentials or collect fees until owner-session production gates pass.
+
+
+## Owner-directed scope adjustment and follow-up checks — 25 December 2026
+
+- Owner reports that the Admin account successfully signs in and that the dashboard displays the available modules/manuals. Owner also reports that Student login/profile linking is functioning in their own use. Record these as **owner-reported working**, not as independently executed browser tests by ChatGPT.
+- For current release scope, owner accepts the Franchise workflow as prepared and defers its real-world test until a centre is needed. No approved college/centre record exists in production; no real College login test can be completed without one.
+- Owner explicitly defers Leaked Password Protection for now. The Supabase Auth setting remains technically disabled/unverified; mark as owner-accepted deferral, not as enabled.
+- Owner states statutory/legal and programme approval confirmations are held by them. Record as **owner-confirmed evidence held**, not independently inspected or legally validated by this audit.
+- Existing roll numbers confirm that `MGGV-2026-000334` and `MGGV-2026-000335` have already been assigned. The current `mggu_roll_no_seq` last_value is 335, so the next generated roll sequence is 336. Do not reset or reuse 334; that would create a duplicate. The existing roll-number values in the database were not changed.
+- Read-only course/syllabus reconciliation against the currently indexed MGAV 2026–27 course pages:
+  - Bachelor of Electro-homeopathy Medicine and Surgery: 4 years, 12th PCB, ₹120,000, 16 subjects; database values/count match.
+  - Bachelor of Naturopathy and Yoga Sciences: 4 years, 12th PCB, ₹80,000, 23 subjects; database values/count match.
+  - Community Medical Service & Essential Drugs: 2 years, 10th pass, ₹22,000, 10 subjects; database values/count match.
+  - Diploma in Naturopathy and Yoga Sciences: 2 years, 12th pass, ₹15,000, 10 subjects; database values/count match.
+  - Diploma in Yoga & Naturopathy: 2 years, 10+2, ₹50,000, 12 subjects; database values/count match. Source syllabus specifies theory-only assessment; database rows are theory-only.
+  - Master of Hospital Administration: 2 years, graduate eligibility, ₹35,000, 12 subjects; database values/count and 100/35 theory + practical structure match.
+  - The public source's CMS & ED syllabus contains a typographical label “Dpractical Skills”; database currently stores the corrected label “Practical Skills”.
+  - The six checked courses contain 154 subject/assessment rows in total. This is only 6 of 554 published courses. The other 548 published courses still need matching approved syllabus sources; do not copy unrelated subjects or invent curricula.
+  - Internal category labels for these six courses do not all match the MGAV source category taxonomy. The current public course pages filter by internal categories, so category taxonomy needs a planned, coordinated source/UI update; do not change only the database category field and accidentally hide courses from existing category pages.
+- Document Studio readiness review:
+  - Private bucket `mggu-issued-documents` exists. Admin-only upload/read policies and student-only own-issued-PDF read policy are present.
+  - The two supplied signature asset URLs are present in site settings. Updated the settings labels to **Dr Manish Jain — Vice Chancellor** and **Dr Amol Kharale — Registrar** (previous titles were generic “Authorized Signatory”); both signature URL fields were preserved.
+  - Document Studio's official PDF path renders an A4 PDF, uploads it to the private bucket, and calls `mggu_register_generated_document`. The RPC checks document eligibility and administrator role. It requires the configured signatory names, titles and HTTPS signature URLs.
+  - Current issued_documents count remains 0. No PDF was generated or issued in this audit because a real browser session was not available. The existing approved ID Card request and active linked student profile appear eligible for an ID-card PDF workflow, but successful rendering/upload/download still needs the browser test.
+- Domain/HTTPS:
+  - Root CNAME file still contains `mahatmagandhiglobalvidhyapeeth.in`, but the repository deploys through a custom GitHub Actions workflow. GitHub documents that CNAME files are ignored for custom Actions publishing; the custom domain must be configured in repository Settings → Pages, and DNS must point the apex domain to GitHub Pages A/AAAA records. A `www` CNAME, if used, must point directly to `abuzarkhan07112002-cell.github.io` (not the repository path).
+  - Both the custom domain and default Pages URL returned inaccessible responses from this verification channel. GitHub Pages Settings endpoint and GoDaddy DNS write capability are not exposed through the connected tools. Therefore DNS, Pages custom-domain binding, and HTTPS enforcement remain unresolved, not repaired.
+- Admin/Student browser sign-in and PDF issue/download remain owner-reported or code/schema-reviewed only; this session did not perform browser interactions or create production test records.
+- **Current release scope:** franchise test deferred by owner; leaked-password protection deferred by owner; statutory confirmation held by owner. The remaining hard technical gates are the custom-domain/HTTPS configuration and verification, authenticated browser workflow tests (especially admission → profile/roll number and Document Studio PDF upload/download), plus the 548 missing approved course syllabi and the coordinated category taxonomy reconciliation.
