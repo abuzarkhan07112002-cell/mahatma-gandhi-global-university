@@ -24,7 +24,7 @@ window.MGGVDocumentSettings={};
 const settingsReady=(async()=>{try{if(window.MGGU&&window.MGGU.loadSiteSettings){window.MGGVDocumentSettings=await window.MGGU.loadSiteSettings()||{};}}catch(e){console.warn('Signatory settings could not load',e);}return window.MGGVDocumentSettings;})();let students=[],registrations=[],current=null,records={},available=[],selectedResult=0,selectedTicket=0,currentPhotoUrl=null;const types=[
 ['id_card','Student Identity Card','Photo, student number, roll number and active profile.'],
 ['registration','Student Registration Certificate','Requires a valid registration_records entry.'],
-['migration','Migration Certificate','Editable transfer particulars and clearance fields.''],
+['migration','Migration Certificate','Editable transfer particulars and clearance fields.'],
 ['noc','No Objection Certificate','Requires recorded course completion and admin approval.'],
 ['provisional','Provisional Completion Certificate','Requires published passing result and completed academic record.'],
 ['marksheet','Statement of Marks / Marksheet','Published results may be issued after checks; unfinalized results are available only for administrator review.'],
