@@ -73,7 +73,7 @@ function renderMggvFooter(s) {
     {title:'STUDENT ZONE',links:[{label:'Admission',url:'admission.html'},{label:'Student Login',url:'student-login.html'},{label:'Documents',url:'student-issued-documents.html'}]},
     {title:'COLLEGE ZONE',links:[{label:'College Login',url:'college-login.html'},{label:'Registration',url:'college-registration.html'}]},
     {title:'EXAMINATION',links:[{label:'Timetable',url:'exam-timetable.html'},{label:'Hall Ticket',url:'exam-hall-ticket.html'},{label:'Results',url:'exam-results.html'}]},
-    {title:'HELP & SUPPORT',links:[{label:'Contact Support',url:'contact.html'}]}
+    {title:'HELP & SUPPORT',links:[{label:'Notice Board',url:'notice-board.html'},{label:'Current Offers',url:'offers.html'},{label:'Contact Support',url:'contact.html'}]}
   ];
   const brand = root.querySelector('.mggv-footer-brand');
   if (brand) {
