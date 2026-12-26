@@ -1033,3 +1033,29 @@ body.mggu-main-header-page > header .mggu-ministry-lines span {
   overflow: visible;
   overflow-wrap: anywhere;
 }
+
+
+/* MGGV homepage: controlled single-row navigation and clean header proportions. */
+body.mggu-main-header-page > header{padding:22px clamp(16px,3vw,36px);min-height:0}
+body.mggu-main-header-page > header .mggu-title-lockup{grid-template-columns:130px minmax(0,1fr) 130px;gap:18px;max-width:1380px}
+body.mggu-main-header-page > header .mggu-emblem{width:122px;height:122px}
+body.mggu-main-header-page > header .mggu-title{grid-column:2;max-width:100%}
+body.mggu-main-header-page > header .mggu-title h1{font-size:clamp(23px,2.6vw,35px)}
+body.mggu-main-header-page > header .mggu-ministry-lines{font-size:clamp(11px,1vw,13px);line-height:1.4}
+body.mggu-main-header-page > nav{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:4px;padding:9px clamp(10px,2vw,26px);overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;scrollbar-color:#d4af62 #09284c}
+body.mggu-main-header-page > nav a{flex:0 0 auto;margin:0;padding:11px 13px;font-size:13px;white-space:nowrap;border-radius:7px}
+body.mggu-main-header-page > nav a:hover{background:#ffffff1c;color:#ffe08a}
+body.mggu-main-header-page > main{width:100%;overflow:hidden}
+body.mggu-main-header-page .hero{padding:64px 24px;background:linear-gradient(120deg,#0c355a,#176b73 58%,#b07a20);color:#fff}
+body.mggu-main-header-page .hero h2{color:#fff;font-size:clamp(26px,3vw,38px)}
+body.mggu-main-header-page .hero-subtitle{max-width:900px}
+body.mggu-main-header-page .hero-buttons .btn{background:#e4ad27;color:#142d4c;border-radius:8px;box-shadow:0 5px 14px #001b3330}
+body.mggu-main-header-page .hero-buttons .btn:hover{background:#fff;color:#12345a}
+@media(max-width:760px){
+ body.mggu-main-header-page > header .mggu-title-lockup{display:flex;flex-direction:column;gap:8px}
+ body.mggu-main-header-page > header .mggu-emblem{width:105px;height:105px}
+ body.mggu-main-header-page > header .mggu-title{width:100%;text-align:center}
+ body.mggu-main-header-page > header .mggu-title h1{font-size:clamp(21px,5vw,29px)}
+ body.mggu-main-header-page > nav{justify-content:flex-start}
+ body.mggu-main-header-page .hero{padding:48px 16px}
+}
