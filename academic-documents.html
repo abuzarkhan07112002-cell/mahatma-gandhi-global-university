@@ -31,7 +31,7 @@ $('addSubject').onclick=()=>addMarkRow();
 function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function dateLimits(){const today=localToday();$('fields').querySelectorAll('input[type="date"]').forEach(x=>{x.min='2010-01-01';x.max=today;});}
 function addYearsMinusDay(value,years){if(!value)return '';const d=new Date(value+'T12:00:00');d.setFullYear(d.getFullYear()+years);d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function yearOptions(){const y=new Date().getFullYear();return Array.from({length:y-2010+1},(_,i)=>String(2010+i)).reverse();}
+function yearOptions(){return Array.from({length:2090-2010+1},(_,i)=>String(2090-i));}
 function validityFields(){return '<label>Registration Date<input id="registrationDate" type="date" min="2010-01-01" max="'+localToday()+'" value="'+localToday()+'"></label>'+selectField('validityYears','Registration Validity',['1 Year','5 Years'])+'<label>Valid Until (Automatically Calculated)<input id="validUntil" type="text" readonly></label>'+selectField('completionYear','Degree Completion Year',['Select year',...yearOptions()]);}
 function updateValidity(){const years=$('validityYears')?.value==='5 Years'?5:1;const date=$('registrationDate')?.value||'';if($('validUntil'))$('validUntil').value=addYearsMinusDay(date,years);}
 async function chooseDoc(type){if(!selected){$('loadStatus').textContent='पहले विद्यार्थी चुनें।';return;}docType=type;$('editor').hidden=false;$('editorTitle').textContent=type;$('docList').querySelectorAll('.doc').forEach(b=>b.classList.toggle('active',b.dataset.doc===type));
