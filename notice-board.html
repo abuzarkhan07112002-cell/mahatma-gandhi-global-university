@@ -21,7 +21,7 @@
 (async()=>{
  const list=document.getElementById('noticeList'),count=document.getElementById('noticeCount'),search=document.getElementById('noticeSearch'),category=document.getElementById('noticeCategory');
  let notices=[];
- const safeUrl=value=>{const v=String(value||'').trim();if(/^https:\/\//i.test(v))return v;if(/^[a-z0-9][a-z0-9_./-]*\.html(?:#[a-z0-9_-]+)?$/i.test(v)&&!v.includes('..'))return v;return '';};
+ const safeUrl=value=>{const v=String(value||'').trim();if(/^https:\/\//i.test(v))return v;if(/^[a-z0-9][a-z0-9_./-]*\.(?:html|pdf|png|jpe?g|webp)(?:#[a-z0-9_-]+)?$/i.test(v)&&!v.includes('..'))return v;return '';};
  const esc=value=>String(value??'');
  function render(){
   const q=search.value.trim().toLowerCase(),cat=category.value;
