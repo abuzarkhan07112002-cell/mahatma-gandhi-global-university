@@ -123,6 +123,7 @@ function renderMggvFooter(s) {
   root.style.setProperty('--mggv-footer-align', s.footer_alignment === 'left' ? 'left' : 'center');
   const year = document.getElementById('mggvYear');
   if (year) year.textContent = String(new Date().getFullYear());
+  renderMggvWhatsAppContacts();
 }
   // Public CMS settings: visitors can read; Supabase RLS protects writes.
   window.MGGU.loadSiteSettings = async function () {
@@ -232,7 +233,7 @@ function renderMggvFooter(s) {
         'Course: ' + course,
         question ? 'Question: ' + question : '',
         'Please share the course details. Thank you.'
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
     });
   }
