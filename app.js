@@ -168,6 +168,90 @@ function renderMggvFooter(s) {
     if (primary && accent) document.querySelectorAll('.hero').forEach(el => { el.style.background = 'linear-gradient(120deg,' + primary + ',' + accent + ')'; });
     return s;
   };
+
+  // MGGV student enquiries are routed to WhatsApp only.
+  const MGGV_CONTACTS = [
+    { label: 'Primary WhatsApp', number: '8600997598', wa: '918600997598' },
+    { label: 'Secondary WhatsApp', number: '8485814659', wa: '918485814659' }
+  ];
+  function installMggvWhatsAppEnquiry() {
+    if (document.getElementById('mggvWhatsAppEnquiry')) return;
+    const style = document.createElement('style');
+    style.id = 'mggvWhatsAppEnquiryStyle';
+    style.textContent = `
+      #mggvWhatsAppEnquiry{position:fixed;right:18px;bottom:18px;z-index:9999;font:14px/1.45 Arial,sans-serif}
+      #mggvWhatsAppEnquiry .mggv-wa-launch{border:0;border-radius:999px;background:#168b50;color:#fff;padding:13px 18px;font-weight:700;box-shadow:0 5px 22px #0003;cursor:pointer}
+      #mggvWhatsAppEnquiry .mggv-wa-panel{display:none;position:absolute;right:0;bottom:60px;width:min(350px,calc(100vw - 32px));background:#fff;color:#173047;border:1px solid #d7e1ec;border-radius:14px;padding:17px;box-shadow:0 12px 40px #0003}
+      #mggvWhatsAppEnquiry.open .mggv-wa-panel{display:block}
+      #mggvWhatsAppEnquiry h3{margin:0 0 5px;color:#0a426c;font-size:18px}
+      #mggvWhatsAppEnquiry p{margin:5px 0 12px;color:#536273;font-size:13px}
+      #mggvWhatsAppEnquiry label{display:block;margin:10px 0;font-weight:700;font-size:13px}
+      #mggvWhatsAppEnquiry input,#mggvWhatsAppEnquiry select{box-sizing:border-box;width:100%;padding:10px;margin-top:5px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}
+      #mggvWhatsAppEnquiry .mggv-wa-send{width:100%;border:0;border-radius:8px;background:#168b50;color:#fff;padding:12px;font-weight:700;cursor:pointer}
+      #mggvWhatsAppEnquiry .mggv-wa-close{float:right;border:0;background:transparent;font-size:21px;cursor:pointer;color:#526273}
+      .mggv-footer-contacts{margin:12px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+      .mggv-footer-contacts a{display:inline-block;border:1px solid #ffffff55;border-radius:7px;padding:8px 11px;color:#fff;text-decoration:none;font-size:13px}
+      @media(max-width:480px){#mggvWhatsAppEnquiry{right:12px;bottom:12px}#mggvWhatsAppEnquiry .mggv-wa-launch{padding:12px 15px}}
+    `;
+    document.head.appendChild(style);
+    const root = document.createElement('div');
+    root.id = 'mggvWhatsAppEnquiry';
+    root.innerHTML = `
+      <section class="mggv-wa-panel" aria-label="WhatsApp course enquiry">
+        <button type="button" class="mggv-wa-close" aria-label="Close enquiry form">×</button>
+        <h3>WhatsApp Course Enquiry</h3>
+        <p>अपना नाम और कोर्स भरें। आपका मैसेज चुने हुए MGGV WhatsApp नंबर पर खुलेगा।</p>
+        <form id="mggvWaForm">
+          <label>Student Name<input name="studentName" type="text" maxlength="100" autocomplete="name" required placeholder="अपना पूरा नाम लिखें"></label>
+          <label>Course Information Required<input name="courseName" type="text" maxlength="140" required placeholder="किस कोर्स की जानकारी चाहिए?"></label>
+          <label>WhatsApp Contact<select name="contact"><option value="918600997598">8600997598 (Primary)</option><option value="918485814659">8485814659 (Secondary)</option></select></label>
+          <label>Additional Question (Optional)<input name="question" type="text" maxlength="300" placeholder="कोर्स फीस / अवधि / योग्यता आदि"></label>
+          <button class="mggv-wa-send" type="submit">Continue to WhatsApp</button>
+        </form>
+      </section>
+      <button type="button" class="mggv-wa-launch" aria-expanded="false">WhatsApp Enquiry</button>`;
+    document.body.appendChild(root);
+    const launch = root.querySelector('.mggv-wa-launch');
+    const close = root.querySelector('.mggv-wa-close');
+    const panel = root.querySelector('.mggv-wa-panel');
+    const setOpen = open => { root.classList.toggle('open', open); launch.setAttribute('aria-expanded', String(open)); };
+    launch.addEventListener('click', () => setOpen(!root.classList.contains('open')));
+    close.addEventListener('click', () => setOpen(false));
+    root.querySelector('#mggvWaForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const name = String(data.get('studentName') || '').trim();
+      const course = String(data.get('courseName') || '').trim();
+      const question = String(data.get('question') || '').trim();
+      const number = String(data.get('contact') || '918600997598');
+      if (!name || !course || !['918600997598','918485814659'].includes(number)) return;
+      const message = [
+        'Namaste Mahatma Gandhi Global Vidyapeeth (MGGV),',
+        'I would like information about a course.',
+        'Student Name: ' + name,
+        'Course: ' + course,
+        question ? 'Question: ' + question : '',
+        'Please share the course details. Thank you.'
+      ].filter(Boolean).join('\\n');
+      window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+    });
+  }
+  function renderMggvWhatsAppContacts() {
+    const brand = document.querySelector('#mggvFooter .mggv-footer-brand');
+    if (!brand || brand.querySelector('.mggv-footer-contacts')) return;
+    const block = document.createElement('div');
+    block.className = 'mggv-footer-contacts';
+    block.setAttribute('aria-label','MGGV WhatsApp contacts');
+    block.innerHTML = MGGV_CONTACTS.map(item =>
+      '<a href="https://wa.me/' + item.wa + '" target="_blank" rel="noopener noreferrer">' +
+      'WhatsApp ' + item.number + '</a>'
+    ).join('');
+    brand.appendChild(block);
+  }
+  const bootWhatsApp = () => { installMggvWhatsAppEnquiry(); renderMggvWhatsAppContacts(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootWhatsApp, { once: true });
+  else bootWhatsApp();
+
   const applyPublicSettings = () => window.MGGU.loadSiteSettings().catch(err => console.warn('MGGV CMS settings:', err));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPublicSettings, { once: true });
   else applyPublicSettings();
