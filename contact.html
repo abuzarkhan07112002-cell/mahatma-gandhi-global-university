@@ -1,25 +1,113 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact Us | MGGV</title><link rel="stylesheet" href="style.css">
-<style>
-.mggu-brand{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 3%;background:linear-gradient(120deg,#06284d,#0b5a92);color:#fff;text-align:center}
-.mggu-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
-.mggu-brand h1{font-size:clamp(20px,3vw,32px);margin:0 0 6px;line-height:1.2}
-.mggu-brand p{margin:3px;font-size:13px}.mggu-brand strong{display:block;margin-top:5px;color:#ffe08a}
-@media(max-width:650px){.mggu-brand{flex-direction:column;gap:8px}.mggu-brand img{width:48px;height:48px}}
-.mggu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.mggu-card{background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:16px;box-shadow:0 3px 12px #17334b10}
-.mggu-card h3{margin:0 0 10px;color:#0a426c}.mggu-card a{display:inline-block;margin:4px 5px 4px 0;color:#075b95}
-.mggu-btn{background:#0a568c;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:5px 4px 5px 0}
-.mggu-btn.gold{background:#c48a16}.mggu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.mggu-form label{font-weight:700;font-size:14px}.mggu-form input,.mggu-form select,.mggu-form textarea{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #c9d6e2;border-radius:7px}
-.mggu-note{background:#fff6e8;border-left:4px solid #d19a2a;padding:12px;margin:14px 0;font-size:13px}
-.mggu-table{width:100%;border-collapse:collapse}.mggu-table th,.mggu-table td{padding:9px;border:1px solid #d8e2eb;text-align:left}.mggu-table th{background:#eaf2f9}
-@media print{nav,.no-print,button{display:none!important}}
-</style>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Us | Mahatma Gandhi Global Vidyapeeth</title>
+<meta name="description" content="Contact Mahatma Gandhi Global Vidyapeeth through WhatsApp for course and admission enquiries.">
+<link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/mggv-emblem.svg">
-</head><body>
-<header class="mggv-unified-header"><div class="mggv-unified-lockup"><img class="mggv-unified-emblem" src="assets/mggv-emblem.svg" alt="MGGV emblem"><div class="mggv-unified-title"><h1>Mahatma Gandhi Global Vidyapeeth</h1><div class="mggv-unified-ministry" aria-label="Ministry reference"><span>(As Per Ministry of Health &amp; F.W. Govt of India)</span><span>(Vide No. R14015/25/96-U&amp;H (R) (Pt.) Dt. 25/11/2003, And No. V.25011/276/2009-HR, Dt. 05/05/2010 For Promotion Development Research &amp; Medical Education)</span></div></div></div></header>
-<nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="student.html">Student Zone</a><a href="college.html">College / Franchise</a><a href="examination.html">Examination</a><a href="registration.html">Registration</a><a href="verification.html">Verification</a><a href="marketing.html">Marketing</a><a href="admin-login.html">Admin Login</a></nav><main class="page-wrap"><h2>Contact Us</h2><p>Submit an enquiry to the Vidyapeeth office. Do not include passwords, identity document numbers or other sensitive personal information.</p>
-<section class="mggu-card"><h3>Vidyapeeth WhatsApp Contact Details</h3><p data-site-address>Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024</p><p><strong>Primary WhatsApp:</strong> <a href="https://wa.me/918600997598" target="_blank" rel="noopener noreferrer">8600997598</a></p><p><strong>Secondary WhatsApp:</strong> <a href="https://wa.me/918485814659" target="_blank" rel="noopener noreferrer">8485814659</a></p><p>Student course enquiries are accepted through WhatsApp only. Tap a number or use the enquiry form below.</p></section>
-<section class="mggu-card"><h3>Send Your Course Enquiry on WhatsApp</h3><form id="contactForm" class="mggu-form"><label>Student Name<input required name="name" maxlength="100" autocomplete="name"></label><label>Course Information Required<input required name="course" maxlength="140" placeholder="Enter course name"></label><label>Send To<select name="contact"><option value="918600997598">8600997598 (Primary)</option><option value="918485814659">8485814659 (Secondary)</option></select></label><label>Additional Question (Optional)<input name="question" maxlength="300" placeholder="Fees, duration, eligibility, etc."></label><button class="mggu-btn" type="submit">Continue to WhatsApp</button></form><p id="contactMsg" role="status"></p></section>
+<style>
+:root{--mggv-navy:#092d55;--mggv-blue:#124c7a;--mggv-green:#078a32;--mggv-gold:#f2c400}
+body.mggv-contact-page{background:#f2f7fc;color:#152a45}
+.mggv-contact-page>header.mggv-contact-header{background:linear-gradient(110deg,#f7fbff,#eaf2fa);color:var(--mggv-navy);padding:14px 3%;border-bottom:1px solid #d6e2ee}
+.mggv-contact-lockup{display:flex;align-items:center;justify-content:center;gap:24px;max-width:1320px;margin:auto;width:100%}
+.mggv-contact-lockup img{width:130px;height:130px;object-fit:contain;flex:0 0 130px}
+.mggv-contact-title{text-align:center;min-width:0}
+.mggv-contact-title h1{font-family:Georgia,serif;font-weight:800;color:#123d70;font-size:clamp(21px,3vw,39px);line-height:1.15;margin:0 0 5px}
+.mggv-contact-title .hindi{font-size:clamp(17px,2.5vw,31px);font-weight:800;margin:0 0 5px}
+.mggv-contact-title .ministry{font-size:clamp(11px,1.2vw,15px);line-height:1.45;font-weight:600;margin:3px auto;max-width:950px}
+.mggv-contact-page>nav{background:linear-gradient(90deg,#06284d,#104c7b);justify-content:center;gap:4px;padding:10px 12px}
+.mggv-contact-page>nav a{font-size:14px;padding:10px 13px;margin:2px 4px;border-radius:4px}
+.mggv-contact-page>nav a[aria-current=page]{border-bottom:4px solid var(--mggv-gold);border-radius:0}
+.mggv-contact-main{max-width:1450px;margin:30px auto;padding:0 22px 26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,.95fr);gap:26px;align-items:center}
+.mggv-contact-left,.mggv-contact-form-card{background:#fff;border:1px solid #dce6ef;border-radius:18px;box-shadow:0 8px 28px #163b5b12}
+.mggv-contact-left{padding:30px}
+.mggv-contact-left h2{font-size:clamp(25px,3vw,39px);color:#102f58;margin:0 0 12px}
+.mggv-gold-rule{width:80px;height:5px;background:var(--mggv-gold);border-radius:8px;margin:0 0 14px}
+.mggv-contact-intro{font-size:17px;line-height:1.55;margin:0 0 24px;color:#263b54}
+.mggv-wa-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mggv-wa-card{border:1px solid #79c88f;border-radius:14px;padding:18px 14px;text-align:center;background:linear-gradient(145deg,#fff,#f6fff7);box-shadow:0 4px 12px #078a3210}
+.mggv-wa-card .wa-icon{font-size:34px;color:var(--mggv-green)}
+.mggv-wa-card h3{margin:5px 0;color:#142d4c;font-size:17px}
+.mggv-wa-card strong{display:block;font-size:clamp(19px,2vw,27px);color:#087a29;letter-spacing:.2px}
+.mggv-wa-button{display:inline-block;margin-top:12px;background:linear-gradient(90deg,#07952f,#087d29);color:#fff!important;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:700}
+.mggv-info-strip{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:20px;background:#edf6ff;border-radius:14px;padding:18px}
+.mggv-info-strip h3{margin:0 0 8px;color:#102f58;font-size:20px}
+.mggv-info-strip p{margin:5px 0;line-height:1.5}
+.mggv-check{color:#078a32;font-weight:800;margin-right:7px}
+.mggv-response{border-left:1px solid #9ab5d0;padding-left:18px}
+.mggv-contact-form-card{padding:24px 26px;border-color:#75bd8a}
+.mggv-form-heading{display:flex;align-items:center;gap:14px;margin-bottom:15px}
+.mggv-form-heading .wa-icon{font-size:36px;background:#078a32;color:#fff;border-radius:12px;padding:7px 12px}
+.mggv-form-heading h2{margin:0;color:#102f58;font-size:24px}
+.mggv-form-heading p{margin:3px 0 0;color:#42546a}
+.mggv-enquiry-form{display:grid;gap:12px;margin:0;padding:0;max-width:none;background:transparent;border-radius:0;box-shadow:none}
+.mggv-enquiry-form label{display:block;margin:0;color:#182c46;font-size:14px;font-weight:700}
+.mggv-enquiry-form input,.mggv-enquiry-form select,.mggv-enquiry-form textarea{display:block;width:100%;margin-top:5px;padding:11px 13px;border:1px solid #b9c5d1;border-radius:8px;background:#fff;color:#152a45;font:15px Arial,sans-serif}
+.mggv-enquiry-form textarea{min-height:72px;resize:vertical}
+.mggv-recipient{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;font-weight:500}
+.mggv-recipient:has(input:checked){background:#effbef;border:1px solid #d5f0d5}
+.mggv-recipient input{width:auto;margin:0;accent-color:#078a32}
+.mggv-send-wa{width:100%;border:0;border-radius:10px;background:linear-gradient(90deg,#07952f,#087d29);color:#fff;padding:15px;font-size:17px;font-weight:800;cursor:pointer;margin-top:3px}
+.mggv-send-wa:hover,.mggv-wa-button:hover{filter:brightness(.94)}
+.mggv-contact-status{font-size:13px;color:#175b32;margin:0}
+.mggv-contact-page footer{margin-top:0}
+@media(max-width:900px){.mggv-contact-main{grid-template-columns:1fr;max-width:760px}.mggv-contact-lockup img{width:100px;height:100px;flex-basis:100px}}
+@media(max-width:600px){.mggv-contact-lockup{flex-direction:column;gap:8px}.mggv-contact-lockup img{width:88px;height:88px;flex-basis:88px}.mggv-contact-main{padding:0 12px 20px;margin:18px auto}.mggv-contact-left{padding:20px}.mggv-wa-cards{grid-template-columns:1fr}.mggv-info-strip{grid-template-columns:1fr}.mggv-response{border-left:0;border-top:1px solid #9ab5d0;padding:12px 0 0}.mggv-contact-form-card{padding:18px}.mggv-form-heading h2{font-size:20px}.mggv-contact-page>nav a{font-size:12px;padding:8px}}
+</style>
+</head>
+<body class="mggv-contact-page">
+<header class="mggv-contact-header">
+ <div class="mggv-contact-lockup">
+  <img src="assets/mggv-emblem.svg" alt="Mahatma Gandhi Global Vidyapeeth emblem">
+  <div class="mggv-contact-title">
+   <h1>MAHATMA GANDHI GLOBAL VIDYAPEETH</h1>
+   <p class="hindi">महात्मा गांधी ग्लोबल विद्यापीठ (MGGV)</p>
+   <p class="ministry">(As Per Ministry of Health &amp; F.W. Govt of India)</p>
+   <p class="ministry">(Vide No. R14015/25/96-U&amp;H (R) (Pt.) Dt. 25/11/2003, And No. V.25011/276/2009-HR, Dt. 05/05/2010 For Promotion Development Research &amp; Medical Education)</p>
+  </div>
+ </div>
+</header>
+<nav aria-label="Main navigation">
+ <a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Course</a><a href="admission.html">Admission</a><a href="student.html">Student Zone</a><a href="college.html">College Zone</a><a href="examination.html">Examination</a><a href="contact.html" aria-current="page">Contact</a>
+</nav>
+<main class="mggv-contact-main">
+ <section class="mggv-contact-left">
+  <h2>Contact Us / WhatsApp Enquiry</h2><div class="mggv-gold-rule"></div>
+  <p class="mggv-contact-intro">Get quick information about Admission, Courses, Fees, Documents and more through our Official WhatsApp Support.</p>
+  <div class="mggv-wa-cards">
+   <article class="mggv-wa-card"><div class="wa-icon" aria-hidden="true">☏</div><h3>Admission Enquiry</h3><strong>8600997598</strong><a class="mggv-wa-button" href="https://wa.me/918600997598" target="_blank" rel="noopener noreferrer">☏ &nbsp;Chat on WhatsApp</a></article>
+   <article class="mggv-wa-card"><div class="wa-icon" aria-hidden="true">☏</div><h3>Student Support &amp; Info</h3><strong>8485814659</strong><a class="mggv-wa-button" href="https://wa.me/918485814659" target="_blank" rel="noopener noreferrer">☏ &nbsp;Chat on WhatsApp</a></article>
+  </div>
+  <div class="mggv-info-strip">
+   <div><h3>Why WhatsApp?</h3><p><span class="mggv-check">✓</span>Quick &amp; Direct Response</p><p><span class="mggv-check">✓</span>Course &amp; Admission Information</p><p><span class="mggv-check">✓</span>Fees, Eligibility &amp; Documents</p><p><span class="mggv-check">✓</span>Student Support &amp; Other Queries</p></div>
+   <div class="mggv-response"><h3>Our Response Time</h3><p>Monday – Saturday<br>10:00 AM – 6:00 PM<br>(Sunday: Limited Support)</p></div>
+  </div>
+ </section>
+ <section class="mggv-contact-form-card">
+  <div class="mggv-form-heading"><span class="wa-icon" aria-hidden="true">☏</span><div><h2>Send Enquiry on WhatsApp</h2><p>Fill the form below and continue on WhatsApp</p></div></div>
+  <form id="contactForm" class="mggv-enquiry-form">
+   <label>Your Name <span style="color:#d00">*</span><input required name="name" maxlength="100" autocomplete="name" placeholder="Enter your full name"></label>
+   <label>Course Information Required <span style="color:#d00">*</span><select required name="course"><option value="">Select Course</option><option>Medical &amp; Paramedical</option><option>Diploma Programme</option><option>Degree Programme</option><option>Vocational Programme</option><option>Other Course / Not Sure</option></select></label>
+   <label>Your Query / Message (Optional)<textarea name="question" maxlength="300" placeholder="E.g. Admission process, fees, eligibility, duration, etc."></textarea></label>
+   <label>Send to WhatsApp Number <span style="color:#d00">*</span></label>
+   <label class="mggv-recipient"><input type="radio" name="contact" value="918600997598" checked> 🟢 &nbsp;8600997598 (Admission Enquiry)</label>
+   <label class="mggv-recipient"><input type="radio" name="contact" value="918485814659"> 🟢 &nbsp;8485814659 (Student Support &amp; Info)</label>
+   <button class="mggv-send-wa" type="submit">☏ &nbsp; Continue on WhatsApp &nbsp;➜</button>
+   <p id="contactMsg" class="mggv-contact-status" role="status" aria-live="polite"></p>
+  </form>
+ </section>
+</main>
+<footer>© 2026 Mahatma Gandhi Global Vidyapeeth. All rights reserved.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
-<script>document.getElementById('contactForm').onsubmit=e=>{e.preventDefault();const f=e.target,m=document.getElementById('contactMsg'),v=Object.fromEntries(new FormData(f));if(!String(v.name||'').trim()||!String(v.course||'').trim()||!['918600997598','918485814659'].includes(v.contact)){m.textContent='Please enter your name and course and select a valid WhatsApp contact.';return}const message=['Namaste Mahatma Gandhi Global Vidyapeeth (MGGV),','I would like course information.','Student Name: '+v.name.trim(),'Course: '+v.course.trim(),v.question?'Question: '+v.question.trim():'','Please share the course details. Thank you.'].filter(Boolean).join('\n');window.open('https://wa.me/'+v.contact+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');m.textContent='WhatsApp is opening with your enquiry. Please tap Send in WhatsApp.';};</script></main><footer>© 2026 Mahatma Gandhi Global Vidyapeeth. All rights reserved.<style>.mggu-location-footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 16px;background:#082f55;color:#fff;text-align:left}.mggu-location-icon{font-size:28px;line-height:1}.mggu-location-footer strong{font-size:14px;letter-spacing:.3px}.mggu-location-footer p{margin:5px 0 0;font-size:13px;line-height:1.5}@media print{.mggu-location-footer{background:#fff!important;color:#173b8f!important;border-top:1px solid #173b8f}}</style><section class="mggu-location-footer" aria-label="Vidyapeeth address"><div class="mggu-location-icon" aria-hidden="true">📍</div><div><strong>Mahatma Gandhi Global Vidyapeeth</strong><p>Sr. No. 88/C, Bahadura, Near Taram Lawn, Umred Road, Dighori Naka, Nagpur - 440024</p></div></section></body></html>
+<script>
+document.getElementById('contactForm').addEventListener('submit',function(e){
+ e.preventDefault();const f=e.currentTarget,v=Object.fromEntries(new FormData(f)),m=document.getElementById('contactMsg');
+ if(!String(v.name||'').trim()||!String(v.course||'').trim()||!['918600997598','918485814659'].includes(v.contact)){m.textContent='Please enter your name, select a course and choose a WhatsApp number.';return;}
+ const message=['Namaste Mahatma Gandhi Global Vidyapeeth (MGGV),','I would like course information.','Student Name: '+v.name.trim(),'Course: '+v.course.trim(),v.question?'Question: '+v.question.trim():'','Please share the course details. Thank you.'].filter(Boolean).join('\\n');
+ window.open('https://wa.me/'+v.contact+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+ m.textContent='WhatsApp is opening with your enquiry. Please tap Send in WhatsApp.';
+});
+</script>
+</body></html>
