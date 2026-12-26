@@ -10,7 +10,7 @@
 <nav><a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Course</a><a href="admission.html">Admission</a><a href="student.html">Student Zone</a><a href="college.html">College Zone</a><a href="examination.html">Examination</a><a href="notice-board.html">Notice Board</a><a href="offers.html" aria-current="page">Offers</a><a href="contact.html">Contact</a></nav>
 <section class="mggv-offer-hero"><div class="eyebrow">MGGV ADMISSION CAMPAIGN</div><h2>Special Course Fee Offers</h2><p>Choose your programme. Get course details and admission guidance on WhatsApp.</p></section>
 <main class="mggv-offers-wrap">
-<section class="mggv-offer-cards">
+<section class="mggv-offer-cards" id="mggvOfferCards">
 <article class="mggv-offer-card"><div class="mggv-offer-card-top"><small>COMPLETE COURSE FEE</small><h3>Diploma in Medical Laboratory Technology (DMLT)</h3></div><div class="mggv-offer-card-body"><div class="mggv-price">₹25,000</div><div class="mggv-price-label">Complete course fee</div><p>Special admission offer for the DMLT programme.</p><a class="mggv-offer-cta" href="https://wa.me/918600997598?text=Namaste%2C%20I%20want%20details%20about%20the%20DMLT%20course%20offer%20of%20%E2%82%B925%2C000." target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a></div></article>
 <article class="mggv-offer-card"><div class="mggv-offer-card-top"><small>COMPLETE COURSE FEE</small><h3>Health Sanitary Inspector</h3></div><div class="mggv-offer-card-body"><div class="mggv-price">₹32,000</div><div class="mggv-price-label">Complete course fee</div><p>Special admission offer for the Health Sanitary Inspector programme.</p><a class="mggv-offer-cta" href="https://wa.me/918600997598?text=Namaste%2C%20I%20want%20details%20about%20the%20Health%20Sanitary%20Inspector%20course%20offer%20of%20%E2%82%B932%2C000." target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a></div></article>
 <article class="mggv-offer-card"><div class="mggv-offer-card-top"><small>PARAMEDICAL COURSE DISCOUNT</small><h3>Other Paramedical Programmes</h3></div><div class="mggv-offer-card-body"><div class="mggv-price">25–30%</div><div class="mggv-price-label">Discount on applicable course fees</div><p>Discount varies by programme. Contact the admission team to confirm the applicable fee.</p><a class="mggv-offer-cta" href="https://wa.me/918600997598?text=Namaste%2C%20please%20share%20the%20current%2025%E2%80%9330%25%20discount%20details%20for%20Paramedical%20courses." target="_blank" rel="noopener noreferrer">Check Course Discount</a></div></article>
@@ -19,4 +19,27 @@
 <div class="mggv-offer-actions"><a href="contact.html">Contact MGGV</a><a class="gold" href="javascript:window.print()">Print / Save Offer Pamphlet as PDF</a></div>
 </main>
 <footer class="mggv-offer-footer">Mahatma Gandhi Global Vidyapeeth · <a href="notice-board.html">Notice Board</a> · <a href="contact.html">WhatsApp Enquiry</a></footer>
-</body></html>
+<script>
+(async()=>{
+ try{
+  if(!window.supabaseClient)return;
+  const {data,error}=await window.supabaseClient.from('site_settings').select('settings').eq('id',true).maybeSingle();
+  if(error)throw error;
+  const rows=data?.settings?.offers;
+  if(!Array.isArray(rows)||!rows.length)return;
+  const root=document.getElementById('mggvOfferCards');root.replaceChildren();
+  rows.filter(x=>x&&typeof x.course==='string'&&typeof x.fee==='string').forEach(x=>{
+   const card=document.createElement('article');card.className='mggv-offer-card';
+   const top=document.createElement('div');top.className='mggv-offer-card-top';
+   const small=document.createElement('small');small.textContent=x.label||'CURRENT COURSE OFFER';
+   const h=document.createElement('h3');h.textContent=x.course;top.append(small,h);
+   const body=document.createElement('div');body.className='mggv-offer-card-body';
+   const price=document.createElement('div');price.className='mggv-price';price.textContent=x.fee;
+   const label=document.createElement('div');label.className='mggv-price-label';label.textContent=x.fee_label||'Course fee offer';
+   const desc=document.createElement('p');desc.textContent=x.description||'Contact the admission team for details.';
+   const cta=document.createElement('a');cta.className='mggv-offer-cta';cta.href='https://wa.me/918600997598?text='+encodeURIComponent('Namaste, please share details about '+x.course+' offer: '+x.fee+'.');cta.target='_blank';cta.rel='noopener noreferrer';cta.textContent='Enquire on WhatsApp';
+   body.append(price,label,desc,cta);card.append(top,body);root.append(card);
+  });
+ }catch(e){console.warn('MGGV offers could not be refreshed:',e);}
+})();
+</script></body></html>
