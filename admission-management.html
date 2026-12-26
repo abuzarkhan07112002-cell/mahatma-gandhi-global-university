@@ -103,7 +103,7 @@ async function reviewApplication(item,nextStatus,button){
     p_admission_id:item.id,p_admin_note:note
    });
    if(error)throw error;
-   statusMessage.textContent='Admission approved. Student Number: '+(data?.student_no||'created')+' | Roll Number: '+(data?.roll_no||'created');
+   statusMessage.textContent='Admission approved. Application: '+(data?.application_no||item.application_no||'—')+' | Student Number: '+(data?.student_no||'—')+' | Roll Number: '+(data?.roll_no||'—')+' | Course ID: '+(data?.course_id||'—')+' | Enrollment Number: '+(data?.enrollment_no||'pending')+' | Registration Number: issued separately when registration is approved.';
   }else{
    const {data,error}=await supabaseClient.from('admission_applications').update({
     status:'rejected',admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:adminProfile.user_id
