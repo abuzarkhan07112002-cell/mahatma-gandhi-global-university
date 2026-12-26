@@ -180,19 +180,21 @@ function renderMggvFooter(s) {
     const style = document.createElement('style');
     style.id = 'mggvWhatsAppEnquiryStyle';
     style.textContent = `
-      #mggvWhatsAppEnquiry{position:fixed;right:18px;bottom:18px;z-index:9999;font:14px/1.45 Arial,sans-serif}
-      #mggvWhatsAppEnquiry .mggv-wa-launch{border:0;border-radius:999px;background:#168b50;color:#fff;padding:13px 18px;font-weight:700;box-shadow:0 5px 22px #0003;cursor:pointer}
-      #mggvWhatsAppEnquiry .mggv-wa-panel{display:none;position:absolute;right:0;bottom:60px;width:min(350px,calc(100vw - 32px));background:#fff;color:#173047;border:1px solid #d7e1ec;border-radius:14px;padding:17px;box-shadow:0 12px 40px #0003}
+      #mggvWhatsAppEnquiry{position:fixed;right:22px;bottom:22px;z-index:9999;font:14px/1.5 Arial,sans-serif}
+      #mggvWhatsAppEnquiry .mggv-wa-launch{border:0;border-radius:999px;background:linear-gradient(135deg,#079447,#08762d);color:#fff;padding:14px 21px;font-weight:700;letter-spacing:.1px;box-shadow:0 8px 26px #062b1d40;cursor:pointer}
+      #mggvWhatsAppEnquiry .mggv-wa-panel{display:none;position:fixed;top:50%;right:24px;bottom:auto;transform:translateY(-50%);width:min(390px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#173047;border:1px solid #d7e1ec;border-radius:18px;padding:22px;box-shadow:0 22px 70px #071c3340}
+      #mggvWhatsAppEnquiry.open:before{content:"";position:fixed;inset:0;background:#071b2d55;z-index:-1}
       #mggvWhatsAppEnquiry.open .mggv-wa-panel{display:block}
-      #mggvWhatsAppEnquiry h3{margin:0 0 5px;color:#0a426c;font-size:18px}
-      #mggvWhatsAppEnquiry p{margin:5px 0 12px;color:#536273;font-size:13px}
-      #mggvWhatsAppEnquiry label{display:block;margin:10px 0;font-weight:700;font-size:13px}
-      #mggvWhatsAppEnquiry input,#mggvWhatsAppEnquiry select{box-sizing:border-box;width:100%;padding:10px;margin-top:5px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}
-      #mggvWhatsAppEnquiry .mggv-wa-send{width:100%;border:0;border-radius:8px;background:#168b50;color:#fff;padding:12px;font-weight:700;cursor:pointer}
-      #mggvWhatsAppEnquiry .mggv-wa-close{float:right;border:0;background:transparent;font-size:21px;cursor:pointer;color:#526273}
+      #mggvWhatsAppEnquiry h3{margin:0 0 6px;color:#0a3158;font-size:21px;letter-spacing:-.2px}
+      #mggvWhatsAppEnquiry p{margin:5px 0 16px;color:#536273;font-size:13px}
+      #mggvWhatsAppEnquiry label{display:block;margin:13px 0;font-weight:700;font-size:13px;color:#173047}
+      #mggvWhatsAppEnquiry input,#mggvWhatsAppEnquiry select{box-sizing:border-box;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:9px;background:#fbfdff;font:inherit}
+      #mggvWhatsAppEnquiry input:focus,#mggvWhatsAppEnquiry select:focus{outline:2px solid #a8d9b8;border-color:#168b50}
+      #mggvWhatsAppEnquiry .mggv-wa-send{width:100%;border:0;border-radius:9px;background:linear-gradient(135deg,#079447,#08762d);color:#fff;padding:14px;font-weight:700;cursor:pointer}
+      #mggvWhatsAppEnquiry .mggv-wa-close{float:right;width:34px;height:34px;border:0;border-radius:50%;background:#eef3f7;font-size:22px;cursor:pointer;color:#526273}
       .mggv-footer-contacts{margin:12px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
       .mggv-footer-contacts a{display:inline-block;border:1px solid #ffffff55;border-radius:7px;padding:8px 11px;color:#fff;text-decoration:none;font-size:13px}
-      @media(max-width:480px){#mggvWhatsAppEnquiry{right:12px;bottom:12px}#mggvWhatsAppEnquiry .mggv-wa-launch{padding:12px 15px}}
+      @media(max-width:480px){#mggvWhatsAppEnquiry{right:12px;bottom:12px}#mggvWhatsAppEnquiry .mggv-wa-launch{padding:12px 15px}#mggvWhatsAppEnquiry .mggv-wa-panel{right:12px;width:calc(100vw - 24px);padding:18px}}
     `;
     document.head.appendChild(style);
     const root = document.createElement('div');
@@ -210,7 +212,7 @@ function renderMggvFooter(s) {
           <button class="mggv-wa-send" type="submit">Continue to WhatsApp</button>
         </form>
       </section>
-      <button type="button" class="mggv-wa-launch" aria-expanded="false">WhatsApp Enquiry</button>`;
+      <button type="button" class="mggv-wa-launch" aria-expanded="false">☏ &nbsp; Enquire on WhatsApp</button>`;
     document.body.appendChild(root);
     const launch = root.querySelector('.mggv-wa-launch');
     const close = root.querySelector('.mggv-wa-close');
