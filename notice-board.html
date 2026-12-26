@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notice Board & Downloads | MGGV</title><meta name="description" content="Official student notices, admission announcements, examination updates, circulars and downloads from Mahatma Gandhi Global Vidyapeeth."><link rel="stylesheet" href="style.css"><link rel="icon" href="assets/mggv-emblem.svg" type="image/svg+xml">
+<style>
+.mggv-nb-page{background:#f3f7fb;color:#1b2d43}.mggv-nb-hero{background:linear-gradient(120deg,#082b50,#145b83);color:#fff;padding:38px 18px;text-align:center}.mggv-nb-hero h2{font-size:clamp(28px,4vw,42px);color:#fff;margin:0 0 8px}.mggv-nb-hero p{margin:0;color:#e3edf7}.mggv-nb-wrap{max-width:1180px;margin:26px auto;padding:0 18px}.mggv-nb-pinned{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff8e8;border:1px solid #efdba9;border-left:6px solid #d5a12a;border-radius:12px;padding:17px 19px;margin-bottom:20px}.mggv-nb-pinned strong{display:block;color:#17395b;font-size:18px}.mggv-nb-pinned p{margin:4px 0 0;color:#526477}.mggv-nb-pinned a{white-space:nowrap;background:#0b4e7b;color:#fff;text-decoration:none;padding:10px 15px;border-radius:7px;font-weight:700}.mggv-nb-tools{display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:12px;background:#fff;padding:15px;border:1px solid #dce5ee;border-radius:12px;margin-bottom:16px}.mggv-nb-tools input,.mggv-nb-tools select{width:100%;padding:12px;border:1px solid #cbd7e2;border-radius:8px;font:inherit}.mggv-nb-count{font-size:13px;color:#637386;margin:10px 2px}.mggv-nb-list{display:grid;gap:12px}.mggv-nb-item{background:#fff;border:1px solid #dce5ee;border-radius:12px;padding:18px 20px;box-shadow:0 3px 12px #17334b08}.mggv-nb-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}.mggv-nb-tag{background:#eaf2f9;color:#17466e;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}.mggv-nb-date{font-size:12px;color:#68798b}.mggv-nb-item h3{margin:0 0 7px;color:#123b63;font-size:19px}.mggv-nb-item p{margin:0;color:#4b5f73;line-height:1.6}.mggv-nb-link{display:inline-block;margin-top:12px;color:#07558a;font-weight:800;text-decoration:none}.mggv-nb-empty{background:#fff;border:1px dashed #b9c9d8;border-radius:12px;padding:32px;text-align:center;color:#566a7d}.mggv-nb-empty h3{margin:0 0 8px;color:#163b60}.mggv-nb-footer-note{margin:20px 0;padding:14px;background:#edf4fa;border-radius:9px;font-size:12px;color:#4b5f73;line-height:1.55}
+@media(max-width:650px){.mggv-nb-tools{grid-template-columns:1fr}.mggv-nb-pinned{align-items:flex-start;flex-direction:column}.mggv-nb-pinned a{white-space:normal}}
+</style></head>
+<body class="mggv-nb-page">
+<header class="mggv-unified-header"><div class="mggv-unified-lockup"><img class="mggv-unified-emblem" src="assets/mggv-emblem.svg" alt="MGGV emblem"><div class="mggv-unified-title"><h1>Mahatma Gandhi Global Vidyapeeth</h1><div class="mggv-unified-ministry"><span>(As Per Ministry of Health &amp; F.W. Govt of India)</span><span>(Vide No. R14015/25/96-U&amp;H (R) (Pt.) Dt. 25/11/2003, And No. V.25011/276/2009-HR, Dt. 05/05/2010 For Promotion Development Research &amp; Medical Education)</span></div></div></div></header>
+<nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="courses.html">Course</a><a href="admission.html">Admission</a><a href="student.html">Student Zone</a><a href="college.html">College Zone</a><a href="examination.html">Examination</a><a href="notice-board.html" aria-current="page">Notice Board</a><a href="offers.html">Offers</a><a href="contact.html">Contact</a></nav>
+<section class="mggv-nb-hero"><h2>Notice Board &amp; Downloads</h2><p>Important announcements, academic updates, circulars and student resources — all in one place.</p></section>
+<main class="mggv-nb-wrap">
+<section class="mggv-nb-pinned"><div><strong>Current Admission Offers</strong><p>DMLT ₹25,000 · Health Sanitary Inspector ₹32,000 · 25–30% discount on other applicable Paramedical courses.</p></div><a href="offers.html">View Offers &amp; Enquire →</a></section>
+<section class="mggv-nb-tools" aria-label="Search notices"><input id="noticeSearch" type="search" placeholder="Search notices, circulars or examination updates…" aria-label="Search notices"><select id="noticeCategory" aria-label="Filter by category"><option value="all">All Categories</option><option>General</option><option>Admission</option><option>Examination</option><option>Circular</option><option>Student</option><option>College</option><option>Result</option></select></section>
+<p id="noticeCount" class="mggv-nb-count">Loading published notices…</p>
+<section id="noticeList" class="mggv-nb-list" aria-live="polite"></section>
+<p class="mggv-nb-footer-note">Only notices published by the MGGV administration appear here. Students should verify important dates and instructions from the linked official circular or the Vidyapeeth office before taking action. Course acceptance, recognition and eligibility should be checked with the relevant authority for the intended purpose.</p>
+</main>
+<footer>© 2026 Mahatma Gandhi Global Vidyapeeth · <a href="contact.html">Contact</a> · <a href="offers.html">Current Offers</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<script>
+(async()=>{
+ const list=document.getElementById('noticeList'),count=document.getElementById('noticeCount'),search=document.getElementById('noticeSearch'),category=document.getElementById('noticeCategory');
+ let notices=[];
+ const safeUrl=value=>{const v=String(value||'').trim();if(/^https:\/\//i.test(v))return v;if(/^[a-z0-9][a-z0-9_./-]*\.html(?:#[a-z0-9_-]+)?$/i.test(v)&&!v.includes('..'))return v;return '';};
+ const esc=value=>String(value??'');
+ function render(){
+  const q=search.value.trim().toLowerCase(),cat=category.value;
+  const rows=notices.filter(n=>(cat==='all'||n.category===cat)&&[n.title,n.summary,n.category].some(v=>esc(v).toLowerCase().includes(q)));
+  count.textContent=rows.length+' published notice'+(rows.length===1?'':'s');
+  list.replaceChildren();
+  if(!rows.length){const empty=document.createElement('div');empty.className='mggv-nb-empty';const h=document.createElement('h3');h.textContent=notices.length?'No matching notices':'No notices published yet';const p=document.createElement('p');p.textContent=notices.length?'Try another keyword or category.':'New verified notices and circulars will appear here when published by the MGGV administration.';empty.append(h,p);list.append(empty);return;}
+  rows.forEach(n=>{
+   const article=document.createElement('article');article.className='mggv-nb-item';
+   const meta=document.createElement('div');meta.className='mggv-nb-meta';
+   const tag=document.createElement('span');tag.className='mggv-nb-tag';tag.textContent=n.category||'General';meta.append(tag);
+   if(n.date){const date=document.createElement('span');date.className='mggv-nb-date';date.textContent=new Date(n.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});meta.append(date);}
+   const h=document.createElement('h3');h.textContent=n.title;
+   const p=document.createElement('p');p.textContent=n.summary;
+   article.append(meta,h,p);
+   const href=safeUrl(n.url);if(href){const a=document.createElement('a');a.className='mggv-nb-link';a.href=href;a.textContent='View Notice / Download →';if(/^https:/i.test(href)){a.target='_blank';a.rel='noopener noreferrer';}article.append(a);}
+   list.append(article);
+  });
+ }
+ search.addEventListener('input',render);category.addEventListener('change',render);
+ try{
+  if(!window.supabaseClient)throw new Error('Website data service unavailable');
+  const {data,error}=await window.supabaseClient.from('site_settings').select('settings').eq('id',true).maybeSingle();
+  if(error)throw error;
+  const raw=data?.settings?.notices;
+  notices=Array.isArray(raw)?raw.filter(n=>n&&n.status!=='draft'&&typeof n.title==='string'&&typeof n.summary==='string').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):[];
+  render();
+ }catch(e){count.textContent='Notice list could not be loaded.';list.textContent='Please refresh the page or contact the website administrator.';console.error(e);}
+})();
+</script></body></html>
