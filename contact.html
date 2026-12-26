@@ -105,7 +105,7 @@ body.mggv-contact-page{background:#f2f7fc;color:#152a45}
 document.getElementById('contactForm').addEventListener('submit',function(e){
  e.preventDefault();const f=e.currentTarget,v=Object.fromEntries(new FormData(f)),m=document.getElementById('contactMsg');
  if(!String(v.name||'').trim()||!String(v.course||'').trim()||!['918600997598','918485814659'].includes(v.contact)){m.textContent='Please enter your name, select a course and choose a WhatsApp number.';return;}
- const message=['Namaste Mahatma Gandhi Global Vidyapeeth (MGGV),','I would like course information.','Student Name: '+v.name.trim(),'Course: '+v.course.trim(),v.question?'Question: '+v.question.trim():'','Please share the course details. Thank you.'].filter(Boolean).join('\\n');
+ const message=['Namaste Mahatma Gandhi Global Vidyapeeth (MGGV),','I would like course information.','Student Name: '+v.name.trim(),'Course: '+v.course.trim(),v.question?'Question: '+v.question.trim():'','Please share the course details. Thank you.'].filter(Boolean).join('\n');
  window.open('https://wa.me/'+v.contact+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
  m.textContent='WhatsApp is opening with your enquiry. Please tap Send in WhatsApp.';
 });
