@@ -113,7 +113,7 @@ $('loadTimetable').addEventListener('click',async()=>{
   const dates=rows.map(x=>x.exam_date).filter(Boolean).sort();
   $('start').value=dates[0]||'';
   $('end').value=dates[dates.length-1]||'';
-  $('subjects').value=rows.map(x=>[x.subject_name+(x.paper_code?' ('+x.paper_code+')':''),x.exam_date||'',(x.start_time||'')+(x.end_time?' to '+x.end_time:'')].join(' | ')).join('\n');
+  $('subjectRows').replaceChildren();rows.forEach(x=>addSubjectRow({subject:x.subject_name+(x.paper_code?' ('+x.paper_code+')':''),date:x.exam_date||'',start_time:String(x.start_time||'').slice(0,5),end_time:String(x.end_time||'').slice(0,5)}));
   if(!$('centre').value)$('centre').value=rows.find(x=>x.exam_centre)?.exam_centre||'';
   $('message').textContent='Published timetable loaded. Please verify dates, centre, room and seat before saving the hall ticket.';
  }catch(e){$('message').textContent='Timetable could not be loaded: '+e.message;}
