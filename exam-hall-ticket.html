@@ -66,7 +66,7 @@ async function loadTickets(isAdmin){
  }catch(e){$('message').textContent='Hall Ticket page error: '+(e.message||e);console.error('MGGV Hall Ticket initialization failed',e);}})();
 $('student').addEventListener('change',e=>{const o=e.target.selectedOptions[0];if(o){$('course').value=o.dataset.course||'';$('roll').value=o.dataset.roll||'';}});
 $('loadTimetable').addEventListener('click',async()=>{
- const btn=$('loadTimetable');btn.disabled=true;
+ const btn=$('loadTimetable');btn.disabled=true;$('message').textContent='Published timetable खोजी जा रही है…';
  try{
   const opt=$('student').selectedOptions[0];if(!$('student').value||!opt)throw Error('Select a student first.');
   const course=opt.dataset.course||'';if(!course)throw Error('Selected student has no course name.');
@@ -74,7 +74,7 @@ $('loadTimetable').addEventListener('click',async()=>{
    .select('examination_name,academic_session,course_name,subject_name,paper_code,exam_date,start_time,end_time,exam_centre')
    .eq('course_name',course).eq('status','published').order('exam_date').order('start_time').limit(1000);
   if(error)throw error;
-  if(!data?.length)throw Error('No published timetable found for this course.');
+  if(!data?.length)throw Error('इस Course के लिए कोई Published Timetable उपलब्ध नहीं है। पहले Examination → Timetable में Year/Semester के papers publish करें, या नीचे Subject Schedule हाथ से भरकर Hall Ticket जारी करें।');
   const examName=$('exam').value.trim();
   const rows=examName?data.filter(x=>x.examination_name===examName):data;
   if(!rows.length)throw Error('No published timetable matches the entered examination name. Clear it and retry.');
@@ -92,5 +92,5 @@ $('loadTimetable').addEventListener('click',async()=>{
  }catch(e){$('message').textContent='Timetable could not be loaded: '+e.message;}
  finally{btn.disabled=false;}
 });
-$('ticketForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('save');btn.disabled=true;try{if(profile?.role!=='admin')throw Error('Administrator access required.');const studentId=$('student').value;if(!studentId)throw Error('Select a student.');if($('end').value&&$('start').value>$('end').value)throw Error('Exam end date cannot be before start date.');const subjects=parseSubjects();const payload={ticket_no:$('ticketNo').value.trim(),student_profile_id:studentId,semester_or_year:$('academicYear').value+' · '+$('semester').value,examination_name:$('exam').value.trim(),academic_session:$('session').value.trim()||null,course_name:$('course').value.trim(),roll_no:$('roll').value.trim()||null,exam_start_date:$('start').value||null,exam_end_date:$('end').value||null,exam_centre:$('centre').value.trim(),centre_address:$('address').value.trim()||null,room_no:$('room').value.trim()||null,seat_no:$('seat').value.trim()||null,subjects,instructions:$('instructions').value.trim()||null,status:'published',generated_by:authUser.id};const {error}=await window.supabaseClient.from('exam_hall_tickets').insert(payload);if(error)throw error;$('message').textContent='Hall ticket saved and published.';$('ticketForm').reset();await loadTickets(true);}catch(err){$('message').textContent='Could not save hall ticket: '+(err.message||err);}finally{btn.disabled=false;}});
+$('ticketForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('save');btn.disabled=true;try{if(profile?.role!=='admin')throw Error('Administrator access required.');const studentId=$('student').value;if(!studentId)throw Error('Select a student.');if($('end').value&&$('start').value>$('end').value)throw Error('Exam end date cannot be before start date.');const subjects=parseSubjects();if(!subjects.length)throw Error('कम-से-कम एक Subject / Paper Schedule जोड़ें।');const payload={ticket_no:$('ticketNo').value.trim(),student_profile_id:studentId,semester_or_year:$('academicYear').value+' · '+$('semester').value,examination_name:$('exam').value.trim(),academic_session:$('session').value.trim()||null,course_name:$('course').value.trim(),roll_no:$('roll').value.trim()||null,exam_start_date:$('start').value||null,exam_end_date:$('end').value||null,exam_centre:$('centre').value.trim(),centre_address:$('address').value.trim()||null,room_no:$('room').value.trim()||null,seat_no:$('seat').value.trim()||null,subjects,instructions:$('instructions').value.trim()||null,status:'published',generated_by:authUser.id};$('message').textContent='Hall Ticket सेव हो रहा है…';const {error}=await window.supabaseClient.from('exam_hall_tickets').insert(payload);if(error)throw error;$('message').textContent='Hall ticket saved and published.';$('ticketForm').reset();await loadTickets(true);}catch(err){$('message').textContent='Could not save hall ticket: '+(err.message||err);}finally{btn.disabled=false;}});
 </script><footer>© 2026 Mahatma Gandhi Global Vidyapeeth. All rights reserved.</footer></body></html>
